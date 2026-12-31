@@ -4,10 +4,9 @@ from django import forms
 
 from nucleo.validadores import so_digitos, validar_cns
 
-from . import certificado
+from . import certificado, ia
 
 AMBIENTES = [("homologacao", "Teste (homologação)"), ("producao", "Produção")]
-IA_DO_SERVIDOR = "http://ia:11434"
 
 
 class GovbrForm(forms.Form):
@@ -21,13 +20,38 @@ class GovbrForm(forms.Form):
         return dict(self.cleaned_data)
 
 
+class PgpForm(forms.Form):
+    nome = forms.RegexField(r"^[\w .'\-]+$", label="Nome do responsável técnico", max_length=80)
+    email = forms.EmailField(label="E-mail institucional", max_length=120)
+    substituir = forms.BooleanField(
+        label="Substituir a chave já gerada (o pedido em andamento terá de usar a nova)", required=False
+    )
+
+
+class CredencialForm(forms.Form):
+    anexo = forms.FileField(
+        label="Arquivo .gpg recebido do gov.br", widget=forms.FileInput(attrs={"accept": ".gpg,.asc,.pgp"})
+    )
+
+    def clean_anexo(self):
+        anexo = self.cleaned_data["anexo"]
+        if anexo.size > 100_000:
+            raise forms.ValidationError("Arquivo grande demais para uma credencial.")
+        return anexo
+
+
 class RndsForm(forms.Form):
     RNDS_AMBIENTE = forms.ChoiceField(label="Ambiente", choices=AMBIENTES)
     arquivo = forms.FileField(
-        label="Certificado A1 (.pfx ou .p12)", required=False, widget=forms.FileInput(attrs={"accept": ".pfx,.p12"})
+        label="Certificado do e-Gestor ou A1 (.pfx ou .p12)",
+        required=False,
+        widget=forms.FileInput(attrs={"accept": ".pfx,.p12"}),
     )
     senha = forms.CharField(label="Senha do certificado", max_length=200, required=False, widget=forms.PasswordInput)
     RNDS_CNS = forms.CharField(label="CNS do responsável (opcional)", max_length=20, required=False)
+    RNDS_SOLICITANTE = forms.RegexField(
+        r"^[\w.\-]*$", label="Identificador do solicitante, do e-Gestor (opcional)", max_length=60, required=False
+    )
 
     def clean_RNDS_CNS(self):
         cns = so_digitos(self.cleaned_data["RNDS_CNS"])
@@ -52,7 +76,8 @@ class RndsForm(forms.Form):
 
     def valores(self):
         d = self.cleaned_data
-        return {"RNDS_AMBIENTE": d["RNDS_AMBIENTE"], "RNDS_CNS": d["RNDS_CNS"], **self.pem}
+        campos = ("RNDS_AMBIENTE", "RNDS_CNS", "RNDS_SOLICITANTE")
+        return {**{c: d[c] for c in campos}, **self.pem}
 
 
 class CentralizadoresForm(forms.Form):
@@ -72,14 +97,22 @@ class CentralizadoresForm(forms.Form):
 
 
 class IaForm(forms.Form):
-    usar = forms.BooleanField(label="Usar o modelo instalado neste servidor", required=False)
-    IA_MODELO = forms.RegexField(r"^[A-Za-z0-9._:\-]*$", label="Modelo", max_length=60, required=False)
+    IA_CHAVE = forms.CharField(
+        label="Chave de API (deixe em branco para manter)",
+        max_length=300,
+        required=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    remover = forms.BooleanField(label="Remover a chave gravada", required=False)
+
+    def clean_IA_CHAVE(self):
+        chave = self.cleaned_data["IA_CHAVE"].strip()
+        if chave and not ia.provedor(chave):
+            raise forms.ValidationError("Chave não reconhecida. Use uma chave da Anthropic, OpenAI ou Google.")
+        return chave
 
     def valores(self):
-        return {
-            "IA_URL": IA_DO_SERVIDOR if self.cleaned_data["usar"] else None,
-            "IA_MODELO": self.cleaned_data["IA_MODELO"],
-        }
+        return {"IA_CHAVE": None if self.cleaned_data["remover"] else self.cleaned_data["IA_CHAVE"]}
 
 
 class CnesForm(forms.Form):

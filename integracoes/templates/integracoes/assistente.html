@@ -6,11 +6,12 @@
 <form method="post" class="cartao">{% csrf_token %}
   <label for="pergunta">Pergunte sobre o sistema, planejamento ou indicadores</label>
   <textarea id="pergunta" name="pergunta" rows="4" maxlength="1000" required>{{ pergunta }}</textarea>
+  {% if externo %}<p class="aviso warning">Sua pergunta é enviada para {{ externo }}, fora do município.</p>{% endif %}
   <p class="ajuda">Não escreva nome nem documento de paciente. A resposta pode errar: confira na norma oficial.</p>
   <button>Perguntar</button>
 </form>
 {% if resposta %}<div class="cartao"><h2>Resposta</h2><p>{{ resposta|linebreaksbr }}</p></div>{% endif %}
 {% else %}
-<p class="cartao"><span class="selo">Perguntas desligadas</span> Para ligar, a equipe de TI instala o modelo local (veja docs/integracoes.md).</p>
+<p class="cartao"><span class="selo">Perguntas desligadas</span> Para ligar, a equipe de TI cola a chave de API em Configuração.</p>
 {% endif %}
 {% endblock %}

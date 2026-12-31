@@ -35,10 +35,11 @@ fi
 
 docker compose up -d --build
 
-if [ "$(perguntar "Instalar o assistente de IA local? Precisa de 4 GB livres (s/n)" n)" = s ]; then
+if [ "$(perguntar "Instalar IA local, sem enviar nada para fora? Precisa de 4 GB livres (quem tem chave de API responde n) (s/n)" n)" = s ]; then
     docker compose --profile ia up -d ia
     docker compose --profile ia exec ia ollama pull llama3.2
-    echo "Agora ligue o assistente na tela Configuração."
+    echo "INOVASUS_IA_URL=http://ia:11434" >>.env
+    docker compose up -d
 fi
 
 if [ "$novo" = 1 ]; then

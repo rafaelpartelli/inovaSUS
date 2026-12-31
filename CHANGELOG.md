@@ -2,6 +2,8 @@
 
 ## 0.1.0 (não publicada)
 
+- Assistente por chave de API (Anthropic, OpenAI ou Google), com aviso de que a pergunta sai do município.
+- gov.br: chave PGP gerada na tela, leitura do arquivo .gpg da credencial e saída também no gov.br.
 - Caixa de seleção de CIAP-2, CID-10 e SIGTAP; resumo do cidadão com histórico completo, linhas de cuidado, exames sugeridos e anexos cifrados.
 - Configuração guiada pelo perfil TI, instalador e importação do XML do CNES.
 - Perfis de cirurgia-dentista e eMulti.

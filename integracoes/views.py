@@ -20,7 +20,7 @@ from nucleo.decoradores import com_permissao, conectado
 from nucleo.tenant import definir_municipio
 from nucleo.validadores import so_digitos
 
-from . import centralizadores, certificado, cnes, config, forms, govbr, ia, relatorio, rnds, verificacao
+from . import centralizadores, certificado, cnes, config, forms, govbr, ia, pgp, relatorio, rnds, verificacao
 from .http import Falha
 
 
@@ -70,6 +70,7 @@ def govbr_retorno(request):
     conta = contas[0]
     definir_municipio(conta.municipio_id)
     login(request, conta, backend="django.contrib.auth.backends.ModelBackend")
+    request.session["govbr_saida"] = request.build_absolute_uri("/entrar/")
     registrar(request, "entrou_govbr")
     return redirect("segundo_fator" if exige_segundo_fator(conta) else "inicio")
 
@@ -111,6 +112,12 @@ def cadsus(request):
     return render(request, "integracoes/cadsus.html", contexto)
 
 
+def _provedor_ia(cfg):
+    """Nome do provedor externo em uso, ou vazio quando nada sai do servidor."""
+    nome = ia.provedor(cfg.IA_CHAVE)
+    return ia.PROVEDORES[nome][0] if nome else ""
+
+
 def _testar(request, cfg, alvo):
     """Só abre conexão ou autentica. Nenhum dado de cidadão é enviado."""
     if alvo == "rnds" and rnds.ligado(cfg):
@@ -119,7 +126,7 @@ def _testar(request, cfg, alvo):
             messages.success(request, "A RNDS aceitou o certificado. Nenhum dado foi enviado.")
         except Falha as falha:
             messages.error(request, str(falha))
-    elif alvo == "ia" and cfg.IA_URL:
+    elif alvo == "ia" and ia.ligado(cfg):
         try:
             ia.perguntar(cfg, "Responda apenas: pronto.")
             messages.success(request, "O assistente respondeu.")
@@ -147,7 +154,7 @@ def integracoes(request):
             "govbr": govbr.ligado(cfg),
             "rnds_pendencias": rnds.pendencias(cfg),
             "destinos": centralizadores.destinos(cfg),
-            "ia_ligado": bool(cfg.IA_URL),
+            "ia_ligado": ia.ligado(cfg),
         },
     )
 
@@ -159,15 +166,56 @@ def configuracao(request):
     retorno = request.build_absolute_uri("/entrar/govbr/retorno/")
     formularios = {
         "govbr": forms.GovbrForm(prefix="govbr", initial={"GOVBR_AMBIENTE": cfg.GOVBR_AMBIENTE}),
-        "rnds": forms.RndsForm(prefix="rnds", initial={"RNDS_AMBIENTE": cfg.RNDS_AMBIENTE, "RNDS_CNS": cfg.RNDS_CNS}),
+        "rnds": forms.RndsForm(
+            prefix="rnds", initial={c: getattr(cfg, c) for c in ("RNDS_AMBIENTE", "RNDS_CNS", "RNDS_SOLICITANTE")}
+        ),
         "centralizadores": forms.CentralizadoresForm(
             prefix="centralizadores",
             initial={c: getattr(cfg, c) for c in ("CENTRALIZADOR_NACIONAL", "CENTRALIZADOR_ESTADUAL")},
         ),
-        "ia": forms.IaForm(prefix="ia", initial={"usar": bool(cfg.IA_URL), "IA_MODELO": cfg.IA_MODELO}),
+        "ia": forms.IaForm(prefix="ia"),
     }
+    pgp_form, credencial_form, anexo_aberto = forms.PgpForm(prefix="pgp"), forms.CredencialForm(prefix="cred"), ""
+    if request.method == "GET" and request.GET.get("baixar") == "chave" and cfg.GOVBR_PGP_PUBLICA:
+        resposta = HttpResponse(cfg.GOVBR_PGP_PUBLICA, content_type="application/pgp-keys")
+        resposta["Content-Disposition"] = 'attachment; filename="chave-publica-govbr.asc"'
+        return resposta
     if request.method == "POST":
         passo = request.POST.get("passo", "")
+        if passo == "pgp":
+            pgp_form = forms.PgpForm(request.POST, prefix="pgp")
+            if pgp_form.is_valid():
+                d = pgp_form.cleaned_data
+                if cfg.GOVBR_PGP_PRIVADA and not d["substituir"]:
+                    messages.error(request, "Já existe uma chave. Marque a opção de substituir para gerar outra.")
+                else:
+                    try:
+                        publica, privada = pgp.gerar(d["nome"], d["email"])
+                        config.salvar(municipio.pk, {"GOVBR_PGP_PUBLICA": publica, "GOVBR_PGP_PRIVADA": privada})
+                        registrar(request, "gerou_chave_govbr")
+                        messages.success(request, "Chave gerada. Baixe o arquivo .asc e anexe ao pedido.")
+                        return redirect("configuracao")
+                    except Falha as falha:
+                        messages.error(request, str(falha))
+        if passo == "credencial":
+            credencial_form = forms.CredencialForm(request.POST, request.FILES, prefix="cred")
+            if not cfg.GOVBR_PGP_PRIVADA:
+                messages.error(request, "Gere primeiro a chave neste sistema.")
+            elif credencial_form.is_valid():
+                try:
+                    texto = pgp.abrir(cfg.GOVBR_PGP_PRIVADA, credencial_form.cleaned_data["anexo"].read())
+                    achados = pgp.credencial(texto)
+                    if len(achados) == 2:
+                        achados["GOVBR_RETORNO"] = retorno
+                        mudou = config.salvar(municipio.pk, achados)
+                        registrar(request, "alterou_configuracao", detalhe=", ".join(mudou)[:300])
+                        messages.success(request, "Client ID e segredo lidos e gravados. Escolha o ambiente e teste.")
+                        return redirect("configuracao")
+                    # Formato não reconhecido: mostra uma vez ao TI, que copia para o formulário.
+                    registrar(request, "abriu_credencial_govbr")
+                    anexo_aberto = texto[:2000]
+                except Falha as falha:
+                    messages.error(request, str(falha))
         if passo == "testar":
             for alvo in ("rnds", "nacional", "estadual", "ia"):
                 _testar(request, cfg, alvo)
@@ -190,6 +238,7 @@ def configuracao(request):
                     registrar(request, "alterou_configuracao", detalhe=", ".join(mudou)[:300])
                 messages.success(request, "Configuração salva.")
                 return redirect("configuracao")
+    saida_govbr = request.build_absolute_uri("/entrar/")
     passos = verificacao.passos(municipio.pk, cfg)
     feitos = sum(p["feito"] for p in passos)
     return render(
@@ -197,6 +246,14 @@ def configuracao(request):
         "integracoes/configuracao.html",
         {
             "passos": passos,
+            "pgp_form": pgp_form,
+            "credencial_form": credencial_form,
+            "anexo_aberto": anexo_aberto,
+            "tem_chave": bool(config.carregar(municipio.pk).GOVBR_PGP_PUBLICA),
+            "dominio_oficial": request.get_host().split(":")[0].endswith(".gov.br"),
+            "sem_https": settings.SEM_HTTPS,
+            "saida_govbr": saida_govbr,
+            "ia_provedor": _provedor_ia(cfg),
             "percentual": round(100 * feitos / len(passos)),
             "formularios": formularios,
             "retorno": retorno,
@@ -285,7 +342,7 @@ def relatorios(request):
 def assistente(request):
     pergunta, resposta = "", ""
     cfg = config.carregar(request.user.municipio_id)
-    if request.method == "POST" and cfg.IA_URL:
+    if request.method == "POST" and ia.ligado(cfg):
         pergunta = request.POST.get("pergunta", "").strip()[:1000]
         if pergunta:
             try:
@@ -294,6 +351,5 @@ def assistente(request):
                 registrar(request, "usou_assistente")
             except Falha as falha:
                 messages.error(request, str(falha))
-    return render(
-        request, "integracoes/assistente.html", {"ligado": bool(cfg.IA_URL), "pergunta": pergunta, "resposta": resposta}
-    )
+    contexto = {"ligado": ia.ligado(cfg), "externo": _provedor_ia(cfg), "pergunta": pergunta, "resposta": resposta}
+    return render(request, "integracoes/assistente.html", contexto)

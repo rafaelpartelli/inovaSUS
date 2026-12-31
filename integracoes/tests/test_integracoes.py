@@ -1,5 +1,8 @@
 import base64
 import json
+import os
+import subprocess
+import tempfile
 import time
 from datetime import UTC, datetime, timedelta
 from unittest import mock
@@ -118,6 +121,67 @@ class IntegracoesTest(Base):
             with override_settings(IA_URL="http://8.8.8.8"), self.assertRaises(Falha):
                 ia.perguntar(config.carregar(None), "oi")
         self.assertEqual(chamada.call_count, 1)
+
+    def test_assistente_com_chave_reconhece_o_provedor(self):
+        casos = {
+            "sk-ant-teste": ("api.anthropic.com", {"content": [{"type": "text", "text": "ok"}]}),
+            "sk-teste": ("api.openai.com", {"choices": [{"message": {"content": "ok"}}]}),
+            "AIzaTeste": ("generativelanguage.googleapis.com", {"choices": [{"message": {"content": "ok"}}]}),
+        }
+        for chave, (host, resposta) in casos.items():
+            cfg = config.carregar(None)
+            cfg.IA_CHAVE = chave
+            with mock.patch("integracoes.ia.pedir_json", return_value=resposta) as chamada:
+                self.assertEqual(ia.perguntar(cfg, "oi"), "ok")
+                self.assertIn(host, chamada.call_args.args[0])
+                with self.assertRaises(Falha):
+                    ia.perguntar(cfg, "CPF 123.456.789-09")
+            self.assertEqual(chamada.call_count, 1)
+
+    def test_ti_grava_so_a_chave_e_ela_nao_volta_para_a_tela(self):
+        self.entrar(self.a["ti"])
+        r = self.client.post("/configuracao/", {"passo": "ia", "ia-IA_CHAVE": "sk-ant-segredo123"}, follow=True)
+        self.assertContains(r, "Anthropic (Claude)")
+        self.assertNotContains(r, "segredo123")
+        definir_municipio(self.a["municipio"].pk)
+        self.assertEqual(config.carregar(self.a["municipio"].pk).IA_CHAVE, "sk-ant-segredo123")
+        self.client.post("/configuracao/", {"passo": "ia", "ia-remover": "on"})
+        definir_municipio(self.a["municipio"].pk)
+        self.assertEqual(config.carregar(self.a["municipio"].pk).IA_CHAVE, "")
+
+    def test_ti_gera_chave_e_le_a_resposta_cifrada_do_govbr(self):
+        self.entrar(self.a["ti"])
+        dados = {"passo": "pgp", "pgp-nome": "Ti Ficticio", "pgp-email": "ti@exemplo.test"}
+        self.client.post("/configuracao/", dados)
+        publica = self.client.get("/configuracao/?baixar=chave").content
+        self.assertIn(b"BEGIN PGP PUBLIC KEY", publica)
+        texto = b"Client ID: cliente-ficticio-1\nSecret: segredo-ficticio-123\n"
+        with tempfile.TemporaryDirectory() as pasta:
+            ambiente = {**os.environ, "GNUPGHOME": pasta}
+            gpg = ["gpg", "--batch", "--quiet", "--trust-model", "always"]
+            subprocess.run([*gpg, "--import"], input=publica, env=ambiente, check=True, capture_output=True)
+            cifrado = subprocess.run(
+                [*gpg, "--encrypt", "--recipient", "ti@exemplo.test"],
+                input=texto,
+                env=ambiente,
+                check=True,
+                capture_output=True,
+            ).stdout
+            subprocess.run(["gpgconf", "--kill", "all"], env=ambiente, capture_output=True, check=False)
+        anexo = SimpleUploadedFile("credencial.gpg", cifrado)
+        r = self.client.post("/configuracao/", {"passo": "credencial", "cred-anexo": anexo}, follow=True)
+        self.assertNotContains(r, "segredo-ficticio-123")
+        definir_municipio(self.a["municipio"].pk)
+        cfg = config.carregar(self.a["municipio"].pk)
+        self.assertEqual((cfg.GOVBR_CLIENT_ID, cfg.GOVBR_SEGREDO), ("cliente-ficticio-1", "segredo-ficticio-123"))
+
+    def test_sair_tambem_encerra_a_sessao_do_govbr(self):
+        self.entrar(self.a["ti"])
+        sessao = self.client.session
+        sessao["govbr_saida"] = "https://exemplo.gov.br/entrar/"
+        sessao.save()
+        r = self.client.post("/sair/")
+        self.assertContains(r, "sso.staging.acesso.gov.br/logout?post_logout_redirect_uri=")
 
     def test_relatorio_conta_so_o_proprio_municipio_e_esconde_numero_pequeno(self):
         for m in (self.a, self.b):

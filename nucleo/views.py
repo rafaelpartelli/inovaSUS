@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
+from integracoes import config, govbr
+
 from . import forms, indicadores, models, seguranca
 from .acesso import (
     PERFIS,
@@ -56,7 +58,12 @@ def entrar(request):
 def sair(request):
     if request.user.is_authenticated:
         registrar(request, "saiu")
+    volta = request.session.get("govbr_saida")
+    cfg = config.carregar(request.user.municipio_id) if volta else None
     logout(request)
+    if volta:
+        # Página intermediária: o CSP (form-action) barra redirecionar o formulário para fora.
+        return render(request, "nucleo/saiu_govbr.html", {"saida": govbr.endereco_saida(cfg, volta)})
     return redirect("entrar")
 
 

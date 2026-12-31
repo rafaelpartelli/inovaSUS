@@ -60,10 +60,45 @@ resposta precisam ser conferidos na homologação.
 Os endereços podem ser configurados e testados (só abre a conexão). O envio não foi programado.
 Antes de programar faltam o leiaute oficial (LEDI), a homologação e a decisão da secretaria.
 
+## gov.br: o que entregar
+
+No inovaSUS não se sobe arquivo do gov.br: o TI cola o Client ID e o segredo na tela Configuração.
+No pedido da credencial, porém, há um anexo obrigatório: a chave pública PGP (`*.asc`) do responsável
+técnico. A tela Configuração gera a chave, entrega o `.asc` para anexar e lê o `.gpg` que o gov.br devolve
+com o Client ID e o segredo. A chave privada fica cifrada no banco.
+
+1. O município precisa ter aderido à Rede Nacional de Governo Digital (https://plataforma.rede.gov.br/adesoes).
+2. Um agente público com conta prata ou ouro faz o pedido em
+   https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/transformacao-digital/servico-de-integracao-aos-produtos-de-identidade-digital-gov.br
+3. Informe as URLs de retorno e de saída que a tela Configuração mostra (são as do inovaSUS, não as do PEC).
+4. Para a produção: HTTPS, domínio terminado em .gov.br e um vídeo mostrando entrar e sair.
+
+Fonte: manual do e-SUS APS, "Login GOV.BR" (11ª versão, 16/11/2026).
+
+## Certificado do e-Gestor (RNDS e CadSUS)
+
+O e-Gestor APS gera um arquivo `.pfx` ou `.p12` com senha. O TI envia esse arquivo na tela Configuração.
+Para gerar: criar o token de implantação no e-Gestor (vale até 23h59 do dia) e pedir o credenciamento.
+O roteiro do manual usa uma "Contra Chave" que o PEC exibe. O inovaSUS não gera esse código: a secretaria
+precisa confirmar com o Ministério como credenciar um sistema próprio.
+
+Fonte: manual do e-SUS APS, "Certificado Digital e-Gestor APS" (2ª versão, 06/11/2026).
+
+## HTTPS automatizado
+
+Fonte: manual do e-SUS APS, "Habilitação do HTTPS".
+
+Com `INOVASUS_HTTPS=automatico` o certificado é emitido e renovado sozinho. Precisa de IP público,
+domínio apontando para ele e portas 80 e 443 abertas, os mesmos requisitos do manual do PEC.
+
 ## Assistente
 
 - Lembretes por regra na tela de atendimento, sem serviço externo.
-- Perguntas em texto, opcionais, com modelo local:
+- Perguntas em texto, opcionais. O TI cola a chave de API em Gestão, Configuração (Anthropic, OpenAI ou
+  Google; o provedor é reconhecido pela chave). A chave é gravada cifrada e não volta para a tela.
+- Com chave, a pergunta sai do município. CPF e Cartão SUS são barrados, mas nome e outros dados não têm
+  como ser detectados: a equipe deve ser orientada e a secretaria deve avaliar o contrato e a LGPD.
+- Sem enviar nada para fora, há a opção do modelo local:
 
 ```sh
 docker compose --profile ia up -d

@@ -57,6 +57,11 @@ def iniciar(cfg, sessao):
     )
 
 
+def endereco_saida(cfg, volta):
+    """Encerra também a sessão no gov.br. O endereço de volta precisa estar liberado na credencial."""
+    return f"{cfg.GOVBR_URL}/logout?" + urlencode({"post_logout_redirect_uri": volta})
+
+
 def validar_id_token(cfg, token, chaves, nonce, agora=None):
     """Confere assinatura, emissor, destinatário, validade e nonce. Devolve o CPF."""
     try:
