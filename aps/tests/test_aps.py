@@ -201,6 +201,8 @@ class AtendimentoTest(Base):
         self.entrar(self.a["medico"])
         r = self.client.get("/aps/codigos/?t=cid&q=hipertensao essencial")
         self.assertIn("I10", [c for c, _ in r.json()["itens"]])
+        r = self.client.get("/aps/codigos/?t=ciap&q=febre")
+        self.assertIn("A03", [c for c, _ in r.json()["itens"]])
         a = self.na_lista()
         self.entrar(self.a["medico"])
         r = self.client.post(

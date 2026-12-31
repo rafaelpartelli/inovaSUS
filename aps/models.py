@@ -17,7 +17,7 @@ from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
 
 from . import codigos, tabelas
 
-# Somente o formato é conferido. A carga das tabelas oficiais está no roteiro.
+# Formato aqui. A existência do código é conferida no formulário, contra as tabelas de aps/dados.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
 cid = RegexValidator(r"^[A-Z][0-9]{2}[0-9]?$", "CID-10 tem uma letra e dois ou três números, como I10.")
 

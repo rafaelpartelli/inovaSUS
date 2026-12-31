@@ -5,5 +5,6 @@
 conteúdo sem alteração. Aqui ficam só código (sem ponto) e descrição. Falta conferir com o arquivo
 original do DATASUS.
 
-`ciap2.tsv`: ainda não incluída. Sem ela, o sistema confere apenas o formato do código CIAP-2.
-Formato: código, tabulação, descrição, uma linha por código.
+`ciap2.tsv`: CIAP-2, 686 códigos, do CodeSystem `BRCIAP2` 1.1.0 publicado pela SES-GO em
+fhir.saude.go.gov.br/r4/reds-go (baixado em 31/12/2026; o arquivo declara situação "draft").
+A CIAP é uma classificação da WONCA: o jurídico precisa confirmar as condições de redistribuição.
