@@ -1,0 +1,28 @@
+import os
+from unittest import mock
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+
+from nucleo import models
+
+SENHA = "senha-ficticia-bem-longa"
+
+
+@override_settings(DEBUG=True)
+class UsuariosDeTesteTest(TestCase):
+    def rodar(self, senha=SENHA):
+        with mock.patch.dict(os.environ, {"INOVASUS_SENHA_DEMO": senha}):
+            call_command("dados_ficticios", stdout=mock.MagicMock())
+
+    def test_nomes_sem_demo_e_usuario_alheio_intocado(self):
+        real = models.Municipio.objects.create(ibge="0000009", nome="Outra", uf="ZZ")
+        alheio = models.Usuario.objects.create_user(username="admin", password=SENHA, municipio=real)
+        self.rodar()
+        self.rodar("outra-senha-ficticia-longa")
+        alheio.refresh_from_db()
+        self.assertTrue(alheio.check_password(SENHA) and alheio.is_active)
+        medico = models.Usuario.objects.get(username="medico.ps")
+        self.assertTrue(medico.check_password("outra-senha-ficticia-longa"))
+        self.assertTrue(models.Usuario.objects.filter(username="acs").exists())
+        self.assertFalse(models.Usuario.objects.filter(username__startswith="demo.").exists())

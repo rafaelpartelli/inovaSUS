@@ -14,7 +14,7 @@ INOVASUS_SENHA_DEMO='uma-senha-longa-de-teste' python manage.py dados_ficticios
 INOVASUS_DB_USUARIO=inovasus_app python manage.py runserver
 ```
 
-Usuários de demonstração: `demo.admin`, `demo.gestor`, `demo.acs` e, por local de trabalho, `demo.medico.aps`, `demo.medico.ps`, `demo.enfermeiro.aps`, `demo.enfermeiro.ps`, `demo.recepcao.aps`, `demo.recepcao.ps`, `demo.multi.aps`, `demo.multi.ps`, `demo.gerente.aps`, `demo.gerente.ps` e `demo.dentista.aps`. Rodar o comando de novo desativa os logins antigos.
+Usuários de teste (só no município fictício): `admin`, `gestor`, `acs` e, por local de trabalho, `medico.aps`, `medico.ps`, `enfermeiro.aps`, `enfermeiro.ps`, `recepcao.aps`, `recepcao.ps`, `multi.aps`, `multi.ps`, `gerente.aps`, `gerente.ps` e `dentista.aps`. Rodar o comando de novo troca a senha deles e desativa os antigos `demo.`, sem alterar outros usuários.
 
 Na fase de teste, `INOVASUS_SENHA_TESTE=1` aceita senha de 6 dígitos. Recepção, gerente, planejamento, coordenação e agente comunitário entram sem autenticador, por isso use só dados fictícios e deixe a variável vazia no uso real. Rodar `dados_ficticios` de novo troca a senha dos usuários de demonstração.
 

@@ -38,30 +38,21 @@ SOBRENOMES = ["Exemplo", "Modelo", "Teste", "Amostra", "Ensaio"]
 
 # Login, nome, perfil, local de trabalho e CBO. Unidade em branco: a pessoa escolhe ao entrar.
 USUARIOS_DEMO = [
-    ("demo.admin", "Administrador Exemplo", "ti", "", ""),
-    ("demo.gestor", "Gestor Exemplo", "secretario", "", ""),
-    ("demo.medico.aps", "Médico da APS Exemplo", "medico", "aps", "225142"),
-    ("demo.medico.ps", "Médico Plantonista Exemplo", "medico", "hospital", "225125"),
-    ("demo.enfermeiro.aps", "Enfermeiro da APS Exemplo", "enfermagem", "aps", "223565"),
-    ("demo.enfermeiro.ps", "Enfermeiro do Hospital Exemplo", "enfermagem", "hospital", "223505"),
-    ("demo.dentista.aps", "Dentista Exemplo", "odontologia", "aps", "223293"),
-    ("demo.multi.aps", "Psicólogo da APS Exemplo", "multiprofissional", "aps", "251510"),
-    ("demo.multi.ps", "Psicólogo do Hospital Exemplo", "multiprofissional", "hospital", "251510"),
-    ("demo.recepcao.aps", "Recepção da APS Exemplo", "recepcao", "aps", ""),
-    ("demo.recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
-    ("demo.gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
-    ("demo.gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
+    ("admin", "Administrador Exemplo", "ti", "", ""),
+    ("gestor", "Gestor Exemplo", "secretario", "", ""),
+    ("medico.aps", "Médico da APS Exemplo", "medico", "aps", "225142"),
+    ("medico.ps", "Médico Plantonista Exemplo", "medico", "hospital", "225125"),
+    ("enfermeiro.aps", "Enfermeiro da APS Exemplo", "enfermagem", "aps", "223565"),
+    ("enfermeiro.ps", "Enfermeiro do Hospital Exemplo", "enfermagem", "hospital", "223505"),
+    ("dentista.aps", "Dentista Exemplo", "odontologia", "aps", "223293"),
+    ("multi.aps", "Psicólogo da APS Exemplo", "multiprofissional", "aps", "251510"),
+    ("multi.ps", "Psicólogo do Hospital Exemplo", "multiprofissional", "hospital", "251510"),
+    ("recepcao.aps", "Recepção da APS Exemplo", "recepcao", "aps", ""),
+    ("recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
+    ("gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
+    ("gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
 ]
 CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional")
-ANTIGOS = (
-    "demo.ti",
-    "demo.secretario",
-    "demo.recepcao",
-    "demo.medico",
-    "demo.enfermagem",
-    "demo.plantao",
-    "demo.triagem",
-)
 
 
 def trocar_senha(usuario, senha):
@@ -72,23 +63,35 @@ def trocar_senha(usuario, senha):
 
 
 def usuarios_demo(municipio, senha):
-    """Desativa os logins antigos de demonstração (a trilha os cita) e cria os atuais."""
+    """Cria os usuários de teste do município fictício e desativa os antigos "demo.".
+
+    Um login que já existe só tem a senha trocada se for o usuário de teste deste município
+    (mesmo nome de exemplo). Qualquer outro fica como está e é informado.
+    """
     ontem = timezone.localdate() - timedelta(days=1)
-    antigos = models.Usuario.objects.filter(municipio=municipio, username__in=ANTIGOS, is_active=True)
+    antigos = models.Usuario.objects.filter(municipio=municipio, username__startswith="demo.", is_active=True)
     desativados = [u.username for u in antigos]
     for usuario in antigos:
         usuario.atribuicoes.update(inicio=ontem, fim=ontem)
         usuario.is_active = False
         usuario.save(update_fields=["is_active"])
-    criados = []
-    for n, (login, nome, perfil, area, cbo) in enumerate(USUARIOS_DEMO, start=20):
-        existente = models.Usuario.objects.filter(username=login, municipio=municipio).first()
+    agente = models.Profissional.objects.filter(municipio=municipio, nome="Agente Exemplo").first()
+    criados, preservados = [], []
+    lista = USUARIOS_DEMO + ([("acs", "Agente Comunitário Exemplo", "acs", "aps", "")] if agente else [])
+    for n, (login, nome, perfil, area, cbo) in enumerate(lista, start=20):
+        existente = models.Usuario.objects.filter(username__iexact=login).first()
         if existente:
-            trocar_senha(existente, senha)
+            if existente.municipio_id == municipio.pk and existente.first_name == nome:
+                trocar_senha(existente, senha)
+            else:
+                preservados.append(login)
             continue
-        profissional = None
+        profissional = agente if perfil == "acs" else None
         if perfil in CLINICOS:
-            profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
+            profissional = models.Profissional.objects.filter(municipio=municipio, nome=nome).first()
+            profissional = profissional or models.Profissional.objects.create(
+                nome=nome, cpf=cpf_ficticio(n), municipio=municipio
+            )
         usuario = models.Usuario.objects.create_user(
             username=login,
             password=senha,
@@ -98,17 +101,7 @@ def usuarios_demo(municipio, senha):
         )
         models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, area=area, cbo=cbo, municipio=municipio)
         criados.append(login)
-    acs = models.Usuario.objects.filter(username="demo.acs", municipio=municipio).first()
-    if acs:
-        trocar_senha(acs, senha)
-    agente = models.Profissional.objects.filter(municipio=municipio, nome="Agente Exemplo").first()
-    if agente and not models.Usuario.objects.filter(username="demo.acs").exists():
-        usuario = models.Usuario.objects.create_user(
-            username="demo.acs", password=senha, municipio=municipio, profissional_id_ref=agente.pk
-        )
-        models.Atribuicao.objects.create(usuario=usuario, perfil="acs", area="aps", municipio=municipio)
-        criados.append("demo.acs")
-    return criados, desativados
+    return criados, desativados, preservados
 
 
 def hospital(municipio):
@@ -170,7 +163,9 @@ class Command(BaseCommand):
             hospital(municipio)
             self.relatar(*usuarios_demo(municipio, senha))
 
-    def relatar(self, criados, desativados):
+    def relatar(self, criados, desativados, preservados):
         self.stdout.write(f"Usuários criados: {', '.join(criados) or 'nenhum, já existiam'}")
         if desativados:
             self.stdout.write(f"Logins antigos desativados: {', '.join(desativados)}")
+        if preservados:
+            self.stdout.write(f"Já eram de outro usuário e não foram alterados: {', '.join(preservados)}")
