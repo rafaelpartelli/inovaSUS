@@ -7,3 +7,5 @@ infra/certificados/
 *.pem
 *.pfx
 *.key
+XmlParaESUS*
+*.cnes.xml

@@ -1,14 +1,19 @@
 import base64
 import json
 import time
+from datetime import UTC, datetime, timedelta
 from unittest import mock
 
-from cryptography.hazmat.primitives import hashes
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.serialization import pkcs12
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import override_settings
 
 from aps import models as aps
-from integracoes import govbr, ia, rnds
+from integracoes import config, govbr, ia, rnds
 from integracoes.http import Falha
 from nucleo import models as nm
 from nucleo.management.commands.dados_ficticios import cpf_ficticio
@@ -34,8 +39,8 @@ def assinar(chave, **corpo):
 
 class IntegracoesTest(Base):
     def test_nada_ligado_sem_configuracao(self):
-        self.assertFalse(govbr.ligado())
-        self.assertFalse(rnds.ligado())
+        self.assertFalse(govbr.ligado(config.carregar(None)))
+        self.assertFalse(rnds.ligado(config.carregar(None)))
         self.assertEqual(self.client.get("/entrar/govbr/").status_code, 404)
         self.entrar(self.a["secretario"])
         r = self.client.get("/integracoes/")
@@ -107,11 +112,11 @@ class IntegracoesTest(Base):
     @override_settings(IA_URL="http://127.0.0.1:11434")
     def test_assistente_nao_leva_documento_nem_sai_da_rede(self):
         with mock.patch("integracoes.ia.pedir_json", return_value={"response": "ok"}) as chamada:
-            self.assertEqual(ia.perguntar("Como melhorar o pré-natal?"), "ok")
+            self.assertEqual(ia.perguntar(config.carregar(None), "Como melhorar o pré-natal?"), "ok")
             with self.assertRaises(Falha):
-                ia.perguntar("CPF 123.456.789-09 do paciente")
+                ia.perguntar(config.carregar(None), "CPF 123.456.789-09 do paciente")
             with override_settings(IA_URL="http://8.8.8.8"), self.assertRaises(Falha):
-                ia.perguntar("oi")
+                ia.perguntar(config.carregar(None), "oi")
         self.assertEqual(chamada.call_count, 1)
 
     def test_relatorio_conta_so_o_proprio_municipio_e_esconde_numero_pequeno(self):
@@ -132,6 +137,62 @@ class IntegracoesTest(Base):
     def test_modo_sem_https_avisa_e_nao_usa_producao(self):
         self.assertContains(self.client.get("/entrar/"), "somente dados fictícios")
         with override_settings(**GOVBR, GOVBR_AMBIENTE="producao"):
-            self.assertFalse(govbr.ligado())
+            self.assertFalse(govbr.ligado(config.carregar(None)))
         with override_settings(RNDS_AMBIENTE="producao"):
-            self.assertIn("HTTPS ligado", rnds.pendencias())
+            self.assertIn("HTTPS ligado", rnds.pendencias(config.carregar(None)))
+
+    def test_ti_configura_pela_tela_sem_segredo_voltar(self):
+        definir_municipio(self.a["municipio"].pk)
+        chave = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        nome = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "SECRETARIA FICTICIA")])
+        agora = datetime.now(UTC)
+        cert = (
+            x509.CertificateBuilder()
+            .subject_name(nome)
+            .issuer_name(nome)
+            .public_key(chave.public_key())
+            .serial_number(1)
+            .not_valid_before(agora - timedelta(days=1))
+            .not_valid_after(agora + timedelta(days=200))
+            .sign(chave, hashes.SHA256())
+        )
+        pfx = pkcs12.serialize_key_and_certificates(
+            b"a1", chave, cert, None, serialization.BestAvailableEncryption(b"senha-do-pfx")
+        )
+        definir_municipio(None)
+
+        self.entrar(self.a["secretario"])
+        self.assertEqual(self.client.get("/configuracao/").status_code, 403)
+        self.entrar(self.a["ti"])
+        dados = {"passo": "rnds", "rnds-RNDS_AMBIENTE": "homologacao", "rnds-senha": "errada"}
+        errada = {**dados, "rnds-arquivo": SimpleUploadedFile("c.pfx", pfx)}
+        self.assertContains(self.client.post("/configuracao/", errada), "senha está certa")
+        certa = {**dados, "rnds-senha": "senha-do-pfx", "rnds-arquivo": SimpleUploadedFile("c.pfx", pfx)}
+        self.assertEqual(self.client.post("/configuracao/", certa).status_code, 302)
+        self.client.post(
+            "/configuracao/",
+            {
+                "passo": "govbr",
+                "govbr-GOVBR_AMBIENTE": "homologacao",
+                "govbr-GOVBR_CLIENT_ID": "abc",
+                "govbr-GOVBR_SEGREDO": "segredo-muito-secreto",
+            },
+        )
+        pagina = self.client.get("/configuracao/")
+        self.assertContains(pagina, "SECRETARIA FICTICIA")
+        self.assertNotContains(pagina, "segredo-muito-secreto")
+        self.assertNotContains(pagina, "PRIVATE KEY")
+
+        definir_municipio(self.a["municipio"].pk)
+        cfg = config.carregar(self.a["municipio"].pk)
+        self.assertTrue(rnds.ligado(cfg))
+        self.assertTrue(govbr.ligado(cfg))
+        rnds._contexto(cfg)  # o certificado convertido carrega de verdade
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT dados FROM integracoes_configuracao")
+            self.assertNotIn("segredo", cursor.fetchone()[0])
+        definir_municipio(self.b["municipio"].pk)
+        self.assertFalse(rnds.ligado(config.carregar(self.b["municipio"].pk)))
+        trilha = " ".join(x.detalhe for x in self.trilha(self.a["municipio"]))
+        self.assertIn("GOVBR_SEGREDO", trilha)
+        self.assertNotIn("segredo-muito-secreto", trilha)

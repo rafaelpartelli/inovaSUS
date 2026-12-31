@@ -1,7 +1,11 @@
 from django.conf import settings
 
-from . import govbr
+from . import config, govbr
 
 
 def ambiente(request):
-    return {"sem_https": settings.SEM_HTTPS, "govbr_ligado": govbr.ligado()}
+    contexto = {"sem_https": settings.SEM_HTTPS}
+    # O botão do gov.br só aparece na tela de entrada.
+    if request.path == "/entrar/" and not request.user.is_authenticated:
+        contexto["govbr_ligado"] = govbr.ligado(config.da_entrada())
+    return contexto

@@ -6,8 +6,6 @@ import re
 import socket
 from urllib.parse import urlsplit
 
-from django.conf import settings
-
 from .http import Falha, pedir_json
 
 INSTRUCAO = (
@@ -31,19 +29,15 @@ def endereco_local(url):
     return all(ipaddress.ip_address(e.split("%")[0]).is_private for e in enderecos)
 
 
-def ligado():
-    return bool(settings.IA_URL)
-
-
-def perguntar(pergunta):
-    if not endereco_local(settings.IA_URL):
+def perguntar(cfg, pergunta):
+    if not endereco_local(cfg.IA_URL):
         raise Falha("O assistente só usa modelo instalado neste servidor ou na rede interna.")
     if DOCUMENTO.search(pergunta):
         raise Falha("Retire CPF, Cartão SUS ou outro número de documento da pergunta.")
     resposta = pedir_json(
-        f"{settings.IA_URL.rstrip('/')}/api/generate",
+        f"{cfg.IA_URL.rstrip('/')}/api/generate",
         dados=json.dumps(
-            {"model": settings.IA_MODELO, "system": INSTRUCAO, "prompt": pergunta, "stream": False}
+            {"model": cfg.IA_MODELO or "llama3.2", "system": INSTRUCAO, "prompt": pergunta, "stream": False}
         ).encode(),
         cabecalhos={"Content-Type": "application/json"},
         prazo=75,

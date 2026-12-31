@@ -2,6 +2,9 @@
 
 ## 0.1.0 (não publicada)
 
+- Caixa de seleção de CIAP-2, CID-10 e SIGTAP; resumo do cidadão com histórico completo, linhas de cuidado, exames sugeridos e anexos cifrados.
+- Configuração guiada pelo perfil TI, instalador e importação do XML do CNES.
+- Perfis de cirurgia-dentista e eMulti.
 - Modo de teste sem HTTPS (`INOVASUS_HTTPS=desligado`) e opção de certificado próprio.
 - Entrada com gov.br, consulta ao CadSUS pela RNDS e centralizadores preparados (desligados; nada é enviado).
 - Relatórios agregados com planilha CSV e assistente com lembretes e modelo local opcional.

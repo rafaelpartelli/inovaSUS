@@ -44,7 +44,7 @@ def formulario(**extra):
     return dados | extra
 
 
-class AtendimentoTest(Base):
+class BaseAtendimento(Base):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -70,6 +70,8 @@ class AtendimentoTest(Base):
         atendimento.refresh_from_db()
         return atendimento
 
+
+class AtendimentoTest(BaseAtendimento):
     def test_fluxo_da_chegada_ao_prontuario(self):
         a = self.na_lista()
         r = self.client.post(

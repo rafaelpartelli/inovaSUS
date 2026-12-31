@@ -19,6 +19,14 @@ Sistema público de saúde de código aberto para secretarias municipais (SUS). 
 
 Precisa de Docker com Compose.
 
+O modo mais simples é o instalador, que gera as chaves e pergunta só o essencial:
+
+```sh
+sh scripts/instalar.sh
+```
+
+Depois, o usuário do TI abre **Gestão, Configuração** e segue os passos. Para fazer à mão:
+
 ```sh
 cp .env.example .env        # preencha as chaves e senhas
 docker compose up -d --build
@@ -35,6 +43,7 @@ Veja [docs/desenvolvimento.md](docs/desenvolvimento.md).
 ## Documentos
 
 - [Manual de uso](docs/manual.md)
+- [Aderência ao e-SUS PEC](docs/aderencia-pec.md)
 - [Rastreabilidade, segurança e portões de checagem](docs/rastreabilidade.md)
 - [Plano de construção](docs/roteiro.md)
 - [Desenvolvimento](docs/desenvolvimento.md)

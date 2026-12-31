@@ -1,4 +1,7 @@
 # Somente teste com dados fictícios: sem cifra entre o navegador e o servidor.
 :80 {
+	request_body {
+		max_size 31MB
+	}
 	reverse_proxy app:8000
 }

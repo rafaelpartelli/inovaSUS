@@ -2,8 +2,10 @@ import csv
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -18,7 +20,7 @@ from nucleo.decoradores import com_permissao, conectado
 from nucleo.tenant import definir_municipio
 from nucleo.validadores import so_digitos
 
-from . import centralizadores, govbr, ia, relatorio, rnds
+from . import centralizadores, certificado, cnes, config, forms, govbr, ia, relatorio, rnds, verificacao
 from .http import Falha
 
 
@@ -38,14 +40,16 @@ def _contas_do_cpf(cpf):
 
 @require_GET
 def govbr_entrar(request):
-    if not govbr.ligado():
+    cfg = config.da_entrada()
+    if request.user.is_authenticated or not govbr.ligado(cfg):
         raise Http404
-    return redirect(govbr.iniciar(request.session))
+    return redirect(govbr.iniciar(cfg, request.session))
 
 
 @require_GET
 def govbr_retorno(request):
-    if not govbr.ligado():
+    cfg = config.da_entrada()
+    if request.user.is_authenticated or not govbr.ligado(cfg):
         raise Http404
     pedido = request.session.pop("govbr", None)
     codigo = request.GET.get("code", "")
@@ -54,7 +58,7 @@ def govbr_retorno(request):
         messages.error(request, "A entrada pelo gov.br expirou ou foi cancelada. Tente de novo.")
         return redirect("entrar")
     try:
-        cpf = so_digitos(govbr.concluir(pedido, codigo))
+        cpf = so_digitos(govbr.concluir(cfg, pedido, codigo))
     except Falha as falha:
         messages.error(request, str(falha))
         return redirect("entrar")
@@ -73,6 +77,7 @@ def govbr_retorno(request):
 @com_permissao("pessoa.editar")
 def cadsus(request):
     achado, existente = None, None
+    cfg = config.carregar(request.user.municipio_id)
     if request.method == "POST" and request.POST.get("acao") == "usar":
         dados = request.session.pop("cadsus_achado", None)
         if dados:
@@ -91,9 +96,9 @@ def cadsus(request):
             profissional = models.Profissional.objects.filter(
                 municipio_id=municipio, pk=request.user.profissional_id_ref
             ).first()
-            if not existente and rnds.ligado():
+            if not existente and rnds.ligado(cfg):
                 try:
-                    achado = rnds.consultar_cidadao(documento, profissional.cns if profissional else "")
+                    achado = rnds.consultar_cidadao(cfg, documento, profissional.cns if profissional else "")
                     registrar(request, "consultou_cadsus", detalhe=f"achou={bool(achado)}")
                     if achado:
                         request.session["cadsus_achado"] = achado
@@ -102,37 +107,151 @@ def cadsus(request):
                 except Falha as falha:
                     registrar(request, "consultou_cadsus", detalhe="falhou")
                     messages.error(request, str(falha))
-    contexto = {"achado": achado, "existente": existente, "pendencias": rnds.pendencias()}
+    contexto = {"achado": achado, "existente": existente, "pendencias": rnds.pendencias(cfg)}
     return render(request, "integracoes/cadsus.html", contexto)
+
+
+def _testar(request, cfg, alvo):
+    """Só abre conexão ou autentica. Nenhum dado de cidadão é enviado."""
+    if alvo == "rnds" and rnds.ligado(cfg):
+        try:
+            rnds.token(cfg)
+            messages.success(request, "A RNDS aceitou o certificado. Nenhum dado foi enviado.")
+        except Falha as falha:
+            messages.error(request, str(falha))
+    elif alvo == "ia" and cfg.IA_URL:
+        try:
+            ia.perguntar(cfg, "Responda apenas: pronto.")
+            messages.success(request, "O assistente respondeu.")
+        except Falha as falha:
+            messages.error(request, f"Assistente: {falha}")
+    else:
+        destino = next((d for d in centralizadores.destinos(cfg) if d["chave"] == alvo), None)
+        if destino and destino["endereco"]:
+            certo, texto = centralizadores.testar(destino["endereco"])
+            (messages.success if certo else messages.error)(request, f"{destino['nome']}: {texto}")
 
 
 @com_permissao("integracao.ver")
 def integracoes(request):
+    cfg = config.carregar(request.user.municipio_id)
     if request.method == "POST":
-        alvo = request.POST.get("testar")
-        if alvo == "rnds" and rnds.ligado():
-            try:
-                rnds.token()
-                messages.success(request, "A RNDS aceitou o certificado. Nenhum dado foi enviado.")
-            except Falha as falha:
-                messages.error(request, str(falha))
-        else:
-            destino = next((d for d in centralizadores.destinos(request.user.municipio_id) if d["chave"] == alvo), None)
-            if destino and destino["endereco"]:
-                certo, texto = centralizadores.testar(destino["endereco"])
-                (messages.success if certo else messages.error)(request, texto)
+        alvo = request.POST.get("testar", "")
+        _testar(request, cfg, alvo)
         registrar(request, "testou_integracao", detalhe=f"alvo: {alvo}"[:100])
         return redirect("integracoes")
     return render(
         request,
         "integracoes/painel.html",
         {
-            "govbr": govbr.ligado(),
-            "rnds_pendencias": rnds.pendencias(),
-            "destinos": centralizadores.destinos(request.user.municipio_id),
-            "ia_ligado": ia.ligado(),
+            "govbr": govbr.ligado(cfg),
+            "rnds_pendencias": rnds.pendencias(cfg),
+            "destinos": centralizadores.destinos(cfg),
+            "ia_ligado": bool(cfg.IA_URL),
         },
     )
+
+
+@com_permissao("configuracao.editar")
+def configuracao(request):
+    municipio = models.Municipio.objects.get(pk=request.user.municipio_id)
+    cfg = config.carregar(municipio.pk)
+    retorno = request.build_absolute_uri("/entrar/govbr/retorno/")
+    formularios = {
+        "govbr": forms.GovbrForm(prefix="govbr", initial={"GOVBR_AMBIENTE": cfg.GOVBR_AMBIENTE}),
+        "rnds": forms.RndsForm(prefix="rnds", initial={"RNDS_AMBIENTE": cfg.RNDS_AMBIENTE, "RNDS_CNS": cfg.RNDS_CNS}),
+        "centralizadores": forms.CentralizadoresForm(
+            prefix="centralizadores",
+            initial={c: getattr(cfg, c) for c in ("CENTRALIZADOR_NACIONAL", "CENTRALIZADOR_ESTADUAL")},
+        ),
+        "ia": forms.IaForm(prefix="ia", initial={"usar": bool(cfg.IA_URL), "IA_MODELO": cfg.IA_MODELO}),
+    }
+    if request.method == "POST":
+        passo = request.POST.get("passo", "")
+        if passo == "testar":
+            for alvo in ("rnds", "nacional", "estadual", "ia"):
+                _testar(request, cfg, alvo)
+            registrar(request, "testou_integracao", detalhe="alvo: todos")
+            return redirect("configuracao")
+        if passo in formularios:
+            classe = type(formularios[passo])
+            form = classe(request.POST, request.FILES, prefix=passo)
+            formularios[passo] = form
+            if form.is_valid():
+                novos = form.valores()
+                if passo == "govbr":
+                    novos["GOVBR_RETORNO"] = retorno
+                if passo == "rnds":
+                    # A sigla do estado vem do cadastro do município.
+                    novos["RNDS_UF"] = municipio.uf.lower()
+                mudou = config.salvar(municipio.pk, novos)
+                if mudou:
+                    # A trilha guarda o nome do que mudou, nunca o valor.
+                    registrar(request, "alterou_configuracao", detalhe=", ".join(mudou)[:300])
+                messages.success(request, "Configuração salva.")
+                return redirect("configuracao")
+    passos = verificacao.passos(municipio.pk, cfg)
+    feitos = sum(p["feito"] for p in passos)
+    return render(
+        request,
+        "integracoes/configuracao.html",
+        {
+            "passos": passos,
+            "percentual": round(100 * feitos / len(passos)),
+            "formularios": formularios,
+            "retorno": retorno,
+            "certificado": certificado.resumo(cfg.RNDS_CERT_PEM),
+            "segredo_salvo": bool(cfg.GOVBR_SEGREDO),
+        },
+    )
+
+
+class _SoConferir(Exception):
+    pass
+
+
+def _importar(municipio, dados, encerrar, gravar):
+    """Na conferência faz a importação inteira e desfaz: os números mostrados são os reais."""
+    try:
+        with transaction.atomic():
+            resultado = cnes.aplicar(municipio, dados, encerrar)
+            if not gravar:
+                raise _SoConferir
+    except _SoConferir:
+        pass
+    return resultado
+
+
+@com_permissao("configuracao.editar")
+def cnes_importar(request):
+    municipio = models.Municipio.objects.get(pk=request.user.municipio_id)
+    # Sem HTTPS, CPF de profissionais só pode trafegar dentro da própria máquina.
+    local = request.get_host().split(":")[0] in ("localhost", "127.0.0.1", "testserver")
+    liberado = not settings.SEM_HTTPS or local
+    contexto = {"liberado": liberado, "form": forms.CnesForm()}
+    if request.method == "POST" and liberado:
+        passo = request.POST.get("passo")
+        try:
+            if passo == "conferir":
+                form = contexto["form"] = forms.CnesForm(request.POST, request.FILES)
+                if form.is_valid():
+                    dados = cnes.ler(form.cleaned_data["arquivo"].read())
+                    encerrar = form.cleaned_data["encerrar"]
+                    contexto["previa"] = _importar(municipio, dados, encerrar, gravar=False)
+                    contexto["data"] = dados["data"]
+                    # Fica cifrado até a confirmação e é apagado em seguida.
+                    config.salvar(municipio.pk, {"CNES_PENDENTE": {"dados": dados, "encerrar": encerrar}})
+            elif passo in ("gravar", "descartar"):
+                pendente = config.salvos(municipio.pk).get("CNES_PENDENTE")
+                if passo == "gravar" and pendente:
+                    n, _ = _importar(municipio, pendente["dados"], pendente["encerrar"], gravar=True)
+                    registrar(request, "importou_cnes", detalhe=", ".join(f"{k}={v}" for k, v in n.items() if v)[:300])
+                    messages.success(request, "CNES importado. Agora crie os usuários em Usuários e perfis.")
+                config.salvar(municipio.pk, {"CNES_PENDENTE": None})
+                return redirect("cnes_importar")
+        except ValueError as erro:
+            messages.error(request, str(erro))
+    return render(request, "integracoes/cnes.html", contexto)
 
 
 def _data(texto, padrao):
@@ -165,15 +284,16 @@ def relatorios(request):
 @conectado
 def assistente(request):
     pergunta, resposta = "", ""
-    if request.method == "POST" and ia.ligado():
+    cfg = config.carregar(request.user.municipio_id)
+    if request.method == "POST" and cfg.IA_URL:
         pergunta = request.POST.get("pergunta", "").strip()[:1000]
         if pergunta:
             try:
-                resposta = ia.perguntar(pergunta)
+                resposta = ia.perguntar(cfg, pergunta)
                 # A trilha guarda o uso, não o texto.
                 registrar(request, "usou_assistente")
             except Falha as falha:
                 messages.error(request, str(falha))
     return render(
-        request, "integracoes/assistente.html", {"ligado": ia.ligado(), "pergunta": pergunta, "resposta": resposta}
+        request, "integracoes/assistente.html", {"ligado": bool(cfg.IA_URL), "pergunta": pergunta, "resposta": resposta}
     )

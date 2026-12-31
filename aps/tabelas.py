@@ -77,17 +77,6 @@ _ESPECIALIDADES = (
 )
 ESPECIALIDADE = [(str(n), nome) for n, nome in enumerate(_ESPECIALIDADES.split(";"), start=1)]
 
-# Sugestões para digitação. Qualquer código SIGTAP (10 números) é aceito.
-EXAMES_COMUNS = [
-    ("0202010503", "Hemoglobina glicada"),
-    ("ABEX008", "Hemoglobina glicada"),
-    ("ABEX002", "Colesterol total"),
-    ("ABEX020", "Teste da orelhinha"),
-]
-PROCEDIMENTOS_COMUNS = [
-    ("0301040095", "Exame do pé diabético"),
-    ("0301100039", "Aferição de pressão arterial"),
-]
 SINAIS_IVCF = [
     ("Idade", "Idade"),
     ("PercepcaoSaude", "Percepção da saúde"),

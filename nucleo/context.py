@@ -35,6 +35,7 @@ def menu(request):
             "Gestão",
             [
                 ("relatorios", "Relatórios", "painel.ver" in concedidas),
+                ("configuracao", "Configuração", "configuracao.editar" in concedidas),
                 ("integracoes", "Integrações", "integracao.ver" in concedidas),
             ],
         ),

@@ -161,7 +161,8 @@ class Lotacao(DoMunicipio):
     estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT)
     equipe = models.ForeignKey(Equipe, on_delete=models.PROTECT, null=True, blank=True)
     cbo = models.CharField("CBO", max_length=6, validators=[digitos(6, "O CBO")])
-    carga_horaria = models.PositiveSmallIntegerField("horas por semana")
+    # O XML do CNES para o e-SUS não traz a carga horária.
+    carga_horaria = models.PositiveSmallIntegerField("horas por semana", null=True, blank=True)
     inicio = models.DateField("início", default=timezone.localdate)
     fim = models.DateField(null=True, blank=True)
 

@@ -273,3 +273,18 @@ class ConsumoAlimentar(DoMunicipio):
     profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT)
     idade_meses = models.PositiveSmallIntegerField()
     respostas = CampoCifrado()  # JSON {código LEDI: resposta}
+
+
+class Anexo(DoMunicipio):
+    """Arquivo do atendimento (laudo, foto, documento). Cifrado no banco e nunca apagado."""
+
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.PROTECT, editable=False, related_name="anexos")
+    atendimento = models.ForeignKey(Atendimento, on_delete=models.PROTECT, editable=False, related_name="anexos")
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, editable=False)
+    descricao = CampoCifrado("descrição", max_length=200)
+    tipo = models.CharField(max_length=20, editable=False)
+    tamanho = models.PositiveIntegerField(editable=False)
+    conteudo = CampoCifrado(editable=False)  # base64 do arquivo, cifrado como os demais textos
+
+    class Meta:
+        ordering = ["-criado_em"]

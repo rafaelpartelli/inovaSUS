@@ -7,20 +7,18 @@ import socket
 import ssl
 from urllib.parse import urlsplit
 
-from django.conf import settings
-
 from aps.models import Registro
 
 ENVIO_LIGADO = False
 
 
-def destinos(municipio_id):
-    pendentes = Registro.objects.filter(municipio_id=municipio_id, finalizado_em__isnull=False).count()
+def destinos(cfg):
+    pendentes = Registro.objects.filter(municipio_id=cfg.municipio_id, finalizado_em__isnull=False).count()
     return [
         {"chave": chave, "nome": nome, "endereco": endereco, "pendentes": pendentes}
         for chave, nome, endereco in [
-            ("nacional", "Centralizador nacional", settings.CENTRALIZADOR_NACIONAL),
-            ("estadual", "Centralizador estadual", settings.CENTRALIZADOR_ESTADUAL),
+            ("nacional", "Centralizador nacional", cfg.CENTRALIZADOR_NACIONAL),
+            ("estadual", "Centralizador estadual", cfg.CENTRALIZADOR_ESTADUAL),
         ]
     ]
 

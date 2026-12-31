@@ -116,6 +116,8 @@ TIME_ZONE = os.environ.get("INOVASUS_FUSO", "America/Sao_Paulo")
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
+# Anexos e o XML do CNES ficam só em memória: nunca passam pelo disco sem cifra.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 31 * 1024 * 1024
 STATIC_ROOT = BASE_DIR / "estaticos"
 STORAGES = {"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
 
@@ -129,9 +131,7 @@ GOVBR_AMBIENTE = _ambiente("GOVBR_AMBIENTE") or "homologacao"
 GOVBR_CLIENT_ID = _ambiente("GOVBR_CLIENT_ID")
 GOVBR_SEGREDO = _ambiente("GOVBR_SEGREDO")
 GOVBR_RETORNO = _ambiente("GOVBR_RETORNO")  # endereço cadastrado na credencial
-GOVBR_URL = _ambiente("GOVBR_URL") or (
-    "https://sso.acesso.gov.br" if GOVBR_AMBIENTE == "producao" else "https://sso.staging.acesso.gov.br"
-)
+GOVBR_URL = _ambiente("GOVBR_URL")  # em branco, segue o ambiente
 
 RNDS_AMBIENTE = _ambiente("RNDS_AMBIENTE") or "homologacao"
 RNDS_UF = _ambiente("RNDS_UF").lower()
@@ -145,3 +145,4 @@ CENTRALIZADOR_ESTADUAL = _ambiente("CENTRALIZADOR_ESTADUAL")
 
 IA_URL = _ambiente("IA_URL")  # modelo local, por exemplo http://ia:11434
 IA_MODELO = _ambiente("IA_MODELO") or "llama3.2"
+RNDS_CERT_PEM = RNDS_CHAVE_PEM = ""  # só pela tela de configuração

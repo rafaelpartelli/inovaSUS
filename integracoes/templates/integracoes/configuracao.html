@@ -1,0 +1,28 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Configuração guiada</h1>
+<p>Siga de cima para baixo. O sistema confere sozinho o que já está pronto. Senhas e certificado são gravados cifrados e não voltam para a tela.</p>
+<div class="cartao linhas"><h2>{{ percentual }}% pronto</h2><progress max="100" value="{{ percentual }}" aria-label="Configuração pronta"></progress>
+  <ul>{% for p in passos %}<li><span class="selo {% if p.feito %}risco3{% else %}risco2{% endif %}">{% if p.feito %}pronto{% else %}falta{% endif %}</span> {{ p.nome }} {% if not p.feito and p.rota %}<a href="{% url p.rota %}">resolver</a>{% endif %}</li>{% endfor %}</ul>
+  <form method="post">{% csrf_token %}<button name="passo" value="testar" class="secundario">Testar tudo</button></form>
+</div>
+<div class="cartao"><h2>Unidades, equipes e lotações (CNES)</h2><p>Envie o XML do CNES e o sistema cadastra tudo, com conferência antes de gravar.</p><a class="botao" href="{% url 'cnes_importar' %}">Importar XML do CNES</a></div>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Entrada com gov.br</h2>
+  <p>Ao pedir a credencial, informe este endereço de retorno (o sistema já preenche):<br><code>{{ retorno }}</code></p>
+  {% if segredo_salvo %}<p class="ajuda">Segredo já gravado.</p>{% endif %}
+  {{ formularios.govbr.as_p }}<button name="passo" value="govbr">Salvar</button>
+</form>
+<form method="post" enctype="multipart/form-data" class="cartao" novalidate>{% csrf_token %}<h2>RNDS e CadSUS</h2>
+  {% if certificado %}<p><span class="selo {% if certificado.dias < 30 %}risco2{% else %}risco3{% endif %}">Certificado gravado</span> {{ certificado.titular }}, vale até {{ certificado.validade|date:"d/m/Y" }} ({{ certificado.dias }} dias).</p>{% endif %}
+  <p class="ajuda">Envie o arquivo do certificado como a certificadora entregou. O sistema converte e usa a sigla do estado do município.</p>
+  {{ formularios.rnds.as_p }}<button name="passo" value="rnds">Salvar</button>
+</form>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Centralizadores</h2>
+  <p class="ajuda">Só para testar a conexão. O envio de dados não foi programado.</p>
+  {{ formularios.centralizadores.as_p }}<button name="passo" value="centralizadores">Salvar</button>
+</form>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Assistente de IA</h2>
+  <p class="ajuda">Precisa do modelo instalado uma vez no servidor (o instalador pergunta).</p>
+  {{ formularios.ia.as_p }}<button name="passo" value="ia">Salvar</button>
+</form>
+{% endblock %}

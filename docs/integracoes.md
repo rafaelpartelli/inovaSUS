@@ -2,6 +2,20 @@
 
 Tudo nasce desligado. O sistema não envia dado de atendimento a nenhum destino.
 
+## Configuração guiada (perfil TI)
+
+`sh scripts/instalar.sh` gera as chaves, pergunta endereço e HTTPS e sobe o sistema. Depois, em
+**Gestão, Configuração**, o TI vê o percentual pronto e preenche gov.br, certificado A1 (.pfx),
+centralizadores e assistente. O que for salvo na tela vale sobre o `.env` e fica cifrado no banco.
+O modo HTTPS só se muda no `.env`, porque depende do servidor web.
+
+## CNES (unidades, equipes e lotações)
+
+Em Configuração, **Importar XML do CNES** (arquivo `ImportarXMLCNES` do e-Gestor, .xml ou .zip).
+O sistema confere antes de gravar, não apaga nada e não duplica ao repetir. O código IBGE do arquivo
+precisa ser o do município instalado. Não cria usuários: o TI cria e dá o perfil.
+O arquivo tem CPF de profissionais: não o copie para o repositório nem envie por canais abertos.
+
 ## HTTPS
 
 No arquivo `.env`, escolha e depois rode `docker compose up -d --build`.

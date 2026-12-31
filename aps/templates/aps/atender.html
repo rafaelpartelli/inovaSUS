@@ -9,6 +9,8 @@
 <nav class="secoes" aria-label="Seções do registro"><a href="#s" title="Subjetivo">{% include "nucleo/icone.html" with n="fala" %}S</a><a href="#o" title="Objetivo">{% include "nucleo/icone.html" with n="olho" %}O</a><a href="#a" title="Avaliação">{% include "nucleo/icone.html" with n="problema" %}A</a><a href="#p" title="Plano">{% include "nucleo/icone.html" with n="plano" %}P</a><a href="#desfecho" title="Desfecho" aria-label="Desfecho">{% include "nucleo/icone.html" with n="bandeira" %}</a><a class="direita" href="{% url 'aps_consumo' a.pk %}" title="Marcadores de consumo alimentar">{% include "nucleo/icone.html" with n="comida" %}Alimentação</a></nav>
 {% if consumo %}<details class="cartao"><summary>Consumo alimentar registrado</summary><dl>{% for pergunta, resposta in consumo %}<dt>{{ pergunta }}</dt><dd>{{ resposta }}</dd>{% endfor %}</dl></details>{% endif %}
 {% include "aps/sumario.html" %}
+<p><a class="botao secundario com-icone" href="{% url 'aps_prontuario' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}Resumo e histórico completo</a></p>
+{% include "aps/linhas.html" %}
 {% if avisos %}<section class="cartao assistente"><h2>{% include "nucleo/icone.html" with n="alerta" %}Assistente: pontos de atenção</h2><ul>{% for aviso in avisos %}<li>{{ aviso }}</li>{% endfor %}</ul><p class="ajuda">Lembretes por regra, calculados no próprio servidor. A decisão é do profissional.</p></section>{% endif %}
 <form method="post" class="cartao soap" novalidate>{% csrf_token %}
   <input type="submit" name="acao" value="salvar" class="oculto" tabindex="-1" aria-hidden="true">
@@ -35,12 +37,15 @@
 
   <fieldset id="p"><legend>{% include "nucleo/icone.html" with n="plano" %}P · Plano</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.plano %}</div>
+    {% if cuidado.exames_sugeridos %}<details class="sugeridos" open><summary>{% include "nucleo/icone.html" with n="alerta" %}Exames sugeridos pelo perfil</summary>
+      {% for e in cuidado.exames_sugeridos %}<label><input type="checkbox" data-exame value="{{ e.codigo }}"> {{ e.nome|capfirst }} <small class="ajuda">{{ e.motivo }}</small></label>{% endfor %}
+      <button type="button" class="secundario" data-sugeridos>Adicionar marcados ao plano</button>
+      <p class="ajuda">Sugestão por idade, sexo e problemas ativos, quando não há pedido recente. Confirme no protocolo local; a decisão é do profissional.</p>
+    </details>{% endif %}
     <details{% if listas.exames.total_error_count or listas.exames.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="buscar" %}Exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.exames %}</details>
     <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Procedimentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
     <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(não emite receita)</small></summary>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
     <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
-    <datalist id="exames">{% for codigo, nome in exames %}<option value="{{ codigo }}">{{ nome }}</option>{% endfor %}</datalist>
-    <datalist id="procedimentos">{% for codigo, nome in procedimentos %}<option value="{{ codigo }}">{{ nome }}</option>{% endfor %}</datalist>
   </fieldset>
 
   <fieldset id="desfecho"><legend>{% include "nucleo/icone.html" with n="bandeira" %}Desfecho</legend>
@@ -53,8 +58,12 @@
   </div>
   <p class="ajuda">Depois de finalizado, o registro não é alterado. Correções entram como adendo. A assinatura digital ICP-Brasil ainda não está disponível. Salvar o rascunho abre novas linhas em branco.</p>
 </form>
+<details class="cartao"><summary>{% include "nucleo/icone.html" with n="salvar" %}Anexar arquivo</summary>
+  <form method="post" action="{% url 'aps_anexar' a.pk %}" enctype="multipart/form-data">{% csrf_token %}{{ anexo.as_p }}<button class="secundario">Anexar</button></form>
+  {% include "aps/anexos.html" %}
+</details>
 <details class="cartao"{% if alergia.errors %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="alerta" %}Alergia</summary><form method="post" novalidate>{% csrf_token %}{{ alergia.as_p }}<button name="acao" value="alergia" class="secundario">Incluir</button></form></details>
-<p class="ajuda">Salve o rascunho antes de incluir alergia, para não perder o texto.</p>
+<p class="ajuda">Salve o rascunho antes de incluir alergia ou anexar arquivo, para não perder o texto.</p>
 <h2>Atendimentos anteriores</h2>
 {% include "aps/historico.html" %}
 <script src="{% static 'aps/codigos.js' %}" defer></script>

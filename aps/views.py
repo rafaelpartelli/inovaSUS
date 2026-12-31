@@ -1,10 +1,11 @@
+import base64
 import json
 from datetime import date, datetime, time, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -16,7 +17,7 @@ from nucleo.forms import BuscaForm, JustificativaProntuarioForm
 from nucleo.models import Pessoa
 from nucleo.views import _buscar
 
-from . import codigos, forms, models, tabelas
+from . import codigos, forms, linhas, models
 from .assistente import avisos
 from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
@@ -297,11 +298,13 @@ def consumo_alimentar(request, local, pk):
 @com_permissao("prontuario.ver", "escuta.registrar")
 def buscar_codigos(request):
     tipo = request.GET.get("t")
-    itens = codigos.buscar(tipo, request.GET.get("q", "")[:60]) if tipo in codigos.ARQUIVOS else []
+    itens = []
+    if tipo in (*codigos.ARQUIVOS, "exame", "procedimento"):
+        itens = codigos.buscar(tipo, request.GET.get("q", "")[:60], request.GET.get("c", "")[:4])
     return JsonResponse({"itens": itens})
 
 
-def _historico(pessoa, menos=None):
+def _historico(pessoa, menos=None, limite=20):
     registros = (
         models.Registro.objects.filter(
             municipio_id=pessoa.municipio_id, atendimento__pessoa=pessoa, finalizado_em__isnull=False
@@ -310,16 +313,16 @@ def _historico(pessoa, menos=None):
         .prefetch_related("adendos__profissional")
         .order_by("-finalizado_em")
     )
-    return registros.exclude(atendimento_id=menos)[:20]
+    return registros.exclude(atendimento_id=menos)[:limite]
 
 
-def _sumario(pessoa, menos=None):
+def _sumario(pessoa, menos=None, limite=20):
     """Folha de rosto: problemas, alergias e últimos contatos."""
     return {
         "p": pessoa,
         "problemas": pessoa.problemas.all(),
         "alergias": pessoa.alergias.filter(ativa=True),
-        "historico": _historico(pessoa, menos),
+        "historico": _historico(pessoa, menos, limite),
     }
 
 
@@ -470,6 +473,9 @@ def atender(request, local, pk):
     registrar(request, "leu_prontuario", pessoa)
     contexto = {
         "a": atendimento,
+        "cuidado": linhas.montar(pessoa),
+        "anexo": forms.AnexoForm(),
+        "anexos": pessoa.anexos.defer("conteudo"),
         "escuta": escuta_feita,
         "avisos": avisos(atendimento),
         "consumo": _consumo_do_atendimento(atendimento),
@@ -477,8 +483,6 @@ def atender(request, local, pk):
         "listas": listas,
         "ivcf": ivcf,
         "alergia": alergia,
-        "exames": tabelas.EXAMES_COMUNS,
-        "procedimentos": tabelas.PROCEDIMENTOS_COMUNS,
         "identificacao": [form[n] for n in forms.IDENTIFICACAO],
         "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],
     }
@@ -524,11 +528,15 @@ def prontuario(request, pk):
         contexto = {"form": form, "titulo": "Prontuário fora do atendimento", "aviso": aviso}
         return render(request, "nucleo/justificar.html", contexto)
     registrar(request, "leu_prontuario", pessoa)
+    resumo = _sumario(pessoa, limite=None)
     return render(
         request,
         "aps/prontuario.html",
-        _sumario(pessoa)
+        resumo
+        | _quadro_geral(pessoa, resumo["historico"])
         | {
+            "cuidado": linhas.montar(pessoa),
+            "anexos": pessoa.anexos.defer("conteudo"),
             "pode_adendo": minha_lotacao(request.user) is not None,
             "adendo": forms.AdendoForm(municipio_id=request.user.municipio_id),
         },
@@ -556,3 +564,77 @@ def adendo(request, local, pk):
     else:
         messages.error(request, "Escreva o texto do adendo.")
     return redirect("aps_prontuario", pk=pessoa.pk)
+
+
+def _quadro_geral(pessoa, historico):
+    """Últimas medidas, medicamentos de uso contínuo e encaminhamentos, do atendimento mais novo ao mais antigo."""
+    medidas, medicamentos, encaminhamentos = {}, {}, []
+    escutas = models.EscutaInicial.objects.filter(municipio_id=pessoa.municipio_id, atendimento__pessoa=pessoa)
+    momentos = [(r, r.finalizado_em) for r in historico] + [(e, e.criado_em) for e in escutas]
+    for r, quando in sorted(momentos, key=lambda x: x[1], reverse=True):
+        if r.pa_sistolica:
+            medidas.setdefault("Pressão arterial", (f"{r.pa_sistolica}/{r.pa_diastolica} mmHg", quando))
+        if r.peso:
+            medidas.setdefault("Peso", (f"{r.peso.normalize():f} kg", quando))
+        if r.altura:
+            medidas.setdefault("Altura", (f"{r.altura} cm", quando))
+        if r.peso and r.altura:
+            medidas.setdefault("IMC", (f"{r.peso / (r.altura / 100) ** 2:.1f}", quando))
+        if r.glicemia:
+            medidas.setdefault("Glicemia capilar", (f"{r.glicemia} mg/dL", quando))
+    for r in historico:
+        dados = r.resumo
+        for m in dados.get("medicamentos", []):
+            if m.get("uso_continuo"):
+                medicamentos.setdefault(m["nome"].strip().lower(), m)
+        encaminhamentos += [(r.finalizado_em, e) for e in dados.get("encaminhamentos", [])]
+    return {
+        "medidas": medidas,
+        "em_uso": medicamentos.values(),
+        "encaminhamentos": encaminhamentos,
+    }
+
+
+@na_unidade("prontuario.registrar")
+@require_POST
+def anexar(request, local, pk):
+    atendimento = _da_unidade(models.Atendimento, request, local, pk)
+    lotacao = minha_lotacao(request.user)
+    if lotacao is None:
+        return negar(request, "sem vínculo profissional")
+    form = forms.AnexoForm(request.POST, request.FILES)
+    if not atendimento.aberto:
+        messages.error(request, "Este atendimento já foi encerrado.")
+        return redirect("aps_lista")
+    if form.is_valid():
+        conteudo, tipo = form.cleaned_data["arquivo"]
+        anexo = models.Anexo.objects.create(
+            municipio_id=request.user.municipio_id,
+            pessoa=atendimento.pessoa,
+            atendimento=atendimento,
+            profissional_id=lotacao.profissional_id,
+            descricao=form.cleaned_data["descricao"],
+            tipo=tipo,
+            tamanho=len(conteudo),
+            conteudo=base64.b64encode(conteudo).decode(),
+        )
+        registrar(request, "anexou_arquivo", anexo)
+        messages.success(request, "Arquivo anexado.")
+    else:
+        for erros in form.errors.values():
+            messages.error(request, " ".join(erros))
+    return redirect("aps_atender", pk=pk)
+
+
+@com_permissao("prontuario.ver")
+def anexo(request, pk):
+    item = get_object_or_404(models.Anexo, pk=pk, municipio_id=request.user.municipio_id)
+    if not ve_prontuario(request, item.pessoa):
+        return redirect("aps_prontuario", pk=item.pessoa_id)
+    registrar(request, "baixou_anexo", item)
+    extensao = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}[item.tipo]
+    resposta = HttpResponse(base64.b64decode(item.conteudo), content_type=item.tipo)
+    # Sempre como download: o arquivo nunca é interpretado dentro do sistema.
+    resposta["Content-Disposition"] = f'attachment; filename="anexo_{item.pk}.{extensao}"'
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta

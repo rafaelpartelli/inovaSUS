@@ -1,0 +1,24 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Importar o CNES</h1>
+<p>Baixe no e-Gestor o XML do CNES do município (arquivo para o e-SUS) e envie aqui. O sistema cadastra unidades, equipes, profissionais e lotações. Nada é apagado.</p>
+{% if not liberado %}<p class="aviso error">O arquivo tem CPF de profissionais. Sem HTTPS, a importação só funciona no próprio servidor (endereço localhost).</p>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="cartao">{% csrf_token %}{{ form.as_p }}<button name="passo" value="conferir">Conferir arquivo</button>
+  <p class="ajuda">Nada é gravado nesta etapa.</p></form>
+{% endif %}
+{% if previa %}{% with n=previa.0 %}
+<div class="cartao"><h2>Conferência (arquivo de {{ data }})</h2>
+  <table><thead><tr><th>Cadastro</th><th>Novos</th><th>Já existentes</th></tr></thead><tbody>
+    <tr><td>Unidades</td><td>{{ n.unidades_novas }}</td><td>{{ n.unidades_atualizadas }}</td></tr>
+    <tr><td>Equipes</td><td>{{ n.equipes_novas }}</td><td>{{ n.equipes_atualizadas }}</td></tr>
+    <tr><td>Profissionais</td><td>{{ n.profissionais_novos }}</td><td>{{ n.profissionais_existentes }}</td></tr>
+    <tr><td>Lotações</td><td>{{ n.lotacoes_novas }}</td><td>a encerrar: {{ n.lotacoes_encerradas }}</td></tr>
+    <tr><td>Microáreas</td><td>{{ n.microareas_novas }}</td><td></td></tr>
+  </tbody></table>
+  <p class="ajuda">O arquivo não traz carga horária: o campo fica em branco.</p>
+  {% if previa.1 %}<details><summary>{{ previa.1|length }} avisos</summary><ul>{% for x in previa.1 %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+  <form method="post">{% csrf_token %}<button name="passo" value="gravar">Gravar</button> <button name="passo" value="descartar" class="secundario">Descartar</button></form>
+</div>
+{% endwith %}{% endif %}
+{% endblock %}

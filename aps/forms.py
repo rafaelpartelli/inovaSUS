@@ -126,6 +126,12 @@ class RegistroForm(_RegistroBase):
         return dados
 
 
+def conferir_sigtap(codigo):
+    if codigo.isdigit() and codigo not in codigos.tabela("sigtap"):
+        raise forms.ValidationError("Procedimento não encontrado na tabela SIGTAP.")
+    return codigo
+
+
 class ProblemaAvaliadoForm(forms.Form):
     avaliado = forms.BooleanField(label="Avaliado hoje", required=False)
     descricao = forms.CharField(label="Problema ou condição", max_length=300, required=False)
@@ -162,12 +168,15 @@ class ExameForm(forms.Form):
     codigo = forms.RegexField(
         r"^([0-9]{10}|ABEX[0-9]{3})$",
         label="Exame (SIGTAP ou código AB)",
-        widget=forms.TextInput(attrs={"list": "exames"}),
+        widget=forms.TextInput(attrs={"data-codigos": "exame"}),
         error_messages={"invalid": "Use os 10 números do SIGTAP ou um código ABEX."},
     )
     solicitado = forms.BooleanField(label="Solicitado", required=False)
     avaliado = forms.BooleanField(label="Avaliado", required=False)
     resultado = forms.CharField(label="Resultado", max_length=200, required=False)
+
+    def clean_codigo(self):
+        return conferir_sigtap(self.cleaned_data["codigo"])
 
     def clean(self):
         d = super().clean()
@@ -180,9 +189,12 @@ class ProcedimentoForm(forms.Form):
     codigo = forms.RegexField(
         r"^[0-9]{10}$",
         label="Procedimento (SIGTAP)",
-        widget=forms.TextInput(attrs={"list": "procedimentos"}),
+        widget=forms.TextInput(attrs={"data-codigos": "procedimento"}),
         error_messages={"invalid": "Use os 10 números do SIGTAP, sem pontos."},
     )
+
+    def clean_codigo(self):
+        return conferir_sigtap(self.cleaned_data["codigo"])
 
 
 class MedicamentoForm(forms.Form):
@@ -268,3 +280,25 @@ class AgendarForm(forms.Form):
     def __init__(self, *args, profissionais, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["profissional"].queryset = profissionais
+
+
+TAMANHO_MAXIMO = 5 * 1024 * 1024
+# Começo do arquivo: o tipo é conferido pelo conteúdo, não pelo nome.
+ASSINATURAS = {b"%PDF-": "application/pdf", b"\xff\xd8\xff": "image/jpeg", b"\x89PNG\r\n\x1a\n": "image/png"}
+
+
+class AnexoForm(forms.Form):
+    descricao = forms.CharField(label="Descrição do arquivo", max_length=200)
+    arquivo = forms.FileField(
+        label="PDF, JPG ou PNG, até 5 MB", widget=forms.FileInput(attrs={"accept": ".pdf,.jpg,.jpeg,.png"})
+    )
+
+    def clean_arquivo(self):
+        arquivo = self.cleaned_data["arquivo"]
+        if arquivo.size > TAMANHO_MAXIMO:
+            raise forms.ValidationError("Arquivo maior que 5 MB.")
+        conteudo = arquivo.read()
+        tipo = next((t for inicio, t in ASSINATURAS.items() if conteudo.startswith(inicio)), None)
+        if not tipo:
+            raise forms.ValidationError("Envie um arquivo PDF, JPG ou PNG.")
+        return conteudo, tipo

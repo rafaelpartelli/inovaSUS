@@ -13,3 +13,6 @@ infra/certificados/*
 *.pem
 *.pfx
 *.key
+# Exportações do CNES têm CPF: nunca versionar.
+XmlParaESUS*
+*.cnes.xml

@@ -51,6 +51,8 @@ PERFIS = {
         "usuario.editar",
         "trilha.ver",
         "integracao.ver",
+        "configuracao.editar",
+        "microarea.editar",
         exige_segundo_fator=True,
     ),
     "auditoria": _perfil(
@@ -82,6 +84,24 @@ PERFIS = {
     ),
     "enfermagem": _perfil(
         "Enfermagem",
+        "pessoa.ver",
+        "pessoa.editar",
+        "domicilio.ver",
+        *CLINICO,
+        exige_segundo_fator=True,
+        exige_estabelecimento=True,
+    ),
+    "odontologia": _perfil(
+        "Cirurgia-dentista",
+        "pessoa.ver",
+        "pessoa.editar",
+        "domicilio.ver",
+        *CLINICO,
+        exige_segundo_fator=True,
+        exige_estabelecimento=True,
+    ),
+    "multiprofissional": _perfil(
+        "Profissional da eMulti",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",

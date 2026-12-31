@@ -1,7 +1,7 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
 <h1>Integrações</h1>
-<p>Cada conexão só liga depois de configurada no servidor. <strong>Nenhum dado de atendimento é enviado.</strong></p>
+<p>Cada conexão só liga depois de configurada pelo perfil TI ou no servidor. <strong>Nenhum dado de atendimento é enviado.</strong></p>
 <div class="cartao"><h2>gov.br</h2><p><span class="selo">{% if govbr %}Configurado{% else %}Desligado{% endif %}</span> Entrada de profissionais com a conta gov.br.</p></div>
 <div class="cartao"><h2>RNDS e CadSUS</h2>
   {% if rnds_pendencias %}<p><span class="selo">Desligado</span> Falta:</p><ul>{% for item in rnds_pendencias %}<li>{{ item }}</li>{% endfor %}</ul>
