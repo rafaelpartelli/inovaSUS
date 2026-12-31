@@ -6,53 +6,53 @@
 <p class="cartao"><span class="selo risco{{ escuta.risco }}">{{ escuta.get_risco_display }}</span>
   <strong>Escuta:</strong> {{ escuta.queixa }} <span class="ajuda">(medições copiadas para o campo Objetivo)</span></p>
 {% endif %}
-<nav class="secoes" aria-label="Seções do registro"><a href="#s">S</a><a href="#o">O</a><a href="#a">A</a><a href="#p">P</a><a href="#desfecho">Desfecho</a><a class="direita" href="{% url 'aps_consumo' a.pk %}">Marcadores de consumo alimentar</a></nav>
+<nav class="secoes" aria-label="Seções do registro"><a href="#s" title="Subjetivo">{% include "nucleo/icone.html" with n="fala" %}S</a><a href="#o" title="Objetivo">{% include "nucleo/icone.html" with n="olho" %}O</a><a href="#a" title="Avaliação">{% include "nucleo/icone.html" with n="problema" %}A</a><a href="#p" title="Plano">{% include "nucleo/icone.html" with n="plano" %}P</a><a href="#desfecho" title="Desfecho" aria-label="Desfecho">{% include "nucleo/icone.html" with n="bandeira" %}</a><a class="direita" href="{% url 'aps_consumo' a.pk %}" title="Marcadores de consumo alimentar">{% include "nucleo/icone.html" with n="comida" %}Alimentação</a></nav>
 {% if consumo %}<details class="cartao"><summary>Consumo alimentar registrado</summary><dl>{% for pergunta, resposta in consumo %}<dt>{{ pergunta }}</dt><dd>{{ resposta }}</dd>{% endfor %}</dl></details>{% endif %}
 {% include "aps/sumario.html" %}
 <form method="post" class="cartao soap" novalidate>{% csrf_token %}
   <input type="submit" name="acao" value="salvar" class="oculto" tabindex="-1" aria-hidden="true">
   {% if form.errors %}<p class="aviso">O registro não foi gravado. Confira os campos marcados.</p>{% endif %}
   {{ form.non_field_errors }}
-  <fieldset><legend>Atendimento</legend><div class="grade">{% for campo in identificacao %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
+  <fieldset><legend>{% include "nucleo/icone.html" with n="atender" %}Atendimento</legend><div class="grade">{% for campo in identificacao %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
 
-  <fieldset id="s"><legend>S · Subjetivo</legend>
+  <fieldset id="s"><legend>{% include "nucleo/icone.html" with n="fala" %}S · Subjetivo</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.motivo_ciap %}{% include "aps/campo.html" with campo=form.subjetivo %}</div>
   </fieldset>
 
-  <fieldset id="o"><legend>O · Objetivo</legend>
+  <fieldset id="o"><legend>{% include "nucleo/icone.html" with n="olho" %}O · Objetivo</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.objetivo %}{% for campo in objetivo %}{% include "aps/campo.html" %}{% endfor %}</div>
     {% if ivcf %}
     <details{% if ivcf.errors or ivcf.initial %} open{% endif %}><summary>IVCF-20 (pessoa idosa)</summary><div class="grade">{% for campo in ivcf %}{% include "aps/campo.html" %}{% endfor %}</div></details>
     {% endif %}
   </fieldset>
 
-  <fieldset id="a"><legend>A · Avaliação: problemas e condições</legend>
+  <fieldset id="a"><legend>{% include "nucleo/icone.html" with n="problema" %}A · Avaliação</legend>
     <p class="ajuda">A lista de problemas do cidadão já vem preenchida. Marque "Avaliado hoje" no que foi tratado e use as linhas em branco para o que é novo.</p>
     {% include "aps/lista_de_itens.html" with lista=listas.problemas %}
     <div class="grade">{% include "aps/campo.html" with campo=form.avaliacao %}</div>
   </fieldset>
 
-  <fieldset id="p"><legend>P · Plano</legend>
+  <fieldset id="p"><legend>{% include "nucleo/icone.html" with n="plano" %}P · Plano</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.plano %}</div>
-    <details{% if listas.exames.total_error_count or listas.exames.initial %} open{% endif %}><summary>Exames solicitados e avaliados</summary>{% include "aps/lista_de_itens.html" with lista=listas.exames %}</details>
-    <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>Procedimentos realizados</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
-    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>Medicamentos (registro, não emite receita)</summary>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
-    <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
+    <details{% if listas.exames.total_error_count or listas.exames.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="buscar" %}Exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.exames %}</details>
+    <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Procedimentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
+    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(não emite receita)</small></summary>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
+    <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
     <datalist id="exames">{% for codigo, nome in exames %}<option value="{{ codigo }}">{{ nome }}</option>{% endfor %}</datalist>
     <datalist id="procedimentos">{% for codigo, nome in procedimentos %}<option value="{{ codigo }}">{{ nome }}</option>{% endfor %}</datalist>
   </fieldset>
 
-  <fieldset id="desfecho"><legend>Desfecho</legend>
+  <fieldset id="desfecho"><legend>{% include "nucleo/icone.html" with n="bandeira" %}Desfecho</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.condutas %}<div class="campo">{{ form.ficou_em_observacao }} {{ form.ficou_em_observacao.label_tag }}</div></div>
   </fieldset>
 
   <div class="barra-acoes">
-    <button name="acao" value="salvar" class="secundario">Salvar rascunho</button>
-    <button name="acao" value="finalizar">Finalizar atendimento</button>
+    <button name="acao" value="salvar" class="secundario com-icone">{% include "nucleo/icone.html" with n="salvar" %}<span>Rascunho</span></button>
+    <button name="acao" value="finalizar" class="com-icone">{% include "nucleo/icone.html" with n="feito" %}<span>Finalizar</span></button>
   </div>
   <p class="ajuda">Depois de finalizado, o registro não é alterado. Correções entram como adendo. A assinatura digital ICP-Brasil ainda não está disponível. Salvar o rascunho abre novas linhas em branco.</p>
 </form>
-<details class="cartao"{% if alergia.errors %} open{% endif %}><summary>Incluir alergia</summary><form method="post" novalidate>{% csrf_token %}{{ alergia.as_p }}<button name="acao" value="alergia" class="secundario">Incluir</button></form></details>
+<details class="cartao"{% if alergia.errors %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="alerta" %}Alergia</summary><form method="post" novalidate>{% csrf_token %}{{ alergia.as_p }}<button name="acao" value="alergia" class="secundario">Incluir</button></form></details>
 <p class="ajuda">Salve o rascunho antes de incluir alergia, para não perder o texto.</p>
 <h2>Atendimentos anteriores</h2>
 {% include "aps/historico.html" %}

@@ -1,17 +1,18 @@
 {% extends "nucleo/base.html" %}
+{% load aps_icones %}
 {% block conteudo %}
 <h1>Lista de atendimento</h1>
-<div class="contadores">{% for rotulo, total, classe in resumo %}<div class="contador {{ classe }}"><strong>{{ total }}</strong><span>{{ rotulo }}</span></div>{% endfor %}</div>
+<div class="contadores">{% for rotulo, total, classe, desenho in resumo %}<div class="contador {{ classe }}">{% include "nucleo/icone.html" with n=desenho %}<strong>{{ total }}</strong><span>{{ rotulo }}</span></div>{% endfor %}</div>
 <form class="filtro"><label for="dia">Dia</label> <input type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}"> <button class="secundario">Ver</button></form>
 {% if pode_editar %}
 <section class="cartao">
-  <form method="post" action="{% url 'aps_lista' %}" class="filtro">{% csrf_token %}{{ busca.q.label_tag }} {{ busca.q }} <button>Buscar cidadão</button></form>
+  <form method="post" action="{% url 'aps_lista' %}" class="filtro">{% csrf_token %}{{ busca.q.label_tag }} {{ busca.q }} <button class="com-icone">{% include "nucleo/icone.html" with n="buscar" %}<span>Buscar</span></button></form>
   {% if encontrados %}
     {% for p in encontrados %}
     <form method="post" action="{% url 'aps_adicionar' %}" class="linha-adicionar">{% csrf_token %}<input type="hidden" name="pessoa" value="{{ p.pk }}">
       <span><strong>{{ p }}</strong> · {{ p.nascimento|date:"d/m/Y"|default:"sem data" }}</span>
       <select name="servico" aria-label="Tipo de serviço">{% for v, r in servicos %}<option value="{{ v }}"{% if v == "demanda" %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
-      <button>Adicionar à lista</button>
+      <button class="com-icone">{% include "nucleo/icone.html" with n="novo" %}<span>Na fila</span></button>
     </form>
     {% endfor %}
   {% elif encontrados is not None %}<p>Nenhum cadastro encontrado. <a href="{% url 'pessoa_nova' %}">Novo cidadão</a></p>{% endif %}
@@ -24,16 +25,16 @@
     <td>{{ a.chegada|date:"H:i" }}</td>
     <td>{% if a.espera is not None %}{{ a.espera }} min{% endif %}</td>
     <td><a href="{% url 'pessoa' a.pessoa.pk %}">{{ a.pessoa }}</a>{% if a.pessoa.idade is not None %} <small>{{ a.pessoa.idade }} anos</small>{% endif %}</td>
-    <td>{{ a.get_servico_display }}</td>
-    <td>{% if a.escuta %}<span class="selo risco{{ a.escuta.risco }}">{{ a.escuta.get_risco_display }}</span>{% endif %}</td>
-    <td>{{ a.get_situacao_display }}{% if a.profissional %}<small>{{ a.profissional }}</small>{% endif %}</td>
+    <td>{% with s=a.servico|servico %}<span class="marca-visual" title="{{ a.get_servico_display }}">{% include "nucleo/icone.html" with n=s.0 %}<small>{{ s.1 }}</small></span>{% endwith %}</td>
+    <td>{% if a.escuta %}<span class="selo risco{{ a.escuta.risco }}" title="{{ a.escuta.get_risco_display }}">{% if a.escuta.risco == "1" or a.escuta.risco == "2" %}{% include "nucleo/icone.html" with n="alerta" %}{% endif %}{{ a.escuta.risco|cor_do_risco }}</span>{% endif %}</td>
+    <td>{% with s=a.situacao|situacao %}<span class="marca-visual" title="{{ a.get_situacao_display }}">{% include "nucleo/icone.html" with n=s.0 %}<small>{{ s.1 }}</small></span>{% endwith %}{% if a.profissional %}<small>{{ a.profissional }}</small>{% endif %}</td>
     <td><div class="acoes">
       {% if a.aberto %}
-        {% if pode_escutar and a.situacao != "em_atendimento" %}<a class="botao secundario" href="{% url 'aps_escuta' a.pk %}">Triagem</a>{% endif %}
-        {% if pode_atender %}<a class="botao" href="{% url 'aps_atender' a.pk %}">Atender</a>{% endif %}
+        {% if pode_escutar and a.situacao != "em_atendimento" %}<a class="botao secundario bloco" href="{% url 'aps_escuta' a.pk %}" title="Triagem de enfermagem">{% include "nucleo/icone.html" with n="triagem" %}<span>Triagem</span></a>{% endif %}
+        {% if pode_atender %}<a class="botao bloco" href="{% url 'aps_atender' a.pk %}">{% include "nucleo/icone.html" with n="atender" %}<span>Atender</span></a>{% endif %}
         {% if pode_editar and a.situacao != "em_atendimento" %}
-        <form method="post" action="{% url 'aps_retirar' a.pk 'nao_aguardou' %}">{% csrf_token %}<button class="discreto">Não aguardou</button></form>
-        <form method="post" action="{% url 'aps_retirar' a.pk 'cancelado' %}">{% csrf_token %}<button class="discreto">Cancelar</button></form>
+        <form method="post" action="{% url 'aps_retirar' a.pk 'nao_aguardou' %}">{% csrf_token %}<button class="discreto bloco" title="Não aguardou">{% include "nucleo/icone.html" with n="saiu" %}<span>Saiu</span></button></form>
+        <form method="post" action="{% url 'aps_retirar' a.pk 'cancelado' %}">{% csrf_token %}<button class="discreto bloco" title="Cancelar">{% include "nucleo/icone.html" with n="cancelar" %}<span>Cancelar</span></button></form>
         {% endif %}
       {% endif %}
     </div></td>

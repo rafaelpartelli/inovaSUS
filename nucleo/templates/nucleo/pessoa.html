@@ -27,9 +27,9 @@
 </div>
 <p class="ajuda">Esta consulta ficou registrada na trilha de auditoria.</p>
 <div class="acoes">
-  {% if pode_listar %}<form method="post" action="{% url 'aps_adicionar' %}">{% csrf_token %}<input type="hidden" name="pessoa" value="{{ p.pk }}"><button>Adicionar à lista de atendimento</button></form>{% endif %}
-  {% if pode_agendar %}<a class="botao secundario" href="{% url 'aps_agendar' p.pk %}">Agendar consulta</a>{% endif %}
-  {% if pode_prontuario %}<a class="botao secundario" href="{% url 'aps_prontuario' p.pk %}">Prontuário</a>{% endif %}
-  {% if pode_editar %}<a class="botao secundario" href="{% url 'pessoa_editar' p.pk %}">Atualizar cadastro</a>{% endif %}
+  {% if pode_listar %}<form method="post" action="{% url 'aps_adicionar' %}">{% csrf_token %}<input type="hidden" name="pessoa" value="{{ p.pk }}"><button class="com-icone">{% include "nucleo/icone.html" with n="aps_lista" %}<span>Na fila</span></button></form>{% endif %}
+  {% if pode_agendar %}<a class="botao secundario" href="{% url 'aps_agendar' p.pk %}">{% include "nucleo/icone.html" with n="aps_agenda" %}<span>Agendar</span></a>{% endif %}
+  {% if pode_prontuario %}<a class="botao secundario" href="{% url 'aps_prontuario' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}<span>Prontuário</span></a>{% endif %}
+  {% if pode_editar %}<a class="botao secundario" href="{% url 'pessoa_editar' p.pk %}">{% include "nucleo/icone.html" with n="pessoas" %}<span>Cadastro</span></a>{% endif %}
 </div>
 {% endblock %}

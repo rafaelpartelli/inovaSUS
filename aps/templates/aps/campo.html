@@ -1,1 +1,1 @@
-<div class="campo{% if campo.widget_type == "textarea" or campo.widget_type == "checkboxselectmultiple" %} inteira{% endif %}">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</div>
+{% load aps_icones %}<div class="campo{% if campo.widget_type == "textarea" or campo.widget_type == "checkboxselectmultiple" %} inteira{% endif %}">{% with desenho=campo.name|icone_campo %}{% if desenho %}<span class="rotulo">{% include "nucleo/icone.html" with n=desenho %}{{ campo.label_tag }}</span>{% else %}{{ campo.label_tag }}{% endif %}{% endwith %}{{ campo }}{{ campo.errors }}</div>

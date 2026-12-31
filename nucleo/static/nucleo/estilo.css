@@ -162,3 +162,22 @@ tr.encerrado td { color: var(--suave); }
 td .acoes { flex-wrap: wrap; min-width: 13rem; }
 td small { display: block; color: var(--suave); }
 td a[href] { white-space: nowrap; }
+
+/* Ícones com rótulo curto */
+legend .icone, summary .icone, h2 .icone { width: 1.35rem; height: 1.35rem; margin-right: .4rem; vertical-align: -.3rem; }
+.rotulo { display: flex; align-items: center; gap: .35rem; color: var(--azul2); }
+.rotulo .icone { width: 1.2rem; height: 1.2rem; flex: none; }
+.com-icone, a.botao.com-icone { display: inline-flex; align-items: center; gap: .4rem; }
+.com-icone .icone, .secoes .icone, .selo .icone { width: 1.15rem; height: 1.15rem; }
+a.botao:has(.icone:only-of-type + span) { display: inline-flex; align-items: center; gap: .4rem; }
+td .bloco, td a.botao.bloco { display: inline-flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 4.4rem; padding: .35rem .5rem; font-size: .74rem; line-height: 1.2; }
+.bloco .icone { width: 1.5rem; height: 1.5rem; }
+td .acoes { min-width: 10rem; }
+.marca-visual { display: inline-flex; flex-direction: column; align-items: center; min-width: 4rem; }
+.marca-visual .icone { width: 1.5rem; height: 1.5rem; color: var(--azul2); }
+.selo .icone { margin-right: .25rem; vertical-align: -.25rem; }
+.contador { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .7rem; }
+.contador .icone { grid-row: span 2; width: 2.2rem; height: 2.2rem; color: var(--azul2); }
+.contador.urgente .icone { color: #c0262f; }
+.secoes a { display: inline-flex; align-items: center; gap: .3rem; }
+.alimento { display: inline-block; font-size: 1.6rem; margin-right: .5rem; vertical-align: -.2rem; }

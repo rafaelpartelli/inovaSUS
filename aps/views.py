@@ -85,10 +85,10 @@ def _por_prioridade(linhas):
 def _contagem(linhas):
     esperando = [a for a in linhas if a.espera is not None]
     return [
-        ("Aguardando", len(esperando), ""),
-        ("Sem triagem", sum(1 for a in esperando if not a.risco), ""),
-        ("Risco alto ou intermediário", sum(1 for a in esperando if a.risco in ("1", "2")), "urgente"),
-        ("Finalizados", sum(1 for a in linhas if a.situacao == "finalizado"), ""),
+        ("Aguardando", len(esperando), "", "relogio"),
+        ("Sem triagem", sum(1 for a in esperando if not a.risco), "", "triagem"),
+        ("Risco alto", sum(1 for a in esperando if a.risco in ("1", "2")), "urgente", "alerta"),
+        ("Finalizados", sum(1 for a in linhas if a.situacao == "finalizado"), "", "feito"),
     ]
 
 
@@ -258,9 +258,9 @@ def escuta(request, local, pk):
     registrar(request, "leu_escuta", atendimento)
     contexto = {"form": form, "a": atendimento, "alergias": atendimento.pessoa.alergias.filter(ativa=True)}
     contexto["grupos"] = [
-        ("Motivo", [form["queixa"], form["ciap"]]),
-        ("Sinais vitais", [form[n] for n in forms.MEDIDAS[2:10]]),
-        ("Antropometria", [form[n] for n in [*forms.MEDIDAS[:2], *forms.MEDIDAS[10:]]]),
+        ("Motivo", "fala", [form["queixa"], form["ciap"]]),
+        ("Sinais vitais", "coracao", [form[n] for n in forms.MEDIDAS[2:10]]),
+        ("Antropometria", "balanca", [form[n] for n in [*forms.MEDIDAS[:2], *forms.MEDIDAS[10:]]]),
     ]
     return render(request, "aps/escuta.html", contexto)
 

@@ -1,8 +1,8 @@
 <div class="cartoes">
-  <section class="cartao alerta"><h2>Alergias</h2>
+  <section class="cartao alerta"><h2>{% include "nucleo/icone.html" with n="alerta" %}Alergias</h2>
     {% for x in alergias %}<p><strong>{{ x.substancia }}</strong>{% if x.reacao %}: {{ x.reacao }}{% endif %}</p>{% empty %}<p class="ajuda">Nenhuma registrada.</p>{% endfor %}
   </section>
-  <section class="cartao"><h2>Problemas e condições</h2>
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="problema" %}Problemas</h2>
     {% for x in problemas %}<p>{{ x.descricao }} <small>{{ x.ciap }} {{ x.cid }} · {{ x.get_situacao_display }}</small></p>{% empty %}<p class="ajuda">Nenhum registrado.</p>{% endfor %}
   </section>
 </div>

@@ -2,7 +2,7 @@
 {% block conteudo %}
 <h1>Agenda</h1>
 <form class="filtro"><label for="dia">Dia</label> <input type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}"> <button class="secundario">Ver</button></form>
-<p class="ajuda">Para agendar, busque o cidadão e use "Agendar consulta" na ficha.</p>
+<p class="ajuda">Para agendar, busque o cidadão e use "Agendar" na ficha.</p>
 {% if linhas %}
 <div class="rolagem"><table>
   <thead><tr><th>Hora</th><th>Cidadão</th><th>Profissional</th><th>Situação</th><th>Ações</th></tr></thead>
@@ -10,9 +10,9 @@
     <td>{{ m.inicio|date:"H:i" }}</td><td><a href="{% url 'pessoa' m.pessoa.pk %}">{{ m.pessoa }}</a></td>
     <td>{{ m.profissional }}</td><td>{{ m.get_situacao_display }}</td>
     <td><div class="acoes">{% if pode_editar and m.situacao == "agendado" %}
-      {% if dia == hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'chegou' %}">{% csrf_token %}<button>Chegou</button></form>{% endif %}
-      {% if dia <= hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'faltou' %}">{% csrf_token %}<button class="discreto">Faltou</button></form>{% endif %}
-      <form method="post" action="{% url 'aps_marcar' m.pk 'cancelado' %}">{% csrf_token %}<button class="discreto">Cancelar</button></form>
+      {% if dia == hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'chegou' %}">{% csrf_token %}<button class="bloco">{% include "nucleo/icone.html" with n="feito" %}<span>Chegou</span></button></form>{% endif %}
+      {% if dia <= hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'faltou' %}">{% csrf_token %}<button class="discreto bloco">{% include "nucleo/icone.html" with n="saiu" %}<span>Faltou</span></button></form>{% endif %}
+      <form method="post" action="{% url 'aps_marcar' m.pk 'cancelado' %}">{% csrf_token %}<button class="discreto bloco">{% include "nucleo/icone.html" with n="cancelar" %}<span>Cancelar</span></button></form>
     {% endif %}</div></td>
   </tr>{% endfor %}</tbody>
 </table></div>

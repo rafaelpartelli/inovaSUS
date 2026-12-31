@@ -1,10 +1,11 @@
 {% extends "nucleo/base.html" %}
+{% load aps_icones %}
 {% block conteudo %}
 {% include "aps/faixa.html" with p=a.pessoa %}
-<h2>Marcadores de consumo alimentar · {{ form.faixa }}</h2>
+<h2>{% include "nucleo/icone.html" with n="comida" %}Alimentação · {{ form.faixa }}</h2>
 <form method="post" class="cartao consumo" novalidate>{% csrf_token %}
   {{ form.non_field_errors }}
-  {% for campo in form %}<fieldset class="pergunta"><legend>{{ campo.label }}</legend>{{ campo }}{{ campo.errors }}</fieldset>{% endfor %}
-  <div class="barra-acoes"><button>Gravar marcadores</button> <a class="botao secundario" href="{% url 'aps_lista' %}">Voltar à lista</a></div>
+  {% for campo in form %}<fieldset class="pergunta"><legend><span class="alimento" aria-hidden="true">{{ campo.name|alimento }}</span>{{ campo.label }}</legend>{{ campo }}{{ campo.errors }}</fieldset>{% endfor %}
+  <div class="barra-acoes"><button class="com-icone">{% include "nucleo/icone.html" with n="feito" %}<span>Gravar</span></button> <a class="botao secundario" href="{% url 'aps_lista' %}">Voltar à lista</a></div>
 </form>
 {% endblock %}

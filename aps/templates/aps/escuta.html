@@ -2,19 +2,19 @@
 {% load static %}
 {% block conteudo %}
 {% include "aps/faixa.html" with p=a.pessoa %}
-<h2>Triagem e acolhimento de enfermagem</h2>
+<h2>{% include "nucleo/icone.html" with n="triagem" %}Triagem de enfermagem</h2>
 {% if alergias %}<p class="aviso alerta"><strong>Alergias:</strong> {% for x in alergias %}{{ x.substancia }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <form method="post" class="cartao triagem" novalidate>{% csrf_token %}
   {% if form.errors %}<p class="aviso">A triagem não foi gravada. Confira os campos marcados.</p>{% endif %}
   {{ form.non_field_errors }}
-  {% for titulo, campos in grupos %}
-  <fieldset><legend>{{ titulo }}</legend><div class="grade">{% for campo in campos %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
+  {% for titulo, desenho, campos in grupos %}
+  <fieldset><legend>{% include "nucleo/icone.html" with n=desenho %}{{ titulo }}</legend><div class="grade">{% for campo in campos %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
   {% endfor %}
-  <fieldset><legend>Classificação de risco</legend><div class="riscos">{{ form.risco }}{{ form.risco.errors }}</div></fieldset>
-  <fieldset><legend>Desfecho</legend><div class="grade">{% include "aps/campo.html" with campo=form.desfecho %}{% include "aps/campo.html" with campo=form.orientacoes %}</div></fieldset>
+  <fieldset><legend>{% include "nucleo/icone.html" with n="alerta" %}Risco</legend><div class="riscos">{{ form.risco }}{{ form.risco.errors }}</div></fieldset>
+  <fieldset><legend>{% include "nucleo/icone.html" with n="bandeira" %}Desfecho</legend><div class="grade">{% include "aps/campo.html" with campo=form.desfecho %}{% include "aps/campo.html" with campo=form.orientacoes %}</div></fieldset>
   <div class="barra-acoes">
-    <button>Salvar triagem</button>
-    <button name="consumo" value="1" class="secundario">Salvar e marcar consumo alimentar</button>
+    <button class="com-icone">{% include "nucleo/icone.html" with n="feito" %}<span>Salvar</span></button>
+    <button name="consumo" value="1" class="secundario com-icone">{% include "nucleo/icone.html" with n="comida" %}<span>Salvar e alimentação</span></button>
   </div>
 </form>
 <script src="{% static 'aps/codigos.js' %}" defer></script>
