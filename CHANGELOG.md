@@ -2,6 +2,8 @@
 
 ## 0.1.0 (não publicada)
 
+- Senha de 6 caracteres e superusuário somente no modo de teste; usuários de teste sem o prefixo "demo.".
+- Leiame, instalação, manual, segurança, contribuição e código de conduta revisados.
 - Perfis por local de trabalho (APS ou PS/Hospital), com escolha da unidade ao entrar; TI passa a Administrador e Secretário a Gestor SUS.
 - Pronto atendimento com classificação de risco, internação com leitos, evolução e alta, e pós-alta na UBS.
 - Assistente por chave de API (Anthropic, OpenAI ou Google), com aviso de que a pergunta sai do município.

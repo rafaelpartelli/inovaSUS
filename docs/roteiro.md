@@ -7,16 +7,23 @@
 | 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | |
 | 3 | Farmácia, estoque e BNAFAR | |
 | 4 | Regulação, especializada, SIA, APAC e SISCAN | |
-| 5 | Hospital, SIH, CIHA, urgência e SAMU | |
+| 5 | Hospital, SIH, CIHA, urgência e SAMU | Antecipado em parte: pronto atendimento e internação em teste |
 | 6 | Gestão: SIOPS, planejamento, obras, ouvidoria, auditoria e painéis | |
 | 7 | Linhas de cuidado e populações específicas | |
 
 Transporte e almoxarifado, propostos nos requisitos como primeira entrega de logística, podem ser construídos sobre o núcleo em paralelo à Fase 1. É uma decisão de prioridade.
 
+## Metas propostas para liberar o piloto
+
+| Meta | Alvo | Hoje |
+| --- | --- | --- |
+| Campos da ficha de atendimento individual | 100% | 81% |
+| Telas validadas por equipe de saúde | 100% | 0% |
+| Portões de checagem aprovados (G0 a G6) | 100% | 0% |
+
 ## Pendências da Fase 1
 
 - Visita domiciliar, atividade coletiva, saúde bucal e acompanhamento de condições.
-- Tabelas oficiais CIAP-2 e CID-10 (hoje só o formato do código é conferido).
 - Receita e atestado para impressão e assinatura; resultados estruturados de exames; OCI.
 - Campos da ficha ainda não tratados: eMulti, racionalidade em saúde, profissional que finaliza a observação.
 - Antecedentes pessoais e familiares.
@@ -27,7 +34,7 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 
 ## Pendências da Fase 0
 
-- Importar CNES (estabelecimentos, equipes e profissionais) a partir dos arquivos oficiais.
+- Criar o acesso do profissional a partir do CBO na importação do CNES.
 - Conferir o CadSUS e validar dígito do CNES e do INE.
 - Validar CBO contra a tabela oficial, com data de vigência.
 - Funcionamento sem internet no território.

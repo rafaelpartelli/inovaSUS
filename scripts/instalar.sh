@@ -43,12 +43,12 @@ if [ "$(perguntar "Instalar IA local, sem enviar nada para fora? Precisa de 4 GB
 fi
 
 if [ "$novo" = 1 ]; then
-    echo "Agora o primeiro município e o usuário do TI."
+    echo "Agora o primeiro município e o Administrador."
     ibge=$(perguntar "Código IBGE do município (7 números)" 0000000)
     nome=$(perguntar "Nome do município" "Meu município")
     uf=$(perguntar "UF" UF)
-    usuario=$(perguntar "Nome de usuário do TI" ti)
+    usuario=$(perguntar "Nome de usuário do Administrador" admin.municipio)
     docker compose run --rm migrar python manage.py iniciar_municipio \
         --ibge "$ibge" --nome "$nome" --uf "$uf" --usuario "$usuario"
 fi
-echo "Pronto. Entre no sistema com o usuário do TI e abra Gestão, Configuração."
+echo "Pronto. Entre no sistema com o Administrador e abra Gestão, Configuração."

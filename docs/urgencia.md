@@ -8,7 +8,7 @@ Usam o mesmo cadastro e prontuário da APS.
 | Classificação de risco (cinco cores) | Enfermagem | Pronto atendimento |
 | Atendimento e desfecho | Médico | Pronto atendimento |
 | Admissão, evolução e alta | Médico (evolução também enfermagem e eMulti) | Internação |
-| Leitos | TI ou gerente | Leitos |
+| Leitos | Administrador ou gerente | Leitos |
 | Contato após a saída | Equipe da UBS | Pós-alta |
 
 O menu aparece conforme o tipo da unidade da lotação (UBS, pronto atendimento ou hospital).

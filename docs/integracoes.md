@@ -2,10 +2,10 @@
 
 Tudo nasce desligado. O sistema não envia dado de atendimento a nenhum destino.
 
-## Configuração guiada (perfil TI)
+## Configuração guiada (perfil Administrador)
 
 `sh scripts/instalar.sh` gera as chaves, pergunta endereço e HTTPS e sobe o sistema. Depois, em
-**Gestão, Configuração**, o TI vê o percentual pronto e preenche gov.br, certificado A1 (.pfx),
+**Gestão, Configuração**, o Administrador vê o percentual pronto e preenche gov.br, certificado A1 (.pfx),
 centralizadores e assistente. O que for salvo na tela vale sobre o `.env` e fica cifrado no banco.
 O modo HTTPS só se muda no `.env`, porque depende do servidor web.
 
@@ -13,7 +13,7 @@ O modo HTTPS só se muda no `.env`, porque depende do servidor web.
 
 Em Configuração, **Importar XML do CNES** (arquivo `ImportarXMLCNES` do e-Gestor, .xml ou .zip).
 O sistema confere antes de gravar, não apaga nada e não duplica ao repetir. O código IBGE do arquivo
-precisa ser o do município instalado. Não cria usuários: o TI cria e dá o perfil.
+precisa ser o do município instalado. Não cria usuários: o Administrador cria e dá o perfil.
 O arquivo tem CPF de profissionais: não o copie para o repositório nem envie por canais abertos.
 
 ## HTTPS
@@ -62,7 +62,7 @@ Antes de programar faltam o leiaute oficial (LEDI), a homologação e a decisão
 
 ## gov.br: o que entregar
 
-No inovaSUS não se sobe arquivo do gov.br: o TI cola o Client ID e o segredo na tela Configuração.
+No inovaSUS não se sobe arquivo do gov.br: o Administrador cola o Client ID e o segredo na tela Configuração.
 No pedido da credencial, porém, há um anexo obrigatório: a chave pública PGP (`*.asc`) do responsável
 técnico. A tela Configuração gera a chave, entrega o `.asc` para anexar e lê o `.gpg` que o gov.br devolve
 com o Client ID e o segredo. A chave privada fica cifrada no banco.
@@ -77,7 +77,7 @@ Fonte: manual do e-SUS APS, "Login GOV.BR" (11ª versão, 16/11/2026).
 
 ## Certificado do e-Gestor (RNDS e CadSUS)
 
-O e-Gestor APS gera um arquivo `.pfx` ou `.p12` com senha. O TI envia esse arquivo na tela Configuração.
+O e-Gestor APS gera um arquivo `.pfx` ou `.p12` com senha. O Administrador envia esse arquivo na tela Configuração.
 Para gerar: criar o token de implantação no e-Gestor (vale até 23h59 do dia) e pedir o credenciamento.
 O roteiro do manual usa uma "Contra Chave" que o PEC exibe. O inovaSUS não gera esse código: a secretaria
 precisa confirmar com o Ministério como credenciar um sistema próprio.
@@ -106,7 +106,7 @@ Fontes: manual do e-SUS APS, "API de transmissão LEDI" e "Sistemas Externos" (2
 ## Assistente
 
 - Lembretes por regra na tela de atendimento, sem serviço externo.
-- Perguntas em texto, opcionais. O TI cola a chave de API em Gestão, Configuração (Anthropic, OpenAI ou
+- Perguntas em texto, opcionais. O Administrador cola a chave de API em Gestão, Configuração (Anthropic, OpenAI ou
   Google; o provedor é reconhecido pela chave). A chave é gravada cifrada e não volta para a tela.
 - Com chave, a pergunta sai do município. CPF e Cartão SUS são barrados, mas nome e outros dados não têm
   como ser detectados: a equipe deve ser orientada e a secretaria deve avaliar o contrato e a LGPD.

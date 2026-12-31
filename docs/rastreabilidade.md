@@ -1,4 +1,4 @@
-# Rastreabilidade, segurança e checagem (Fase 0)
+# Rastreabilidade, segurança e checagem
 
 ## Requisito, norma e teste
 
@@ -29,6 +29,14 @@ Metas propostas da APS, em 30 dias: 95% de quem aguardou com atendimento conclu�
 
 As bases normativas desta tabela ainda não foram conferidas em fonte oficial (portão G0).
 
+## Pronto atendimento e internação
+
+| Requisito | Base | Onde está | Teste | Envio |
+| --- | --- | --- | --- | --- |
+| Classificação de risco e tempo-alvo | Rede de Urgência; protocolo a definir pelo serviço | `urgencia.Passagem` | `urgencia/tests` | SIA (ainda não) |
+| Internação, evolução e alta | PNHOSP | `urgencia.Internacao` | `urgencia/tests` | SIH (ainda não) |
+| Contato após a saída | Coordenação do cuidado pela APS | `urgencia.Contato` | `urgencia/tests` | não se aplica |
+
 ## Metas do painel (propostas, sem linha de base)
 
 CPF 95%, CNS 90%, raça/cor 95%, domicílio 90%, profissionais com lotação 100%, equipes com profissional 100%, microáreas com agente 100%.
@@ -37,7 +45,8 @@ CPF 95%, CNS 90%, raça/cor 95%, domicílio 90%, profissionais com lotação 100
 
 - Nome, nascimento, endereço e demais campos não são cifrados por campo. Cifre o disco e as cópias.
 - Quem tem o dono do banco ou o servidor pode desativar proteções. A conferência da trilha detecta alteração e remoção no meio, mas **não** detecta o corte dos últimos registros nem a reescrita da sequência inteira. Exporte o último hash periodicamente para fora do servidor.
-- A TI cria acessos e poderia dar a si mesma um perfil clínico. A criação fica na trilha e deve ser revisada por outra pessoa.
+- No modo de teste há senha de 6 caracteres, perfis sem autenticador e um superusuário. Nada disso vale para dados reais.
+- O Administrador cria acessos e poderia dar a si mesmo um perfil clínico. A criação fica na trilha e deve ser revisada por outra pessoa.
 - O Cartão SUS e o nome aparecem nos resultados da busca para quem tem permissão.
 
 ## Portões de checagem
