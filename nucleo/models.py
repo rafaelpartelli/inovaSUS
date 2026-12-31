@@ -95,6 +95,9 @@ class Estabelecimento(DoMunicipio):
     nome = models.CharField(max_length=160)
     tipo = models.CharField(max_length=20, choices=Tipo)
     cnpj = models.CharField("CNPJ", max_length=18, blank=True, validators=[validar_cnpj])
+    # Saem no cabeçalho dos documentos; a receita de controle especial exige os dois.
+    endereco = models.CharField("endereço completo", max_length=200, blank=True)
+    telefone = models.CharField(max_length=20, blank=True)
     ativo = models.BooleanField(default=True)
 
     class Meta:

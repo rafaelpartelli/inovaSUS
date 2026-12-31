@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from aps.regras import minha_lotacao, unidade, ve_prontuario
+from documentos.regras import pode_prescrever
 from gestao.models import Insumo, Movimento, saldo
 from nucleo.acesso import pode
 from nucleo.auditoria import registrar
@@ -26,6 +27,8 @@ def prescrever(request, pk):
     municipio = request.user.municipio_id
     pessoa = get_object_or_404(Pessoa, pk=pk, municipio_id=municipio)
     lotacao = minha_lotacao(request.user)
+    if lotacao is not None and not pode_prescrever(lotacao.cbo):
+        return negar(request, "sua categoria não prescreve medicamento")
     if lotacao is None or not ve_prontuario(request, pessoa):
         return negar(request, "sem atendimento aberto deste cidadão")
     local = unidade(request.user)

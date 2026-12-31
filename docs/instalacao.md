@@ -83,7 +83,7 @@ O comando cria o município fictício (IBGE 0000001), uma UBS, um hospital com q
 | Onde | Usuários |
 | --- | --- |
 | Geral | `superusuario`, `admin`, `gestor`, `acs` |
-| APS | `medico.aps`, `enfermeiro.aps`, `recepcao.aps`, `gerente.aps`, `multi.aps`, `dentista.aps` |
+| APS | `medico.aps`, `enfermeiro.aps`, `recepcao.aps`, `gerente.aps`, `multi.aps`, `dentista.aps`, `social.aps`, `fisio.aps` |
 | PS/Hospital | `medico.ps`, `enfermeiro.ps`, `recepcao.ps`, `gerente.ps`, `multi.ps` |
 | Farmácia | `farmacia.aps`, `farmacia.caf` |
 

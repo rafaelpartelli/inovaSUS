@@ -268,7 +268,7 @@ def pessoa_editar(request, pk=None):
 # Demais cadastros
 
 CADASTROS = {
-    "estabelecimento": (models.Estabelecimento, ["cnes", "nome", "tipo", "cnpj", "ativo"]),
+    "estabelecimento": (models.Estabelecimento, ["cnes", "nome", "tipo", "cnpj", "endereco", "telefone", "ativo"]),
     "equipe": (models.Equipe, ["estabelecimento", "ine", "nome", "tipo", "ativa"]),
     "profissional": (models.Profissional, ["nome", "cpf", "cns", "conselho", "ativo"]),
     "lotacao": (

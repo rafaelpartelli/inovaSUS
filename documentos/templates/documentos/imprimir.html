@@ -1,0 +1,14 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block cabecalho %}<script src="{% static 'nucleo/imprimir.js' %}" defer></script>{% endblock %}
+{% block conteudo %}
+<div class="acoes nao-imprimir">
+  <button type="button" data-imprimir>Imprimir ou salvar em PDF</button>
+  <a class="botao secundario" href="{% url 'doc_lista' doc.pessoa_id %}">Documentos do cidadão</a>
+</div>
+{% if doc.cancelado_em %}<p class="aviso error">Cancelado em {{ doc.cancelado_em|date:"d/m/Y H:i" }}: {{ doc.cancelado_motivo }}. Não entregue.</p>{% endif %}
+{% for via in vias %}{% include "documentos/folha.html" %}{% endfor %}
+{% if meu and not doc.cancelado_em %}
+<details class="cartao nao-imprimir"><summary>Cancelar este documento</summary><form method="post" action="{% url 'doc_cancelar' doc.pk %}">{% csrf_token %}{{ cancelar.as_p }}<button class="secundario">Cancelar documento</button></form></details>
+{% endif %}
+{% endblock %}

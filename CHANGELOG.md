@@ -1,5 +1,14 @@
 # Mudanças
 
+## 0.3.0 (31/12/2026)
+
+- Logomarca e design próprios.
+- Documentos para imprimir: atestado, declaração de comparecimento, receita, receita de controle especial, encaminhamento, laudo ou relatório e orientações.
+- Psicólogo, assistente social, fisioterapeuta e demais categorias de nível superior com atendimento e documentos da sua área.
+- Prescrição limitada por CBO a médico, cirurgião-dentista e enfermeiro. **Muda o comportamento:** técnico de enfermagem e categorias não prescritoras deixam de lançar medicamento.
+- Perfil de dentista recusado para técnico e auxiliar em saúde bucal.
+- Endereço e telefone no cadastro de estabelecimento.
+
 ## 0.2.0 (31/12/2026)
 
 - Cartão de vacina na APS, com calendário de apoio 2026 e baixa no estoque.

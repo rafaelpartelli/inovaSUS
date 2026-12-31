@@ -25,6 +25,7 @@ urlpatterns = [
     path("", include("urgencia.urls")),
     path("", include("gestao.urls")),
     path("", include("farmacia.urls")),
+    path("", include("documentos.urls")),
     path("", include("integracoes.urls")),
 ]
 for nome, rota in {

@@ -1,5 +1,7 @@
 # inovaSUS
 
+![inovaSUS](docs/marca/inovasus-horizontal.svg)
+
 Sistema de saúde de código aberto para secretarias municipais (SUS), usado pelo navegador.
 Reúne, num só cadastro, a Atenção Primária (APS) com saúde bucal, a farmácia, o pronto atendimento e a internação.
 
@@ -10,7 +12,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## Situação
 
-**Versão 0.2.0, em teste. Não use com dados reais de pacientes.**
+**Versão 0.3.0, em teste. Não use com dados reais de pacientes.**
 
 | Ponto | Hoje |
 | --- | --- |
@@ -32,6 +34,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 | Pronto atendimento | Chegada, classificação em cinco cores, atendimento, observação e desfecho |
 | Internação | Mapa de leitos, admissão, evolução e alta, com contato da UBS após a saída |
 | Farmácia e CAF | Prescrição ligada ao atendimento, dispensação por lote, pedidos das unidades, distribuição e validade |
+| Documentos | Atestado, declaração, receitas, encaminhamento, laudo e orientações para imprimir, por categoria profissional |
 | Vacina | Cartão de vacina no prontuário, com o calendário de apoio e baixa no estoque |
 | Gestão das unidades | Painéis da APS, Hospitalar e do PS, com capacidade instalada, ocupação, estoque e consumo |
 | Gestão | Qualidade do cadastro e relatórios por área em percentual, com metas, cálculo e planilha CSV |
@@ -39,7 +42,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## O que ainda não existe
 
-Receita e atestado, pedido de exame para o laboratório, prescrição hospitalar com checagem de enfermagem,
+Pedido de exame para o laboratório, prescrição hospitalar com checagem de enfermagem,
 envio de vacina à RNDS, geração do arquivo para o e-SUS, visita domiciliar, atividade coletiva, envio à BNAFAR,
 regulação, AIH, assinatura digital ICP-Brasil e uso sem internet.
 Detalhes em [docs/roteiro.md](docs/roteiro.md).
@@ -71,10 +74,10 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 
 | Para quem | Documento |
 | --- | --- |
-| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
-| Quem instala | [Instalação](docs/instalacao.md), [Atualizar para a 0.2.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
+| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Documentos para imprimir](docs/documentos.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
+| Quem instala | [Instalação](docs/instalacao.md), [Atualizar para a 0.3.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
-| Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md) |
+| Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md), [Marca e design](docs/marca.md) |
 | Quem desenvolve | [Desenvolvimento](docs/desenvolvimento.md), [Como contribuir](CONTRIBUTING.md), [Código de conduta](CODE_OF_CONDUCT.md) |
 
 ## Licença

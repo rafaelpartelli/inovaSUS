@@ -10,6 +10,7 @@
 {% if consumo %}<details class="cartao"><summary>Consumo alimentar registrado</summary><dl>{% for pergunta, resposta in consumo %}<dt>{{ pergunta }}</dt><dd>{{ resposta }}</dd>{% endfor %}</dl></details>{% endif %}
 {% include "aps/sumario.html" %}
 {% if pode_odontograma %}<p><a class="botao com-icone" href="{% url 'aps_odontograma' p.pk %}">{% include "nucleo/icone.html" with n="dente" %}Odontograma</a></p>{% endif %}
+<p><a class="botao com-icone" href="{% url 'doc_lista' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}Documentos: atestado, receita, laudo</a></p>
 <p><a class="botao secundario com-icone" href="{% url 'aps_prontuario' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}Resumo e histórico completo</a></p>
 {% include "aps/linhas.html" %}
 {% if avisos %}<section class="cartao assistente"><h2>{% include "nucleo/icone.html" with n="alerta" %}Assistente: pontos de atenção</h2><ul>{% for aviso in avisos %}<li>{{ aviso }}</li>{% endfor %}</ul><p class="ajuda">Lembretes por regra, calculados no próprio servidor. A decisão é do profissional.</p></section>{% endif %}
@@ -48,7 +49,7 @@
     <details{% if listas.resultados.total_error_count or listas.resultados.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="feito" %}Resultados de exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.resultados %}</details>
     <details{% if listas.oci.total_error_count or listas.oci.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Oferta de Cuidado Integrado (OCI)</summary>{% include "aps/lista_de_itens.html" with lista=listas.oci %}</details>
     <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Procedimentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
-    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(vai para a farmácia ao finalizar; não é receita assinada)</small></summary><datalist id="medicamentos-da-rede">{% for m in medicamentos_da_rede %}<option value="{{ m.nome }}">{% endfor %}</datalist>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
+    {% if prescreve %}<details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(vai para a farmácia ao finalizar; não é receita assinada)</small></summary><datalist id="medicamentos-da-rede">{% for m in medicamentos_da_rede %}<option value="{{ m.nome }}">{% endfor %}</datalist>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>{% else %}{{ listas.medicamentos.management_form }}{% endif %}
     <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
   </fieldset>
 

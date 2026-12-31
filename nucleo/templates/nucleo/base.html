@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}inovaSUS{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'nucleo/estilo.css' %}">
+  <link rel="icon" href="{% static 'nucleo/marca.svg' %}" type="image/svg+xml">
 {% block cabecalho %}{% endblock %}
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header>
-    <a class="marca" href="{% url 'inicio' %}"><span aria-hidden="true">+</span> inovaSUS</a>
+    <a class="marca" href="{% url 'inicio' %}"><img src="{% static 'nucleo/marca.svg' %}" alt="" width="34" height="34"><span>inova<b>SUS</b></span></a>
     {% if user.is_authenticated %}
     {% if busca_rapida %}<form method="post" action="{% url 'pessoas' %}" class="busca-rapida" role="search">{% csrf_token %}<input name="q" minlength="3" required aria-label="Buscar cidadão por CPF, Cartão SUS ou nome" placeholder="Buscar cidadão: CPF, CNS ou nome" autocomplete="off"><button>Buscar</button></form>{% endif %}
     <details class="conta">

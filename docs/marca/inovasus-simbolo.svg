@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="inovaSUS">
+  <defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14948a"/><stop offset="1" stop-color="#0b4a52"/></linearGradient></defs>
+  <rect width="48" height="48" rx="14" fill="url(#f)"/>
+  <path d="M8 27h7l5-12 7 21 5-14h4" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="39" cy="14" r="4.5" fill="#ffb454"/>
+</svg>

@@ -1,7 +1,9 @@
 {% extends "nucleo/base.html" %}
+{% load static %}
 {% block conteudo %}
 <div class="entrada">
   <section class="apresentacao">
+    <img src="{% static 'nucleo/marca.svg' %}" alt="" width="64" height="64">
     <h1>inovaSUS</h1>
     <p>Gestão em saúde pública de código aberto para o SUS.</p>
     <ul><li>Cadastro único do cidadão</li><li>Acesso por perfil e lotação</li><li>Toda consulta registrada</li></ul>

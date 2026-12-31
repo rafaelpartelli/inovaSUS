@@ -1,0 +1,18 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block cabecalho %}<script src="{% static 'aps/codigos.js' %}" defer></script>{% endblock %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2>{% include "nucleo/icone.html" with n=tipo.icone %}{{ nome }}</h2>
+<form method="post" class="cartao" novalidate>{% csrf_token %}
+  {% if form.errors or itens.total_error_count %}<p class="aviso">O documento não foi emitido. Confira os campos marcados.</p>{% endif %}
+  {{ form.non_field_errors }}
+  <div class="grade">{% for campo in form %}{% include "aps/campo.html" %}{% endfor %}</div>
+  {% if itens %}{{ itens.management_form }}{{ itens.non_form_errors }}
+    {% for f in itens %}<details class="item" {% if forloop.first or f.has_changed %}open{% endif %}><summary>Substância {{ forloop.counter }}{% if not forloop.first %} (se houver){% endif %}</summary>{{ f.non_field_errors }}<div class="grade">{% for campo in f %}{% include "aps/campo.html" %}{% endfor %}</div></details>{% endfor %}
+    <p class="ajuda">Notificação de receita (talões amarelo e azul) não é emitida aqui: depende de talonário ou de numeração da vigilância sanitária.</p>
+  {% endif %}
+  <p class="ajuda">Base: {{ tipo.base }}. Confira a norma vigente.</p>
+  <div class="acoes"><button>Gerar para imprimir</button> <a class="botao secundario" href="{% url 'doc_lista' p.pk %}">Voltar</a></div>
+</form>
+{% endblock %}

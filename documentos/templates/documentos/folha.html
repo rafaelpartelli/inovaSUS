@@ -1,0 +1,62 @@
+{% load static %}{% with p=d.paciente e=d.emitente c=d.campos %}
+<article class="folha-doc{% if doc.cancelado_em %} anulada{% endif %}">
+  <header class="folha-topo">
+    <img src="{% static 'nucleo/marca.svg' %}" alt="" width="44" height="44">
+    <div><strong>{{ e.unidade }}</strong><small>CNES {{ e.cnes }}{% if e.cnpj %} · CNPJ {{ e.cnpj }}{% endif %}</small><small>{% if e.endereco %}{{ e.endereco }} · {% endif %}{{ e.cidade }}{% if e.telefone %} · {{ e.telefone }}{% endif %}</small></div>
+    <span class="folha-numero">nº {{ doc.pk }}</span>
+  </header>
+  <h1>{% if doc.tipo == "controle_especial" %}Receita de Controle Especial{% else %}{{ doc.titulo }}{% endif %}</h1>
+  {% if via %}<p class="folha-via">{{ via }}</p>{% endif %}
+  <dl class="folha-paciente">
+    <dt>Paciente</dt><dd>{{ p.nome }}{% if p.nome_civil %} (nome civil: {{ p.nome_civil }}){% endif %}</dd>
+    <dt>Documento</dt><dd>{% if p.cpf %}CPF {{ p.cpf }}{% elif c.passaporte %}Passaporte {{ c.passaporte }}{% elif p.cns %}CNS {{ p.cns }}{% else %}não informado{% endif %}</dd>
+    {% if p.nascimento %}<dt>Nascimento</dt><dd>{{ p.nascimento }} ({{ p.idade }} anos){% if c.antimicrobiano %} · {{ p.sexo }}{% endif %}</dd>{% endif %}
+    {% if c.endereco %}<dt>Endereço</dt><dd>{{ c.endereco }}</dd>{% endif %}
+  </dl>
+
+  {% if doc.tipo == "atestado" %}
+    <p>Atesto, para os devidos fins, que a pessoa acima foi atendida nesta data.{% if c.dias %} Necessita de <strong>{{ c.dias }} dia(s)</strong> de afastamento a partir de {{ c.inicio }}.{% endif %}</p>
+    <p><strong>Finalidade:</strong> {{ c.finalidade }}</p>
+    {% if c.texto %}<p>{{ c.texto|linebreaksbr }}</p>{% endif %}
+  {% elif doc.tipo == "comparecimento" %}
+    <p>Declaro que a pessoa acima compareceu a este serviço em {{ c.data }}, das {{ c.chegada }} às {{ c.saida }}.{% if c.acompanhante %} Acompanhante: {{ c.acompanhante }}.{% endif %}</p>
+    <p class="folha-nota">Declaração de comparecimento. Não é atestado e não recomenda afastamento.</p>
+  {% elif doc.tipo == "receita" %}
+    <p class="folha-texto">{{ c.itens|linebreaksbr }}</p>
+    {% if c.orientacoes %}<p><strong>Orientações:</strong> {{ c.orientacoes|linebreaksbr }}</p>{% endif %}
+    {% if c.protocolo %}<p><strong>Prescrição de enfermagem conforme:</strong> {{ c.protocolo }}</p>{% endif %}
+    {% if c.antimicrobiano %}<p class="folha-nota">Antimicrobiano: válida por 10 dias, em todo o território nacional.</p>{% endif %}
+  {% elif doc.tipo == "controle_especial" %}
+    <ol>{% for i in c.itens %}<li><strong>{{ i.substancia }}</strong>, {{ i.forma }}. Quantidade: <strong>{{ i.quantidade }} ({{ i.extenso }})</strong>.<br>Como usar: {{ i.posologia }} Tratamento de {{ i.dias }} dia(s).</li>{% endfor %}</ol>
+    {% if c.justificativa %}<p><strong>Justificativa:</strong> {{ c.justificativa|linebreaksbr }}</p>{% endif %}
+    <p class="folha-nota">Válida por 30 dias a partir da data de emissão.</p>
+  {% elif doc.tipo == "encaminhamento" %}
+    <p><strong>Para:</strong> {{ c.destino }} · <strong>Prioridade:</strong> {{ c.prioridade }}</p>
+    <p><strong>Motivo:</strong> {{ c.motivo|linebreaksbr }}</p>
+    {% if c.resumo %}<p><strong>Resumo clínico:</strong> {{ c.resumo|linebreaksbr }}</p>{% endif %}
+    <div class="folha-caixa">Contrarreferência (para quem atender):</div>
+  {% elif doc.tipo == "laudo" %}
+    <p><strong>Finalidade:</strong> {{ c.finalidade }}</p>
+    <h2>Histórico e procedimentos</h2><p>{{ c.historico|linebreaksbr }}</p>
+    {% if c.analise %}<h2>Análise</h2><p>{{ c.analise|linebreaksbr }}</p>{% endif %}
+    <h2>Conclusão</h2><p>{{ c.conclusao|linebreaksbr }}</p>
+  {% elif doc.tipo == "orientacoes" %}
+    <h2>{{ c.assunto }}</h2><p class="folha-texto">{{ c.texto|linebreaksbr }}</p>
+    {% if c.alerta %}<div class="folha-caixa"><strong>Procure o serviço se:</strong> {{ c.alerta|linebreaksbr }}</div>{% endif %}
+    {% if c.retorno %}<p><strong>Retorno:</strong> {{ c.retorno }}</p>{% endif %}
+  {% endif %}
+  {% if c.cid %}<p><strong>CID-10:</strong> {{ c.cid }} (incluído com autorização do paciente)</p>{% endif %}
+
+  <div class="folha-assinatura">
+    <p>{{ e.cidade }}, {{ d.data }}</p>
+    <p class="linha">{{ e.nome }}{% if e.conselho %}<br>{{ e.conselho }}{% endif %}</p>
+    <small>Assinatura{% if doc.profissional_id %} e carimbo{% endif %}</small>
+  </div>
+  {% if doc.tipo == "controle_especial" %}
+  <div class="folha-blocos">
+    <div class="folha-caixa"><strong>Identificação do comprador</strong><br>Nome:<br>Documento:<br>Endereço:<br>Telefone:</div>
+    <div class="folha-caixa"><strong>Identificação do fornecedor</strong><br>Farmácia:<br>Data:<br>Quantidade e lote:<br>Assinatura do farmacêutico:</div>
+  </div>
+  {% endif %}
+</article>
+{% endwith %}
