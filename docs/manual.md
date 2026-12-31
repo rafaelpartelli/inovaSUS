@@ -13,18 +13,21 @@ O menu com o seu nome tem a troca de local, a alteração de senha e a saída.
 
 | Perfil | Vê | Faz | Autenticador |
 | --- | --- | --- | --- |
-| Administrador | Rede, usuários, auditoria e configuração. Não abre cadastro de cidadão | Cadastros de rede, acessos, integrações e leitos | Sim |
-| Gestor SUS | Painel, rede e integrações | Consulta | Sim |
-| Planejamento | Painel e rede | Consulta | Não |
-| Coordenação da APS | Painel e rede | Equipes, microáreas e domicílios | Não |
-| Gerente (APS ou PS/Hospital) | Painel, rede e agenda | Lotações, microáreas, domicílios e leitos | Não |
+| Administrador | Rede, usuários, auditoria, configuração e painéis. Não abre cadastro de cidadão | Cadastros de rede, acessos, integrações, leitos, itens do estoque e capacidade | Sim |
+| Gestor SUS | Painéis, rede, CAF e integrações | Consulta | Sim |
+| Planejamento | Painéis, rede e CAF | Consulta | Não |
+| Coordenação da APS | Painéis e rede | Equipes, microáreas e domicílios | Não |
+| Gerente (APS ou PS/Hospital) | Painéis, rede, agenda e CAF | Lotações, microáreas, domicílios, leitos, estoque, capacidade e pedidos à CAF | Não |
 | Auditoria | Painel, rede e trilha | Abre cadastro só com justificativa | Sim |
-| Médico | Cidadãos e prontuário | Triagem, atendimento, classificação, alta e admissão | Sim |
-| Enfermagem | Cidadãos e prontuário | Triagem, atendimento, classificação e evolução | Sim |
-| Cirurgia-dentista | Cidadãos e prontuário | Atendimento | Sim |
+| Médico | Cidadãos, prontuário e estoque | Triagem, atendimento, vacina, prescrição, classificação, alta e admissão | Sim |
+| Enfermagem | Cidadãos, prontuário e estoque | Triagem, atendimento, vacina, prescrição, entrega, pedidos, classificação e evolução | Sim |
+| Cirurgia-dentista | Cidadãos e prontuário | Atendimento, odontograma e prescrição | Sim |
 | eMulti | Cidadãos, prontuário e internação | Atendimento e evolução | Sim |
+| Farmácia (unidade ou CAF) | Estoque, filas de entrega e CAF | Entrega, itens, lançamentos, pedidos e distribuição | Sim |
 | Recepção | Cidadãos, agenda e fila, sem dado clínico | Cadastra, agenda e registra chegada | Não |
 | Agente comunitário | A própria microárea | Cadastra e atualiza | Não |
+
+Ao criar o usuário, o sistema sugere o perfil pelo CBO. Cargos de gestão o Administrador escolhe.
 
 ## Primeiros passos do município (Administrador)
 
@@ -51,9 +54,19 @@ Depois do vínculo, encerre esse acesso e crie outro com a unidade fixa.
 4. "Salvar rascunho" guarda sem encerrar. "Finalizar" exige tipo, local, um problema avaliado e uma
    conduta. Depois disso o registro não muda: use adendo.
 5. Arquivos PDF, JPG ou PNG de até 5 MB podem ser anexados ao atendimento.
+6. Medicamento prescrito vai para a fila da farmácia ao finalizar. Informe a frequência, que é obrigatória
+   fora da dose única.
 
 O prontuário abre enquanto há atendimento aberto na sua unidade. Fora disso, o sistema pede justificativa de
 pelo menos 50 caracteres, sem contar espaços, e grava na auditoria.
+
+## Saúde bucal
+
+Atendimento odontológico e odontograma: [odontologia.md](odontologia.md).
+
+## Farmácia
+
+Da prescrição à entrega, pedidos e CAF: [farmacia.md](farmacia.md).
 
 ## Pronto atendimento e internação
 
@@ -65,7 +78,8 @@ Veja [gestao.md](gestao.md).
 
 ## Relatórios e assistente
 
-- **Relatórios:** metas e percentuais por período, com planilha CSV. As metas são propostas, a confirmar.
+- **Relatórios:** APS, Urgência, Internação, Farmácia e Vacinação, em percentual por período, com planilha CSV.
+  As metas são propostas, a confirmar.
 - **Assistente:** lembretes no atendimento. Perguntas em texto dependem de configuração; não escreva nome
   nem documento de paciente. Veja [integracoes.md](integracoes.md).
 

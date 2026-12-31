@@ -14,6 +14,8 @@
 - O saldo por lote é uma estimativa calculada a partir dos lançamentos.
 - A prescrição **não é receita assinada**: não há impressão nem assinatura ICP-Brasil.
 
+Para o código CATMAT sair na prescrição, preencha-o no cadastro do item. O sistema não traz a tabela oficial.
+
 ## Preparar a CAF
 
 1. Cadastre um estabelecimento com o tipo **Central de Abastecimento Farmacêutico**.

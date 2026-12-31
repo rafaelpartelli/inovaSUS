@@ -58,7 +58,8 @@ resposta precisam ser conferidos na homologação.
 ## Centralizadores nacional e estadual
 
 Os endereços podem ser configurados e testados (só abre a conexão). O envio não foi programado.
-Antes de programar faltam o leiaute oficial (LEDI), a homologação e a decisão da secretaria.
+Os campos já foram medidos contra o leiaute LEDI 8.7.5 ([aderência](aderencia-pec.md)). Faltam gerar o arquivo,
+a homologação e a decisão da secretaria.
 
 ## gov.br: o que entregar
 
@@ -124,5 +125,5 @@ interna e perguntas com número de documento. Nomes de pessoas não são detecta
 
 ## Relatórios
 
-Menu Gestão, Relatórios: metas, percentuais, classificação de risco e problemas mais frequentes, com
-planilha CSV. Contagem de diagnóstico abaixo de 5 aparece como "<5". As metas são propostas, a confirmar.
+Menu Gestão, Relatórios: cinco áreas com meta, cálculo e planilha CSV. Veja [farmacia.md](farmacia.md#relatórios).
+Contagem de diagnóstico abaixo de 5 aparece como "<5".

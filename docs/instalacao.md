@@ -31,13 +31,28 @@ certificado interno. No primeiro acesso, leia o código QR com um aplicativo aut
 
 ## Atualizar
 
+Um bloco por vez. Não use `docker compose down -v`: ele apaga o banco.
+
+1. Faça a [cópia de segurança](#cópia-de-segurança).
+2. Baixe a versão:
+
 ```sh
 cd inovaSUS
+git checkout main
 git pull
+```
+
+3. Suba. As tabelas do banco são atualizadas na subida:
+
+```sh
 docker compose up -d --build
 ```
 
-Faça a cópia de segurança antes. As tabelas do banco são atualizadas na subida.
+4. Confira. `db`, `app` e `web` ficam em execução e `migrar` encerra com código 0:
+
+```sh
+docker compose ps -a
+```
 
 ## Modo de teste, com dados fictícios
 
@@ -63,7 +78,7 @@ docker compose run --rm -e INOVASUS_DEBUG=1 -e INOVASUS_SENHA_DEMO migrar python
 unset INOVASUS_SENHA_DEMO
 ```
 
-O comando cria o município fictício (IBGE 0000001), uma UBS, um hospital com quatro leitos e os usuários:
+O comando cria o município fictício (IBGE 0000001), uma UBS, um hospital com quatro leitos, uma CAF e os usuários:
 
 | Onde | Usuários |
 | --- | --- |
@@ -79,6 +94,16 @@ Para sair do modo de teste, apague a linha `INOVASUS_SENHA_TESTE=1` do `.env` e 
 `docker compose up -d`. As contas de teste já criadas mantêm a senha: não leve esse banco para produção.
 
 ## Cópia de segurança
+
+Antes de cada atualização, na pasta do projeto:
+
+```sh
+umask 077
+docker compose exec -T db pg_dump -U postgres -Fc inovasus > ../copia-inovasus.dump && ls -lh ../copia-inovasus.dump
+```
+
+Só siga se o arquivo tiver tamanho maior que zero. Ele **não é cifrado**: guarde em local protegido, junto com
+uma cópia separada do `.env`. O comando ainda não foi testado com restauração.
 
 `scripts/copia.sh` grava uma cópia cifrada e `scripts/restaurar.sh` restaura em um banco vazio. Precisam de
 `pg_dump` 16 e `gpg` numa máquina com acesso ao banco, pelas variáveis `PGHOST`, `PGUSER` e `PGPASSWORD`.

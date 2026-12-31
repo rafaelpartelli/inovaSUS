@@ -29,6 +29,18 @@ Metas propostas da APS, em 30 dias: 95% de quem aguardou com atendimento conclu�
 
 As bases normativas desta tabela ainda não foram conferidas em fonte oficial (portão G0).
 
+| Atendimento odontológico | LEDI APS 8.7.5, dicionário FAO | `aps/forms.py`, `aps/tabelas.py` | `aps/tests/test_ficha.py` | Siaps (ainda não gera o arquivo) |
+| Odontograma sem apagar registro | Registro clínico | `aps.RegistroDental` | `aps/tests/test_odonto.py` | não se aplica |
+
+## Farmácia, vacina e gestão
+
+| Requisito | Base | Onde está | Teste | Envio |
+| --- | --- | --- | --- | --- |
+| Entrega pelo lote que vence primeiro e bloqueio de vencido | Assistência Farmacêutica (PNAF) | `farmacia/regras.py` | `test_entrega_baixa_o_lote_que_vence_primeiro_e_bloqueia_vencido` | BNAFAR (ainda não) |
+| Pedido da unidade e envio pela CAF | PNAF | `farmacia` | `test_pedido_da_unidade_e_envio_da_caf` | BNAFAR (ainda não) |
+| Dose aplicada baixa o estoque e não se altera | PNI | `gestao` | `test_dose_aplicada_baixa_o_estoque_e_nao_muda` | RNDS (ainda não) |
+| Capacidade e ocupação por município | Gestão do serviço | `gestao` | `test_paineis_por_perfil`, `test_outro_municipio_nao_entra_na_capacidade` | não se aplica |
+
 ## Pronto atendimento e internação
 
 | Requisito | Base | Onde está | Teste | Envio |

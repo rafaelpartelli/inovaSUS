@@ -14,6 +14,9 @@ Usam o mesmo cadastro e prontuário da APS.
 O menu aparece conforme o tipo da unidade da lotação (UBS, pronto atendimento ou hospital).
 Quem atende no pronto atendimento ou hospital vê o resumo da APS enquanto o episódio está aberto.
 
+A prescrição de medicamento (botão **Prescrever medicamento**) vai para a fila da farmácia:
+[Farmácia e relatórios](farmacia.md).
+
 ## Indicadores na tela
 
 - Percentual atendido dentro do tempo-alvo (referência: 0, 10, 60, 120 e 240 minutos; ajustar ao protocolo).
