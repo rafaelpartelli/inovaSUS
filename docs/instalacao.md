@@ -15,9 +15,6 @@ cd inovaSUS
 sh scripts/instalar.sh
 ```
 
-Enquanto o pull request 1 não estiver no ramo principal, rode `git checkout claude/project-thread-iqwwcx`
-antes do instalador.
-
 **Guarde uma cópia do arquivo `.env` fora do servidor.** Sem as chaves, CPF e Cartão SUS não se recuperam.
 
 Para fazer à mão:

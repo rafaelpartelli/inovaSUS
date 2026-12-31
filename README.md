@@ -42,9 +42,6 @@ cd inovaSUS
 sh scripts/instalar.sh
 ```
 
-Enquanto o pull request 1 não estiver no ramo principal, rode `git checkout claude/project-thread-iqwwcx`
-antes do instalador.
-
 O instalador gera as chaves, pergunta endereço e HTTPS e cria o primeiro Administrador.
 Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instalacao.md](docs/instalacao.md).
 
