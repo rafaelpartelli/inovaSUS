@@ -88,6 +88,7 @@ class Estabelecimento(DoMunicipio):
         LABORATORIO = "laboratorio", "Laboratório"
         VIGILANCIA = "vigilancia", "Vigilância em saúde"
         GESTAO = "gestao", "Secretaria ou unidade de gestão"
+        CAF = "caf", "Central de Abastecimento Farmacêutico"
         OUTRO = "outro", "Outro"
 
     cnes = models.CharField("CNES", max_length=7, validators=[digitos(7, "O CNES")])
@@ -237,6 +238,14 @@ class Pessoa(Identificado):
         ESTRANGEIRO = "estrangeiro", "Estrangeiro sem CPF"
         POVOS = "povos", "Indígena ou ribeirinho sem CPF"
         RECEM_NASCIDO = "recem_nascido", "Recém-nascido"
+        DESACORDADO = "desacordado", "Desacordado, sem documentos"
+        RUA = "rua", "Em situação de rua sem documentos"
+        RECUSA = "recusa", "Recusa cultural ou religiosa"
+        TURISTA = "turista", "Estrangeiro em trânsito"
+        CRIANCA = "crianca", "Criança sem documentação emitida"
+        COMPULSORIA = "compulsoria", "Internação compulsória"
+        MIGRANTE = "migrante", "Migrante ou refugiado em regularização"
+        CALAMIDADE = "calamidade", "Calamidade ou desastre"
 
     nome = models.CharField("nome civil", max_length=160)
     nome_social = models.CharField(max_length=160, blank=True)
@@ -323,7 +332,10 @@ class Atribuicao(DoMunicipio):
     estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, null=True, blank=True)
     # Sem unidade fixa, a pessoa escolhe ao entrar uma unidade deste local de trabalho.
     area = models.CharField(
-        "local de trabalho", max_length=10, blank=True, choices=[("aps", "APS"), ("hospital", "PS/Hospital")]
+        "local de trabalho",
+        max_length=10,
+        blank=True,
+        choices=[("aps", "APS"), ("hospital", "PS/Hospital"), ("caf", "CAF")],
     )
     cbo = models.CharField("CBO", max_length=6, blank=True, validators=[digitos(6, "O CBO")])
     inicio = models.DateField("início", default=timezone.localdate)

@@ -15,6 +15,9 @@ urlpatterns = [
     path("agenda/", views.agenda, name="aps_agenda"),
     path("agenda/novo/<int:pessoa_pk>/", views.agendar, name="aps_agendar"),
     path("agenda/<int:pk>/<str:acao>/", views.marcar, name="aps_marcar"),
+    path("cidadao/<int:pk>/vacinas/", views.cartao_vacina, name="aps_vacinas"),
+    path("cidadao/<int:pk>/odontograma/", views.odontograma, name="aps_odontograma"),
+    path("vacina/<int:pk>/anular/", views.anular_vacina, name="aps_vacina_anular"),
     path("cidadao/<int:pk>/prontuario/", views.prontuario, name="aps_prontuario"),
     path("registro/<int:pk>/adendo/", views.adendo, name="aps_adendo"),
 ]

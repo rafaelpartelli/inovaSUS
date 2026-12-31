@@ -15,7 +15,7 @@ from django.utils import timezone
 from nucleo.cripto import CampoCifrado
 from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
 
-from . import codigos, tabelas
+from . import codigos, odonto, tabelas, vacinas
 
 # Formato aqui. A existência do código é conferida no formulário, contra as tabelas de aps/dados.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
@@ -209,6 +209,29 @@ class Registro(Medicoes, DoMunicipio):
         """Itens com os códigos trocados pelo nome, para leitura."""
         d = self.dados
         nomes = {chave: dict(tabela) for chave, tabela in _TABELAS_DOS_ITENS.items()}
+        odontologia = d.get("ficha") == "odonto"
+        if odontologia:
+            nomes["especialidade"] = dict(tabelas.ESPECIALIDADE_ODONTO)
+        for item in d.get("medicamentos", []):
+            item["como_usar"] = como_usar(item)
+        for item in d.get("resultados", []):
+            nome, aceito = tabelas.EXAMES_RESULTADO[item["exame"]]
+            item["nome"] = nome
+            item["valor"] = (
+                dict(aceito).get(item["valor"], item["valor"]) if isinstance(aceito, list) else item["valor"]
+            )
+        for chave, tabela in (
+            ("emultis", tabelas.EMULTI),
+            ("vigilancia", tabelas.VIGILANCIA_BUCAL),
+            ("fornecimento", tabelas.FORNECIMENTO_ODONTO),
+        ):
+            d[chave] = [dict(tabela).get(c, c) for c in d.get(chave, [])]
+        for chave, tabela in (
+            ("consulta_odonto", tabelas.CONSULTA_ODONTO),
+            ("racionalidade", tabelas.RACIONALIDADE),
+            ("participacao_convidado", tabelas.PARTICIPACAO),
+        ):
+            d[chave] = dict(tabela).get(d.get(chave), "")
         for lista in ("problemas", "exames", "procedimentos", "medicamentos", "encaminhamentos"):
             for item in d.get(lista, []):
                 for chave, tabela in nomes.items():
@@ -216,10 +239,32 @@ class Registro(Medicoes, DoMunicipio):
                         item[chave] = tabela.get(item[chave], item[chave])
         for item in d.get("problemas", []):
             item["nome_cid"] = codigos.tabela("cid").get(item.get("cid"), "")
-        d["condutas"] = [dict(tabelas.CONDUTA).get(c, c) for c in d.get("condutas", [])]
+        condutas = tabelas.CONDUTA_ODONTO if odontologia else tabelas.CONDUTA
+        d["condutas"] = [dict(condutas).get(c, c) for c in d.get("condutas", [])]
         if d.get("ivcf"):
             d["ivcf"]["sinais"] = [dict(tabelas.SINAIS_IVCF)[s] for s in d["ivcf"]["sinais"]]
         return d
+
+
+def como_usar(m):
+    """Dose e frequência em uma frase, para leitura e para a farmácia."""
+    unidade = dict(tabelas.UNIDADE_TEMPO).get(m.get("frequencia_unidade"), "").lower()
+    tipo, n = m.get("frequencia_tipo"), m.get("frequencia")
+    frequencia = {
+        "1": f"turno {dict(tabelas.TURNO).get(str(n), n)}",
+        "2": f"{n} vez(es) a cada {m.get('frequencia_quantidade')} {unidade}",
+        "3": f"a cada {n} horas",
+        "4": " / ".join(filter(None, [m.get("dose_manha"), m.get("dose_tarde"), m.get("dose_noite")])),
+    }.get(tipo, "")
+    via = dict(tabelas.VIA).get(m.get("via"), m.get("via") or "")
+    duracao = ""
+    if m.get("duracao_medida") == "4":
+        duracao = "por tempo indeterminado"
+    elif m.get("duracao_dias"):
+        medida = dict(tabelas.DURACAO_MEDIDA).get(m.get("duracao_medida"), "Dia(s)").lower()
+        duracao = f"por {m['duracao_dias']} {medida}"
+    partes = [m.get("dose"), "dose única" if m.get("dose_unica") else frequencia, via, duracao, m.get("posologia")]
+    return ", ".join(filter(None, partes))
 
 
 _TABELAS_DOS_ITENS = {
@@ -288,3 +333,41 @@ class Anexo(DoMunicipio):
 
     class Meta:
         ordering = ["-criado_em"]
+
+
+class Vacinacao(DoMunicipio):
+    """Uma dose no cartão de vacina. Não muda; registro errado é anulado, com o motivo."""
+
+    class Origem(models.TextChoices):
+        APLICADA = "aplicada", "Aplicada agora nesta unidade"
+        TRANSCRITA = "transcrita", "Copiada do cartão de papel"
+
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.PROTECT, editable=False, related_name="vacinacoes")
+    vacina = models.CharField("vacina", max_length=12, choices=vacinas.VACINAS)
+    dose = models.CharField(max_length=2, choices=vacinas.DOSES)
+    data = models.DateField("data da aplicação", default=timezone.localdate)
+    origem = models.CharField("tipo de registro", max_length=10, choices=Origem, default=Origem.APLICADA)
+    lote = models.CharField(max_length=40, blank=True)
+    fabricante = models.CharField(max_length=60, blank=True)
+    estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, null=True, editable=False)
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, null=True, editable=False)
+    anulada = models.BooleanField(default=False, editable=False)
+    motivo_anulacao = models.CharField("motivo da anulação", max_length=200, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-data", "-id"]
+
+
+class RegistroDental(DoMunicipio):
+    """Situação de um dente em uma data. Só recebe inclusão; o mais novo vale."""
+
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.PROTECT, editable=False, related_name="dentes")
+    estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, editable=False)
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, editable=False)
+    dente = models.PositiveSmallIntegerField()
+    situacao = models.CharField("situação", max_length=12, choices=odonto.SITUACOES)
+    faces = models.CharField(max_length=5, blank=True)
+    observacao = CampoCifrado("observação", blank=True, max_length=500)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]

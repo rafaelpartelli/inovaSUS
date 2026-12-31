@@ -11,10 +11,14 @@
     <dt>P</dt><dd>{{ r.plano|linebreaksbr }}
       {% for x in d.exames %}<div>Exame {{ x.codigo }}: {% if x.solicitado %}solicitado {% endif %}{% if x.avaliado %}avaliado {% endif %}{{ x.resultado }}</div>{% endfor %}
       {% for x in d.procedimentos %}<div>Procedimento {{ x.codigo }}</div>{% endfor %}
-      {% for x in d.medicamentos %}<div>{{ x.nome }} · {{ x.dose }} {{ x.posologia }} · {{ x.quantidade }} unid.{% if x.uso_continuo %} · uso contínuo{% endif %}</div>{% endfor %}
+      {% for x in d.medicamentos %}<div>{{ x.nome }} · {{ x.como_usar }} · {{ x.quantidade }} unid.{% if x.uso_continuo %} · uso contínuo{% endif %}</div>{% endfor %}
+      {% for x in d.resultados %}<div>Resultado, {{ x.nome }}: {{ x.valor }}{% if x.semanas is not None %}{{ x.semanas }} semanas {{ x.dias|default:0 }} dias{% endif %} ({{ x.realizado_em }})</div>{% endfor %}
+      {% for x in d.oci %}<div>OCI solicitada {{ x.codigo }}</div>{% endfor %}
       {% for x in d.encaminhamentos %}<div>Encaminhamento: {{ x.especialidade }} ({{ x.ciap }}{{ x.cid }}, {{ x.risco }})</div>{% endfor %}
     </dd>
     {% if d.ivcf %}<dt>IVCF-20</dt><dd>{{ d.ivcf.resultado }} pontos · {{ d.ivcf.sinais|join:", " }}</dd>{% endif %}
+    {% if d.ficha == "odonto" %}<dt>Saúde bucal</dt><dd>{{ d.consulta_odonto }}{% if d.vigilancia %} · Vigilância: {{ d.vigilancia|join:", " }}{% endif %}{% if d.fornecimento %} · Fornecido: {{ d.fornecimento|join:", " }}{% endif %}{% if d.gestante %} · Gestante{% endif %}{% if d.necessidades_especiais %} · Necessidades especiais{% endif %}</dd>{% endif %}
+    {% if d.emultis or d.racionalidade or d.numero_prontuario or d.participacao_convidado %}<dt>Outros</dt><dd>{% if d.numero_prontuario %}Prontuário {{ d.numero_prontuario }} {% endif %}{% if d.emultis %}· eMulti: {{ d.emultis|join:", " }} {% endif %}{% if d.racionalidade %}· {{ d.racionalidade }} {% endif %}{% if d.participacao_convidado %}· Convidado: {{ d.participacao_convidado }}{% endif %}</dd>{% endif %}
     <dt>Conduta</dt><dd>{{ d.condutas|join:"; "|default:r.conduta }}</dd>
   </dl>
   {% endwith %}

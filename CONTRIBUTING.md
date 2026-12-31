@@ -18,6 +18,7 @@ profissional de saúde que vai validar. Falha de segurança não vai em issue: v
 
 ## Regras
 
+- Prezar pela simplicidade, pela qualidade da informação e pela agilidade do atendimento.
 - Somente dados fictícios em código, teste, issue e captura de tela.
 - Nenhuma senha, chave, certificado ou arquivo do CNES no repositório.
 - Texto de tela em português simples.

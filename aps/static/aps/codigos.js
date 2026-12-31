@@ -6,6 +6,7 @@
     ciap: { titulo: "CIAP-2", capitulos: letras("A B D F H K L N P R S T U W X Y Z") },
     cid: { titulo: "CID-10", capitulos: letras("A B C D E F G H I J K L M N O P Q R S T Z") },
     exame: { titulo: "Exames (SIGTAP)", capitulos: [["02", "Diagnóstico"], ["0202", "Laboratório"], ["0203", "Citopatologia"], ["0204", "Raios X e mamografia"], ["0205", "Ultrassom"], ["0211", "Métodos diagnósticos"], ["0214", "Testes rápidos"]] },
+    oci: { titulo: "OCI (SIGTAP grupo 09)", capitulos: [["09", "Oferta de Cuidado Integrado"]] },
     procedimento: { titulo: "Procedimentos (SIGTAP)", capitulos: [["01", "Promoção e prevenção"], ["02", "Diagnóstico"], ["0301", "Consultas e atendimentos"], ["0303", "Tratamentos clínicos"], ["0307", "Odontologia"], ["0401", "Pequenas cirurgias"]] },
   };
 

@@ -23,6 +23,8 @@ urlpatterns = [
     path("api/v1/", api.urls),
     path("aps/", include("aps.urls")),
     path("", include("urgencia.urls")),
+    path("", include("gestao.urls")),
+    path("", include("farmacia.urls")),
     path("", include("integracoes.urls")),
 ]
 for nome, rota in {

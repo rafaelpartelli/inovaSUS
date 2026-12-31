@@ -3,6 +3,7 @@
 {% block conteudo %}
 {% include "aps/faixa.html" %}
 <h2>Pronto atendimento</h2>
+{% if pode_prescrever %}<p><a class="botao secundario com-icone" href="{% url 'farm_prescrever' p.pk %}?origem=ps">{% include "nucleo/icone.html" with n="remedio" %}<span>Prescrever medicamento</span></a></p>{% endif %}
 <section class="cartao">
   <p><span class="selo nivel{{ passagem.classificacao }}">{{ passagem.get_classificacao_display|default:"sem classificação" }}</span> Chegada {{ passagem.chegada|date:"d/m H:i" }} · {{ passagem.get_meio_display }}</p>
   {% if passagem.queixa %}<p><strong>Queixa:</strong> {{ passagem.queixa }}</p>{% endif %}

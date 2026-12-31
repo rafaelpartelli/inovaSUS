@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_GET
 
+from gestao.models import Movimento
 from nucleo import models, seguranca
 from nucleo.acesso import estabelecimentos_permitidos, exige_segundo_fator
 from nucleo.auditoria import registrar
@@ -324,18 +325,70 @@ def relatorios(request):
     fim = _data(request.GET.get("fim"), hoje)
     inicio = _data(request.GET.get("inicio"), fim - timedelta(days=29))
     unidades = estabelecimentos_permitidos(request.user, "painel.ver")
-    dados = relatorio.montar(request.user.municipio_id, inicio, fim, unidades)
-    if request.GET.get("formato") == "csv":
+    area = request.GET.get("area")
+    area = area if area in relatorio.AREAS else "aps"
+    municipio = request.user.municipio_id
+    dados = relatorio.AREAS[area][2](municipio, inicio, fim, unidades)
+    formato = request.GET.get("formato")
+    if formato in ("csv", "movimentos"):
         resposta = HttpResponse(content_type="text/csv; charset=utf-8")
-        resposta["Content-Disposition"] = f'attachment; filename="relatorio_{inicio}_{fim}.csv"'
+        nome = "movimentos" if formato == "movimentos" else f"relatorio_{area}"
+        resposta["Content-Disposition"] = f'attachment; filename="{nome}_{inicio}_{fim}.csv"'
         resposta.write("\ufeff")
         escritor = csv.writer(resposta, delimiter=";")
-        escritor.writerow(["Quadro", "Item", "Quantidade", "Percentual"])
-        for titulo, linhas in dados["quadros"]:
-            escritor.writerows([titulo, *linha] for linha in linhas)
-        registrar(request, "exportou_relatorio", detalhe=f"{inicio} a {fim}")
+        if formato == "movimentos":
+            _planilha_movimentos(escritor, municipio, inicio, fim, unidades)
+        else:
+            escritor.writerow(["Indicador", "Resultado %", "Parte", "Total", "Meta %", "Situação", "Fórmula", "Fonte"])
+            for m in dados["metas"]:
+                situacao = {True: "Atingida", False: "Fora da meta", None: "Sem dados"}[m["atingiu"]]
+                valor = "" if m["valor"] is None else m["valor"]
+                meta = f"{'até ' if m['menor'] else ''}{m['meta']}"
+                escritor.writerow([m["nome"], valor, m["parte"], m["total"], meta, situacao, m["formula"], m["fonte"]])
+            escritor.writerow([])
+            escritor.writerow(["Quadro", "Item", "Quantidade", "Percentual"])
+            for titulo, linhas in dados["tabelas"]:
+                escritor.writerows([titulo, *linha] for linha in linhas)
+        registrar(request, "exportou_relatorio", detalhe=f"{nome} {inicio} a {fim}")
         return resposta
-    return render(request, "integracoes/relatorios.html", {"inicio": inicio, "fim": fim, **dados})
+    atingidas = sum(m["atingiu"] is True for m in dados["metas"])
+    medidas = sum(m["atingiu"] is not None for m in dados["metas"])
+    contexto = {
+        "inicio": inicio,
+        "fim": fim,
+        "area": area,
+        "areas": [(chave, rotulo, icone) for chave, (rotulo, icone, _) in relatorio.AREAS.items()],
+        "atingidas": atingidas,
+        "medidas": medidas,
+        "percentual_atingidas": round(100 * atingidas / medidas) if medidas else None,
+    }
+    return render(request, "integracoes/relatorios.html", contexto | dados)
+
+
+def _planilha_movimentos(escritor, municipio_id, inicio, fim, unidades):
+    """Movimentação por unidade, sem dado de cidadão. Base para o BNAFAR; não é o leiaute oficial."""
+    movimentos = Movimento.objects.filter(municipio_id=municipio_id, criado_em__date__range=(inicio, fim))
+    if unidades is not None:
+        movimentos = movimentos.filter(estabelecimento_id__in=unidades)
+    escritor.writerow(["CNES", "Unidade", "Data", "Item", "Tipo", "Quantidade", "Lote", "Validade"])
+    for m in movimentos.select_related("estabelecimento", "insumo").order_by("criado_em", "id"):
+        escritor.writerow(
+            [
+                m.estabelecimento.cnes,
+                _sem_formula(m.estabelecimento.nome),
+                timezone.localdate(m.criado_em).isoformat(),
+                _sem_formula(m.insumo.nome),
+                m.get_tipo_display(),
+                m.quantidade,
+                _sem_formula(m.lote),
+                m.validade.isoformat() if m.validade else "",
+            ]
+        )
+
+
+def _sem_formula(texto):
+    """Impede que a planilha execute um texto digitado como fórmula."""
+    return f"'{texto}" if texto.startswith(("=", "+", "-", "@")) else texto
 
 
 @conectado

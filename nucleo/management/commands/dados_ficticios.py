@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from gestao.models import Capacidade, Insumo, Movimento
 from nucleo import models
 from nucleo.tenant import contexto_municipio
 from urgencia.models import Leito
@@ -51,6 +52,8 @@ USUARIOS_DEMO = [
     ("recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
     ("gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
     ("gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
+    ("farmacia.aps", "Farmacêutico da APS Exemplo", "farmaceutico", "aps", ""),
+    ("farmacia.caf", "Farmacêutico da CAF Exemplo", "farmaceutico", "caf", ""),
 ]
 CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional", "superusuario")
 
@@ -106,6 +109,63 @@ def usuarios_demo(municipio, senha):
     return criados, desativados, preservados
 
 
+def estoque_e_capacidade(municipio):
+    """Itens, saldo inicial, consumo e capacidade inventados. Só cria o que ainda não existe."""
+    if Insumo.objects.filter(municipio=municipio).exists():
+        return
+    itens = [
+        ("Dipirona 500 mg", "medicamento", "comprimido", "", 200),
+        ("Soro fisiológico 500 ml", "material", "frasco", "", 40),
+        ("Luva de procedimento", "material", "par", "", 100),
+        ("Vacina pentavalente", "vacina", "dose", "PENTA", 20),
+        ("Vacina influenza", "vacina", "dose", "INFLUENZA", 30),
+    ]
+    insumos = [
+        Insumo.objects.create(municipio=municipio, nome=n, categoria=c, apresentacao=a, vacina=v, estoque_minimo=minimo)
+        for n, c, a, v, minimo in itens
+    ]
+    capacidades = {"0000001": (4, 1, 0, 60), "0000002": (6, 0, 6, 80)}
+    for unidade in models.Estabelecimento.objects.filter(municipio=municipio, cnes__in=capacidades):
+        consultorios, salas, observacao, dia = capacidades[unidade.cnes]
+        Capacidade.objects.get_or_create(
+            municipio=municipio,
+            estabelecimento=unidade,
+            defaults={
+                "consultorios": consultorios,
+                "salas_vacina": salas,
+                "leitos_observacao": observacao,
+                "atendimentos_dia": dia,
+            },
+        )
+        for n, insumo in enumerate(insumos):
+            base = {"municipio": municipio, "estabelecimento": unidade, "insumo": insumo, "usuario_login": "exemplo"}
+            entrada = insumo.estoque_minimo * 2
+            Movimento.objects.create(tipo="entrada", quantidade=entrada, lote="FICTICIO-1", **base)
+            consumo = entrada * (3 if n == 1 else 1 + n % 2) // 4
+            Movimento.objects.create(tipo="consumo", quantidade=consumo, **base)
+
+
+def central(municipio):
+    """CAF fictícia com saldo, para testar pedidos e distribuição."""
+    unidade, nova = models.Estabelecimento.objects.get_or_create(
+        municipio=municipio, cnes="0000003", defaults={"nome": "CAF Fictícia", "tipo": "caf"}
+    )
+    if not nova:
+        return
+    validade = timezone.localdate() + timedelta(days=365)
+    for insumo in Insumo.objects.filter(municipio=municipio):
+        Movimento.objects.create(
+            municipio=municipio,
+            estabelecimento=unidade,
+            insumo=insumo,
+            tipo="entrada",
+            quantidade=max(insumo.estoque_minimo * 10, 100),
+            lote="FICTICIO-CAF",
+            validade=validade,
+            usuario_login="exemplo",
+        )
+
+
 def hospital(municipio):
     """Hospital fictício com leitos."""
     unidade, _ = models.Estabelecimento.objects.get_or_create(
@@ -132,6 +192,8 @@ class Command(BaseCommand):
             # Instalação anterior: troca os usuários de demonstração sem mexer no resto.
             with contexto_municipio(municipio.pk):
                 hospital(municipio)
+                estoque_e_capacidade(municipio)
+                central(municipio)
                 self.relatar(*usuarios_demo(municipio, senha))
             return
         with contexto_municipio(municipio.pk):
@@ -163,6 +225,8 @@ class Command(BaseCommand):
                     **comum,
                 )
             hospital(municipio)
+            estoque_e_capacidade(municipio)
+            central(municipio)
             self.relatar(*usuarios_demo(municipio, senha))
 
     def relatar(self, criados, desativados, preservados):

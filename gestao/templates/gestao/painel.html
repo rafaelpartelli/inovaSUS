@@ -1,0 +1,21 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1 class="titulo">{% include "nucleo/icone.html" with n="relatorios" %}{{ titulo }} <small>últimos {{ dias }} dias</small></h1>
+{% for q in quadros %}
+<section class="unidade">
+  <h2 class="titulo">{% include "nucleo/icone.html" with n="estabelecimento" %}{{ q.unidade.nome }}
+    {% if q.edita %}<a class="botao secundario com-icone" href="{% url 'gestao_capacidade' q.unidade.pk %}">{% include "nucleo/icone.html" with n="configuracao" %}<span>Capacidade</span></a>{% endif %}</h2>
+  <div class="paineis">
+    {% for b in q.blocos %}<div class="painel {{ b.estado }}">{% include "nucleo/icone.html" with n=b.icone %}<strong>{{ b.valor }}</strong><span>{{ b.rotulo }}</span>
+      {% if b.barra is not None %}<svg class="barra" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fundo" width="100" height="6"/><rect class="valor" width="{{ b.barra }}" height="6"/></svg>{% endif %}</div>{% endfor %}
+  </div>
+  <div class="cartoes">
+    {% for nome, linhas in q.barras %}<section class="cartao"><h3>{{ nome }}</h3>
+      {% for x in linhas %}<div class="linha-barra"><span>{{ x.nome }}</span><b>{{ x.usado }}{% if x.total %}/{{ x.total }}{% endif %}</b><svg class="barra" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fundo" width="100" height="6"/><rect class="valor" width="{{ x.barra|default:0 }}" height="6"/></svg></div>{% endfor %}
+    </section>{% endfor %}
+    {% if q.faltando %}<section class="cartao alerta"><h3 class="titulo">{% include "nucleo/icone.html" with n="alerta" %}Abaixo do mínimo</h3>
+      {% for f in q.faltando %}<p>{{ f.nome }}: <strong>{{ f.saldo }}</strong> de {{ f.minimo }}</p>{% endfor %}</section>{% endif %}
+  </div>
+</section>
+{% empty %}<p>Nenhuma unidade deste tipo.</p>{% endfor %}
+{% endblock %}

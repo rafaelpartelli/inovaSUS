@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2 class="titulo">{% include "nucleo/icone.html" with n="dente" %}Odontograma</h2>
+<div class="paineis">
+  <div class="painel">{% include "nucleo/icone.html" with n="dente" %}<strong>{{ cpo.total }}</strong><span>CPO-D</span></div>
+  <div class="painel {% if cpo.cariados %}ruim{% endif %}"><strong>{{ cpo.cariados }}</strong><span>Cariados</span></div>
+  <div class="painel"><strong>{{ cpo.perdidos }}</strong><span>Perdidos</span></div>
+  <div class="painel bom"><strong>{{ cpo.obturados }}</strong><span>Obturados</span></div>
+</div>
+<form method="post" class="cartao">{% csrf_token %}{{ form.non_field_errors }}{{ form.dentes.errors }}
+  {% for titulo, dentes in fileiras %}
+  <details{% if forloop.counter < 3 or p.idade is not None and p.idade < 13 %} open{% endif %}><summary>{{ titulo }}</summary>
+    <div class="arcada">{% for numero, r in dentes %}<label class="dente {{ r.situacao }}" title="{{ r.get_situacao_display|default:'sem registro' }}">{% if form %}<input type="checkbox" name="dentes" value="{{ numero }}">{% endif %}{% include "nucleo/icone.html" with n="dente" %}<strong>{{ numero }}</strong><small>{{ r.get_situacao_display|default:"sem registro" }}{% if r.faces %} {{ r.faces }}{% endif %}</small></label>{% endfor %}</div>
+  </details>
+  {% endfor %}
+  {% if form %}<div class="grade"><div>{{ form.situacao.label_tag }} {{ form.situacao }}</div><div>{{ form.observacao.label_tag }} {{ form.observacao }}</div></div>
+  <fieldset><legend>Faces</legend><div class="acoes">{% for f in form.faces %}<label>{{ f.tag }} {{ f.choice_label }}</label>{% endfor %}</div></fieldset>
+  <button class="com-icone">{% include "nucleo/icone.html" with n="salvar" %}<span>Registrar nos dentes marcados</span></button>{% endif %}
+</form>
+<h2>Histórico</h2>
+<div class="rolagem"><table><thead><tr><th>Quando</th><th>Dente</th><th>Situação</th><th>Faces</th><th>Profissional</th><th>Observação</th></tr></thead>
+<tbody>{% for r in historico %}<tr><td>{{ r.criado_em|date:"d/m/Y H:i" }}</td><td>{{ r.dente }}</td><td>{{ r.get_situacao_display }}</td><td>{{ r.faces }}</td><td>{{ r.profissional }}</td><td>{{ r.observacao }}</td></tr>{% empty %}<tr><td colspan="6">Nenhum dente registrado.</td></tr>{% endfor %}</tbody></table></div>
+<p class="ajuda">Numeração FDI. Registro não se apaga: a marcação mais nova vale. Ausência conta como dente perdido no CPO-D.</p>
+{% endblock %}

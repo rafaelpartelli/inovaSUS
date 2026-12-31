@@ -31,16 +31,25 @@ VER_CADASTROS = tuple(f"{c}.ver" for c in CADASTROS)
 FLUXO = ("lista.ver", "lista.editar", "agenda.ver", "agenda.editar")
 CLINICO = (*FLUXO, "escuta.registrar", "prontuario.ver", "prontuario.registrar")
 
+# Gestão das unidades: números agregados, sem nome de cidadão.
+GESTAO = ("gestao.ver", "insumo.ver")
+
+# Farmácia: quem prescreve, quem entrega e quem abastece a rede.
+ENTREGA = ("farmacia.dispensar", "farmacia.pedir", "insumo.ver", "insumo.movimentar")
+
 # Pronto atendimento e internação. Só valem em unidade do tipo certo (conferido em cada tela).
 PORTA = ("urgencia.ver", "urgencia.chegada")
 LEITO_A_LEITO = ("internacao.ver", "internacao.evoluir", "posalta.ver")
 
 PERFIS = {
-    "secretario": _perfil("Gestor SUS", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True),
-    "planejamento": _perfil("Planejamento", "painel.ver", *VER_CADASTROS),
+    "secretario": _perfil(
+        "Gestor SUS", "painel.ver", "integracao.ver", "caf.ver", *GESTAO, *VER_CADASTROS, exige_segundo_fator=True
+    ),
+    "planejamento": _perfil("Planejamento", "painel.ver", "caf.ver", *GESTAO, *VER_CADASTROS),
     "coordenacao_aps": _perfil(
         "Coordenação da APS",
         "painel.ver",
+        *GESTAO,
         *VER_CADASTROS,
         "equipe.editar",
         "microarea.editar",
@@ -58,6 +67,10 @@ PERFIS = {
         "configuracao.editar",
         "leito.editar",
         "microarea.editar",
+        *GESTAO,
+        "insumo.editar",
+        "capacidade.editar",
+        "caf.ver",
         exige_segundo_fator=True,
     ),
     "auditoria": _perfil(
@@ -77,6 +90,12 @@ PERFIS = {
         "domicilio.editar",
         "agenda.ver",
         "leito.editar",
+        *GESTAO,
+        "insumo.movimentar",
+        "insumo.editar",
+        "capacidade.editar",
+        "caf.ver",
+        "farmacia.pedir",
         exige_estabelecimento=True,
     ),
     "medico": _perfil(
@@ -88,6 +107,9 @@ PERFIS = {
         *PORTA,
         "urgencia.classificar",
         "urgencia.atender",
+        "vacina.registrar",
+        "farmacia.prescrever",
+        "insumo.ver",
         *LEITO_A_LEITO,
         "internacao.admitir",
         exige_segundo_fator=True,
@@ -101,6 +123,9 @@ PERFIS = {
         *CLINICO,
         *PORTA,
         "urgencia.classificar",
+        "vacina.registrar",
+        "farmacia.prescrever",
+        *ENTREGA,
         *LEITO_A_LEITO,
         exige_segundo_fator=True,
         exige_estabelecimento=True,
@@ -111,6 +136,8 @@ PERFIS = {
         "pessoa.editar",
         "domicilio.ver",
         *CLINICO,
+        "farmacia.prescrever",
+        "odontologia.registrar",
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
@@ -121,6 +148,15 @@ PERFIS = {
         "domicilio.ver",
         *CLINICO,
         *LEITO_A_LEITO,
+        exige_segundo_fator=True,
+        exige_estabelecimento=True,
+    ),
+    "farmaceutico": _perfil(
+        "Farmácia",
+        *ENTREGA,
+        "insumo.editar",
+        "caf.ver",
+        "caf.distribuir",
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
@@ -145,8 +181,34 @@ PERFIS[SUPERUSUARIO] = Perfil(
     exige_segundo_fator=True,
 )
 
+# Começo do CBO e o perfil correspondente. Cargos de gestão são escolhidos pelo Administrador.
+CBO_PERFIL = (
+    ("225", "medico"),
+    ("2231", "medico"),
+    ("2235", "enfermagem"),
+    ("3222", "enfermagem"),
+    ("2232", "odontologia"),
+    ("2234", "farmaceutico"),
+    ("2236", "multiprofissional"),
+    ("2237", "multiprofissional"),
+    ("2238", "multiprofissional"),
+    ("2515", "multiprofissional"),
+    ("2516", "multiprofissional"),
+    ("515105", "acs"),
+    ("4221", "recepcao"),
+)
+
+
+def perfil_do_cbo(cbo):
+    return next((perfil for inicio, perfil in CBO_PERFIL if (cbo or "").startswith(inicio)), "")
+
+
 # Local de trabalho de quem ainda não tem unidade fixa (sem vínculo do CNES).
-AREAS = {"aps": ("APS", ("ubs",)), "hospital": ("PS/Hospital", ("urgencia", "hospital"))}
+AREAS = {
+    "aps": ("APS", ("ubs",)),
+    "hospital": ("PS/Hospital", ("urgencia", "hospital")),
+    "caf": ("CAF", ("caf",)),
+}
 
 ESCOLHAS_PERFIL = [(chave, p.nome) for chave, p in PERFIS.items() if chave != SUPERUSUARIO]
 

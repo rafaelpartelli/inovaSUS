@@ -1,0 +1,26 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1 class="titulo">{% include "nucleo/icone.html" with n="estoque" %}Estoque e consumo</h1>
+{% if unidades|length > 1 %}<div class="abas">{% for u in unidades %}<a class="botao {% if u.pk != unidade.pk %}secundario{% endif %}" href="?unidade={{ u.pk }}">{{ u.nome }}</a>{% endfor %}</div>{% endif %}
+<div class="paineis">
+  <div class="painel">{% include "nucleo/icone.html" with n="estoque" %}<strong>{{ linhas|length }}</strong><span>Itens</span></div>
+  <div class="painel {% if baixos %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="alerta" %}<strong>{{ baixos }}</strong><span>Abaixo do mínimo</span></div>
+</div>
+{% if pede %}<div class="cartao acoes">
+  <form method="post" action="{% url 'farm_pedir' %}">{% csrf_token %}<button class="com-icone">{% include "nucleo/icone.html" with n="caf" %}<span>Pedir à CAF o que está abaixo do mínimo</span></button></form>
+  <form method="post" action="{% url 'farm_pedir' %}" class="acoes">{% csrf_token %}<label>Outro item <select name="insumo" required><option value="">escolha</option>{% for x in linhas %}<option value="{{ x.i.pk }}">{{ x.i.nome }}</option>{% endfor %}</select></label><label>Qtd. <input type="number" name="quantidade" min="1" required></label><button class="secundario">Pedir</button></form>
+</div>{% endif %}
+{% if pedidos %}<details class="cartao"><summary class="com-icone">{% include "nucleo/icone.html" with n="aps_lista" %}<strong>Pedidos à CAF</strong></summary><div class="rolagem"><table><tbody>{% for p in pedidos %}<tr><td>{{ p.criado_em|date:"d/m" }}</td><td>{{ p.insumo.nome }}</td><td>{{ p.quantidade }}</td><td>{{ p.get_situacao_display }}{% if p.enviado %} ({{ p.enviado }}){% endif %}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+{% if movimento %}<details class="cartao"{% if movimento.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="novo" %}<strong>Lançar entrada ou consumo</strong></summary>
+  <form method="post" class="grade">{% csrf_token %}<input type="hidden" name="acao" value="movimento">{{ movimento.non_field_errors }}{% for c in movimento %}<div>{{ c.label_tag }} {{ c }} {{ c.errors }}</div>{% endfor %}<div><button>Salvar</button></div></form></details>{% endif %}
+{% if item %}<details class="cartao"{% if item.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="remedio" %}<strong>Novo item</strong></summary>
+  <form method="post" class="grade">{% csrf_token %}<input type="hidden" name="acao" value="item">{% for c in item %}<div>{{ c.label_tag }} {{ c }} {{ c.errors }}</div>{% endfor %}<div><button>Cadastrar</button></div></form></details>{% endif %}
+<div class="rolagem"><table>
+  <thead><tr><th>Item</th><th>Tipo</th><th>Saldo</th><th>Mínimo</th><th>Consumo 30 dias</th></tr></thead>
+  <tbody>{% for x in linhas %}<tr><td>{{ x.i }}</td><td>{{ x.i.get_categoria_display }}</td><td>{% if x.baixo %}<span class="selo risco1">{{ x.saldo }}</span>{% else %}{{ x.saldo }}{% endif %}</td><td>{{ x.i.estoque_minimo }}</td><td>{{ x.consumo }}</td></tr>{% empty %}<tr><td colspan="5">Nenhum item cadastrado.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if ultimos %}<h2>Últimos lançamentos</h2><div class="rolagem"><table>
+  <thead><tr><th>Quando</th><th>Item</th><th>Tipo</th><th>Qtd.</th><th>Lote</th><th>Quem</th></tr></thead>
+  <tbody>{% for m in ultimos %}<tr><td>{{ m.criado_em|date:"d/m H:i" }}</td><td>{{ m.insumo.nome }}</td><td>{{ m.get_tipo_display }}</td><td>{{ m.quantidade }}</td><td>{{ m.lote }}</td><td>{{ m.usuario_login }}</td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% endblock %}

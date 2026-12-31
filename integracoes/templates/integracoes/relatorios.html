@@ -1,20 +1,30 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
-<h1>Relatórios da APS</h1>
-<form method="get" class="cartao filtro">
+<h1 class="titulo">{% include "nucleo/icone.html" with n="relatorios" %}Relatórios</h1>
+<nav class="abas" aria-label="Áreas do relatório">{% for chave, rotulo, icone in areas %}<a class="botao com-icone {% if chave != area %}secundario{% endif %}" href="?area={{ chave }}&inicio={{ inicio|date:'Y-m-d' }}&fim={{ fim|date:'Y-m-d' }}">{% include "nucleo/icone.html" with n=icone %}<span>{{ rotulo }}</span></a>{% endfor %}</nav>
+<form method="get" class="cartao filtro"><input type="hidden" name="area" value="{{ area }}">
   <label>De <input type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></label>
   <label>Até <input type="date" name="fim" value="{{ fim|date:'Y-m-d' }}"></label>
   <button>Atualizar</button>
   <button name="formato" value="csv" class="secundario">Baixar planilha (CSV)</button>
+  {% if area == "farmacia" %}<button name="formato" value="movimentos" class="secundario">Movimentação (base BNAFAR)</button>{% endif %}
 </form>
-<p><strong>{{ total }}</strong> atendimentos no período, <strong>{{ finalizados }}</strong> finalizados.</p>
-<div class="cartao"><h2>Metas propostas</h2>
-<table><thead><tr><th>Indicador</th><th>Resultado</th><th>Meta</th><th>Situação</th></tr></thead><tbody>
-{% for m in metas %}<tr><td>{{ m.nome }}<br><progress max="100" value="{{ m.valor|default:0 }}" aria-label="{{ m.nome }}"></progress></td>
-<td>{% if m.valor is None %}sem dados{% else %}{{ m.valor }}% <small>({{ m.parte }} de {{ m.total }})</small>{% endif %}</td><td>{{ m.meta }}%</td>
-<td>{% if m.valor is None %}<span class="selo">Sem dados</span>{% elif m.valor >= m.meta %}<span class="selo risco3">Atingida</span>{% else %}<span class="selo risco2">Abaixo</span>{% endif %}</td></tr>{% endfor %}
-</tbody></table>
-<p class="ajuda">Metas de gestão sugeridas pelo sistema, a confirmar pela secretaria. Não substituem os indicadores oficiais do Ministério da Saúde.</p></div>
+<div class="paineis">
+  <div class="painel {% if percentual_atingidas >= 70 %}bom{% elif percentual_atingidas is not None %}ruim{% endif %}">{% include "nucleo/icone.html" with n="bandeira" %}<strong>{% if percentual_atingidas is None %}sem dado{% else %}{{ percentual_atingidas }}%{% endif %}</strong><span>Metas atingidas ({{ atingidas }} de {{ medidas }})</span></div>
+  {% for rotulo, valor in resumo %}<div class="painel">{% include "nucleo/icone.html" with n="aps_lista" %}<strong>{{ valor }}</strong><span>{{ rotulo }}</span></div>{% endfor %}
+</div>
+<div class="paineis">
+{% for m in metas %}<div class="painel {% if m.atingiu %}bom{% elif m.valor is not None %}ruim{% endif %}">
+  <strong>{% if m.valor is None %}sem dado{% else %}{{ m.valor }}%{% endif %}</strong>
+  {% if m.valor is not None %}<svg class="barra" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="fundo" width="100" height="8" rx="4"/><rect class="valor" width="{% if m.valor > 100 %}100{% else %}{{ m.valor }}{% endif %}" height="8" rx="4"/></svg>{% endif %}
+  <span>{{ m.nome }}</span>
+  <span class="selo {% if m.atingiu %}bom{% elif m.valor is not None %}ruim{% endif %}">Meta {% if m.menor %}até {% endif %}{{ m.meta }}%</span>
+</div>{% endfor %}
+</div>
+<details class="cartao"><summary class="com-icone">{% include "nucleo/icone.html" with n="problema" %}<strong>Como cada indicador é calculado</strong></summary>
+<div class="rolagem"><table><thead><tr><th>Indicador</th><th>Cálculo</th><th>Fonte</th><th>Números</th></tr></thead>
+<tbody>{% for m in metas %}<tr><td>{{ m.nome }}</td><td>{{ m.formula }}</td><td>{{ m.fonte }}</td><td>{{ m.parte }} de {{ m.total }}</td></tr>{% endfor %}</tbody></table></div></details>
+<p class="ajuda">Metas de gestão sugeridas pelo sistema, a confirmar pela secretaria. Não substituem os indicadores oficiais do Ministério da Saúde.</p>
 {% for titulo, linhas in tabelas %}
 <div class="cartao"><h2>{{ titulo }}</h2>
 <table><tbody>{% for item, n, pct in linhas %}<tr><td>{{ item }}{% if pct != "" %}<br><progress max="100" value="{{ pct }}" aria-label="{{ item }}"></progress>{% endif %}</td><td>{{ n }}</td><td>{% if pct != "" %}{{ pct }}%{% endif %}</td></tr>{% empty %}<tr><td>Sem dados no período.</td></tr>{% endfor %}</tbody></table></div>

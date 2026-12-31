@@ -2,9 +2,10 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.db import models as db
+from django.utils import timezone
 
 from . import models
-from .acesso import ESCOLHAS_PERFIL
+from .acesso import ESCOLHAS_PERFIL, perfil_do_cbo
 
 
 class Data(forms.DateInput):
@@ -116,11 +117,11 @@ class UsuarioForm(forms.Form):
     usuario = forms.RegexField(r"^[\w.@+-]{3,150}$", label="Usuário")
     nome = forms.CharField(label="Nome completo", max_length=150)
     senha = forms.CharField(label="Senha inicial", widget=forms.PasswordInput)
-    perfil = forms.ChoiceField(choices=ESCOLHAS_PERFIL)
+    perfil = forms.ChoiceField(choices=[("", "Automático pelo CBO do profissional"), *ESCOLHAS_PERFIL], required=False)
     estabelecimento = forms.ModelChoiceField(models.Estabelecimento.objects.none(), required=False)
     area = forms.ChoiceField(
         label="Local de trabalho, se não houver unidade fixa",
-        choices=[("", "---------"), ("aps", "APS"), ("hospital", "PS/Hospital")],
+        choices=[("", "---------"), ("aps", "APS"), ("hospital", "PS/Hospital"), ("caf", "CAF")],
         required=False,
     )
     profissional = forms.ModelChoiceField(models.Profissional.objects.none(), required=False)
@@ -143,6 +144,8 @@ class UsuarioForm(forms.Form):
                 validate_password(dados["senha"])
             except forms.ValidationError as erro:
                 self.add_error("senha", erro)
+        if not dados.get("perfil"):
+            self._perfil_pelo_cbo(dados)
         atribuicao = models.Atribuicao(
             municipio_id=self.municipio_id,
             perfil=dados.get("perfil", ""),
@@ -161,3 +164,22 @@ class UsuarioForm(forms.Form):
             if not dados.get("estabelecimento") and dados.get("area") and not dados.get("cbo"):
                 self.add_error("cbo", "Informe o CBO para assinar os atendimentos.")
         return dados
+
+    def _perfil_pelo_cbo(self, dados):
+        """Usa o CBO digitado ou o das lotações vigentes, que vêm do CNES."""
+        profissional = dados.get("profissional")
+        lotacoes = []
+        if profissional:
+            vigente = db.Q(fim__isnull=True) | db.Q(fim__gte=timezone.localdate())
+            lotacoes = list(models.Lotacao.objects.filter(vigente, profissional=profissional))
+        if dados.get("estabelecimento"):
+            lotacoes = [x for x in lotacoes if x.estabelecimento_id == dados["estabelecimento"].pk]
+        cbos = [dados["cbo"]] if dados.get("cbo") else [x.cbo for x in lotacoes]
+        perfis = {perfil_do_cbo(c) for c in cbos} - {""}
+        if len(perfis) != 1:
+            self.add_error("perfil", "Não deu para definir o perfil pelo CBO. Escolha na lista.")
+            return
+        dados["perfil"] = perfis.pop()
+        unidades = {x.estabelecimento_id for x in lotacoes}
+        if not dados.get("estabelecimento") and not dados.get("area") and len(unidades) == 1:
+            dados["estabelecimento"] = lotacoes[0].estabelecimento

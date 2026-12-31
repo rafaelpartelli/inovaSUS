@@ -1,6 +1,7 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
 {% include "aps/faixa.html" %}
+<div class="acoes"><a class="botao com-icone" href="{% url 'aps_vacinas' p.pk %}">{% include "nucleo/icone.html" with n="seringa" %}<span>Cartão de vacina</span></a><a class="botao secundario com-icone" href="{% url 'aps_odontograma' p.pk %}">{% include "nucleo/icone.html" with n="dente" %}<span>Odontograma</span></a></div>
 <h2>Resumo do cidadão</h2>
 {% include "aps/sumario.html" %}
 <div class="cartoes">

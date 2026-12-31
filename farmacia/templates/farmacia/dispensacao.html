@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1 class="titulo">{% include "nucleo/icone.html" with n="farmacia" %}Dispensação <small class="ajuda">{{ unidade.nome }}</small></h1>
+<div class="paineis">
+  <div class="painel">{% include "nucleo/icone.html" with n="pessoas" %}<strong>{{ esperando }}</strong><span>Cidadãos a atender</span></div>
+  <div class="painel bom">{% include "nucleo/icone.html" with n="feito" %}<strong>{{ entregas }}</strong><span>Entregas hoje</span></div>
+  <div class="painel {% if faltando %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="alerta" %}<strong>{{ faltando }}</strong><span>Medicamentos abaixo do mínimo</span></div>
+</div>
+<form method="post" class="cartao acoes">{% csrf_token %}<input type="hidden" name="acao" value="buscar">{{ busca.q.label_tag }} {{ busca.q }}<button class="com-icone">{% include "nucleo/icone.html" with n="buscar" %}<span>Buscar</span></button></form>
+{% for pessoa, itens in fila %}
+<section class="cartao"><h2 class="com-icone">{% include "nucleo/icone.html" with n="pessoas" %}{{ pessoa }} <small class="ajuda">{{ pessoa.nascimento|date:"d/m/Y" }}</small></h2>
+  {% with alergias=pessoa.alergias.all %}{% if alergias %}<p class="aviso"><strong>Alergias:</strong> {% for a in alergias %}{{ a.substancia }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% endwith %}
+  {% for i in itens %}
+  <form method="post" action="{% url 'farm_entregar' i.pk %}" class="entrega">{% csrf_token %}
+    <div><strong>{{ i.nome }}</strong><br><small>{{ i.posologia }} · {{ i.get_origem_display }} · {{ i.profissional }} · {{ i.criado_em|date:"d/m" }}</small></div>
+    <div>{% if i.insumo %}{% if i.estoque >= i.falta %}<span class="selo bom">{{ i.estoque }} em estoque</span>{% else %}<span class="selo ruim">{{ i.estoque }} em estoque</span>{% endif %}
+      {% else %}<label>Item do estoque <select name="insumo"><option value="">escolha</option>{% for x, n in insumos %}<option value="{{ x.pk }}">{{ x.nome }} ({{ n }})</option>{% endfor %}</select></label>{% endif %}</div>
+    <label>Entregar (falta {{ i.falta }}) <input type="number" name="quantidade" min="1" max="{{ i.falta }}" value="{{ i.sugerido }}" required></label>
+    <button class="com-icone">{% include "nucleo/icone.html" with n="feito" %}<span>Entregar</span></button>
+  </form>
+  {% endfor %}
+</section>
+{% empty %}<p class="cartao">{% if buscou %}Nenhuma prescrição a entregar para esta busca.{% else %}Nenhuma prescrição desta unidade aguardando.{% endif %}</p>{% endfor %}
+<p class="ajuda">Prazo para retirada: 30 dias, ou 180 dias para uso contínuo. Conferir a norma local.</p>
+{% endblock %}

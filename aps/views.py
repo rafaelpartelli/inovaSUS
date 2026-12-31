@@ -5,11 +5,15 @@ from datetime import date, datetime, time, timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from farmacia.regras import prescrever_do_registro
+from gestao.models import Insumo
+from gestao.regras import baixar_vacina
 from nucleo.acesso import pessoas_visiveis, pode
 from nucleo.auditoria import registrar
 from nucleo.decoradores import com_permissao, negar
@@ -18,7 +22,7 @@ from nucleo.models import Pessoa
 from nucleo.views import _buscar
 from urgencia.regras import episodios
 
-from . import codigos, forms, linhas, models
+from . import codigos, forms, linhas, models, odonto, tabelas, vacinas
 from .assistente import avisos
 from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
@@ -300,7 +304,7 @@ def consumo_alimentar(request, local, pk):
 def buscar_codigos(request):
     tipo = request.GET.get("t")
     itens = []
-    if tipo in (*codigos.ARQUIVOS, "exame", "procedimento"):
+    if tipo in (*codigos.ARQUIVOS, "exame", "procedimento", "oci"):
         itens = codigos.buscar(tipo, request.GET.get("q", "")[:60], request.GET.get("c", "")[:4])
     return JsonResponse({"itens": itens})
 
@@ -336,7 +340,9 @@ def _consumo_do_atendimento(atendimento):
 def _iniciais(registro, pessoa, escuta_feita, atendimento):
     """Primeira abertura: aproveita a escuta e o tipo do atendimento."""
     if registro:
-        return {"condutas": registro.dados.get("condutas", [])}
+        dados = registro.dados
+        nomes = {"condutas", *forms.RegistroForm.EXTRAS, *forms.RegistroOdontoForm.EXTRAS}
+        return {nome: dados[nome] for nome in nomes if nome in dados}
     iniciais = {"local": "1", "participacao": "2", "tipo_atendimento": "2" if atendimento.agendamento_id else "5"}
     if escuta_feita:
         iniciais["motivo_ciap"] = escuta_feita.ciap
@@ -359,10 +365,10 @@ def _problemas_em_aberto(pessoa):
     ]
 
 
-def _montar_listas(dados_post, registro, pessoa):
+def _montar_listas(dados_post, registro, pessoa, odontologia=False):
     salvos = registro.dados if registro else {}
     listas = {}
-    for nome, classe in forms.LISTAS.items():
+    for nome, classe in (forms.LISTAS_ODONTO if odontologia else forms.LISTAS).items():
         iniciais = salvos.get(nome, [])
         if nome == "problemas":
             ja = {(i.get("ciap"), i.get("cid")) for i in iniciais}
@@ -382,16 +388,36 @@ def _linhas(formset, chave):
     return linhas
 
 
-def _itens(listas, ivcf, condutas):
-    dados = {nome: _linhas(listas[nome], "codigo") for nome in ("exames", "procedimentos")}
+def _itens(listas, ivcf, form):
+    condutas = list(form.cleaned_data["condutas"])
+    dados = {nome: _linhas(listas[nome], "codigo") for nome in ("exames", "procedimentos", "oci")}
+    dados["resultados"] = _linhas(listas["resultados"], "exame")
+    dados |= {nome: form.cleaned_data.get(nome) for nome in form.EXTRAS if form.cleaned_data.get(nome)}
     dados["medicamentos"] = _linhas(listas["medicamentos"], "nome")
     dados["encaminhamentos"] = _linhas(listas["encaminhamentos"], "especialidade")
     dados["problemas"] = [linha for linha in _linhas(listas["problemas"], "situacao") if linha["avaliado"]]
+    if form.odonto:
+        dados["ficha"] = "odonto"
+        # O leiaute exige a conduta correspondente a cada encaminhamento.
+        for linha in dados["encaminhamentos"]:
+            conduta = tabelas.CONDUTA_DA_ESPECIALIDADE[linha["especialidade"]]
+            if conduta not in condutas:
+                condutas.append(conduta)
     dados["condutas"] = condutas
     if ivcf is not None and ivcf.cleaned_data.get("resultado") is not None:
         d = ivcf.cleaned_data
         dados["ivcf"] = {"resultado": d["resultado"], "data": d["data"].isoformat(), "sinais": d["sinais"]}
     return dados
+
+
+def _completar_catmat(medicamentos, municipio):
+    """O CATMAT sai do cadastro do item, para ninguém digitar código na consulta."""
+    codigos_da_rede = {
+        i.nome.casefold(): i.catmat
+        for i in Insumo.objects.filter(municipio_id=municipio, categoria="medicamento").exclude(catmat="")
+    }
+    for linha in medicamentos:
+        linha["catmat"] = linha.get("catmat") or codigos_da_rede.get(linha["nome"].strip().casefold(), "")
 
 
 def _atualizar_lista_de_problemas(pessoa, avaliados):
@@ -431,13 +457,15 @@ def atender(request, local, pk):
     enviado = request.POST if request.method == "POST" else None
     acao = request.POST.get("acao")
     opcoes = {"instance": atual, "municipio_id": municipio, "pessoa": pessoa}
+    odontologia = lotacao.cbo.startswith(tabelas.CBO_ODONTO)
+    classe_do_form = forms.RegistroOdontoForm if odontologia else forms.RegistroForm
 
-    form = forms.RegistroForm(
+    form = classe_do_form(
         enviado if acao in ("salvar", "finalizar") else None,
         initial=_iniciais(atual, pessoa, escuta_feita, atendimento),
         **opcoes,
     )
-    listas = _montar_listas(enviado if acao in ("salvar", "finalizar") else None, atual, pessoa)
+    listas = _montar_listas(enviado if acao in ("salvar", "finalizar") else None, atual, pessoa, odontologia)
     ivcf = None
     if idoso:
         salvo = atual.dados.get("ivcf") if atual else None
@@ -455,7 +483,10 @@ def atender(request, local, pk):
     elif acao in ("salvar", "finalizar"):
         partes = [form, *listas.values(), *([ivcf] if ivcf else [])]
         if all([parte.is_valid() for parte in partes]):
-            itens = _itens(listas, ivcf, form.cleaned_data["condutas"])
+            itens = _itens(listas, ivcf, form)
+            _completar_catmat(itens["medicamentos"], municipio)
+            if itens["encaminhamentos"] and lotacao.cbo in tabelas.CBO_SEM_ENCAMINHAMENTO:
+                form.add_error(None, "Encaminhamento é registrado pelo cirurgião-dentista.")
             if acao == "finalizar":
                 if not itens["problemas"]:
                     form.add_error(None, "Para finalizar, avalie ao menos um problema ou condição (CIAP-2 ou CID-10).")
@@ -464,6 +495,11 @@ def atender(request, local, pk):
                         form.add_error(campo, "Obrigatório para finalizar.")
                 if not itens["condutas"]:
                     form.add_error("condutas", "Marque ao menos uma conduta.")
+                for linha in itens["medicamentos"]:
+                    if faltam := forms.faltas_do_medicamento(linha):
+                        form.add_error(None, f"Medicamento {linha['nome']}: informe {', '.join(faltam)}.")
+                if odontologia:
+                    form.faltas()
             if not form.errors:
                 return _gravar(request, form, itens, atendimento, lotacao, acao)
     elif atendimento.situacao != "em_atendimento":
@@ -485,7 +521,8 @@ def atender(request, local, pk):
         "listas": listas,
         "ivcf": ivcf,
         "alergia": alergia,
-        "identificacao": [form[n] for n in forms.IDENTIFICACAO],
+        "medicamentos_da_rede": Insumo.objects.filter(municipio_id=municipio, categoria="medicamento", ativo=True),
+        "identificacao": [form[n] for n in forms.IDENTIFICACAO if n in form.fields],
         "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],
     }
     return render(request, "aps/atender.html", contexto | _sumario(pessoa, atendimento.pk))
@@ -508,6 +545,8 @@ def _gravar(request, form, itens, atendimento, lotacao, acao):
         _atualizar_lista_de_problemas(atendimento.pessoa, itens["problemas"])
     registro.save()
     atendimento.save()
+    if acao == "finalizar":
+        prescrever_do_registro(registro, atendimento, itens["medicamentos"])
     registrar(request, "finalizou_atendimento" if acao == "finalizar" else "salvou_rascunho", atendimento)
     if acao == "finalizar":
         messages.success(request, "Atendimento finalizado.")
@@ -640,3 +679,113 @@ def anexo(request, pk):
     resposta["Content-Disposition"] = f'attachment; filename="anexo_{item.pk}.{extensao}"'
     resposta["X-Content-Type-Options"] = "nosniff"
     return resposta
+
+
+def _gestante(pessoa):
+    """Gravidez em aberto na lista de problemas."""
+    codigos_ciap = ("W03", "W78", "W79", "W81", "W84", "W85")
+    abertos = pessoa.problemas.filter(situacao="ativo")
+    return abertos.filter(Q(ciap__in=codigos_ciap) | Q(cid__regex=r"^(Z3[2-6]|O)")).exists()
+
+
+@com_permissao("vacina.registrar", "prontuario.ver")
+def cartao_vacina(request, pk):
+    """Só o cartão de vacina: a sala de vacina não precisa de atendimento aberto."""
+    pessoa = get_object_or_404(pessoas_visiveis(request.user), pk=pk)
+    lotacao = minha_lotacao(request.user)
+    registra = bool(lotacao) and pode(request.user, "vacina.registrar")
+    form = None
+    if registra:
+        form = forms.VacinacaoForm(request.POST or None, pessoa=pessoa)
+        if request.method == "POST" and form.is_valid():
+            dose = form.save(commit=False)
+            dose.municipio_id, dose.pessoa = request.user.municipio_id, pessoa
+            if dose.origem == "aplicada":
+                dose.estabelecimento = unidade(request.user)
+                dose.profissional_id = lotacao.profissional_id
+            dose.save()
+            registrar(request, "registrou_vacina", dose)
+            if dose.origem == "aplicada" and not baixar_vacina(
+                request.user, dose.estabelecimento, dose.vacina, dose.lote
+            ):
+                messages.warning(request, "Dose registrada. Não há estoque desta vacina lançado na unidade.")
+            else:
+                messages.success(request, "Dose registrada.")
+            return redirect("aps_vacinas", pk=pk)
+    elif request.method == "POST":
+        return negar(request, request.path)
+    registrar(request, "leu_cartao_vacina", pessoa)
+    doses = list(pessoa.vacinacoes.select_related("estabelecimento"))
+    validas = [(d.vacina, d.data) for d in doses if not d.anulada]
+    itens = vacinas.calendario(pessoa.nascimento, validas, timezone.localdate(), _gestante(pessoa))
+    contagem = {s: sum(i["situacao"] == s for i in itens) for s in ("feita", "atrasada", "pendente")}
+    devidas = sum(contagem.values())
+    return render(
+        request,
+        "aps/vacinas.html",
+        {
+            "p": pessoa,
+            "itens": itens,
+            "doses": doses,
+            "form": form,
+            "contagem": contagem,
+            "cobertura": round(100 * contagem["feita"] / devidas) if devidas else None,
+        },
+    )
+
+
+@com_permissao("vacina.registrar")
+@require_POST
+def anular_vacina(request, pk):
+    dose = get_object_or_404(models.Vacinacao, pk=pk, municipio_id=request.user.municipio_id, anulada=False)
+    get_object_or_404(pessoas_visiveis(request.user), pk=dose.pessoa_id)
+    motivo = request.POST.get("motivo", "").strip()
+    if len(motivo) < 10:
+        messages.error(request, "Explique o motivo da anulação, com pelo menos 10 letras.")
+    else:
+        dose.anulada, dose.motivo_anulacao = True, motivo[:200]
+        dose.save(update_fields=["anulada", "motivo_anulacao", "atualizado_em"])
+        registrar(request, "anulou_vacina", dose, justificativa=motivo[:200])
+        messages.success(request, "Registro anulado. Se houve baixa de estoque, faça o ajuste.")
+    return redirect("aps_vacinas", pk=dose.pessoa_id)
+
+
+@com_permissao("prontuario.ver")
+def odontograma(request, pk):
+    municipio = request.user.municipio_id
+    pessoa = get_object_or_404(models.Pessoa, pk=pk, municipio_id=municipio)
+    if not ve_prontuario(request, pessoa):
+        return negar(request, "sem atendimento aberto deste cidadão")
+    lotacao = minha_lotacao(request.user)
+    registra = bool(lotacao) and pode(request.user, "odontologia.registrar")
+    form = forms.DenteForm(request.POST or None) if registra else None
+    if request.method == "POST":
+        if not registra:
+            return negar(request, request.path)
+        if form.is_valid():
+            d = form.cleaned_data
+            for dente in d["dentes"]:
+                models.RegistroDental.objects.create(
+                    municipio_id=municipio,
+                    pessoa=pessoa,
+                    estabelecimento=unidade(request.user),
+                    profissional_id=lotacao.profissional_id,
+                    dente=dente,
+                    situacao=d["situacao"],
+                    faces="".join(d["faces"]),
+                    observacao=d["observacao"],
+                )
+            registrar(request, "registrou_odontograma", pessoa, detalhe=f"{len(d['dentes'])} dente(s)")
+            messages.success(request, "Odontograma atualizado.")
+            return redirect("aps_odontograma", pk=pk)
+    registrar(request, "leu_prontuario", pessoa, detalhe="odontograma")
+    historico = list(pessoa.dentes.select_related("profissional"))
+    fileiras, atual = odonto.arcadas(historico)
+    contexto = {
+        "p": pessoa,
+        "form": form,
+        "fileiras": fileiras,
+        "historico": historico[:30],
+        "cpo": odonto.cpo_d(atual),
+    }
+    return render(request, "aps/odontograma.html", contexto)

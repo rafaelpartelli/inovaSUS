@@ -9,6 +9,7 @@
 <nav class="secoes" aria-label="Seções do registro"><a href="#s" title="Subjetivo">{% include "nucleo/icone.html" with n="fala" %}S</a><a href="#o" title="Objetivo">{% include "nucleo/icone.html" with n="olho" %}O</a><a href="#a" title="Avaliação">{% include "nucleo/icone.html" with n="problema" %}A</a><a href="#p" title="Plano">{% include "nucleo/icone.html" with n="plano" %}P</a><a href="#desfecho" title="Desfecho" aria-label="Desfecho">{% include "nucleo/icone.html" with n="bandeira" %}</a><a class="direita" href="{% url 'aps_consumo' a.pk %}" title="Marcadores de consumo alimentar">{% include "nucleo/icone.html" with n="comida" %}Alimentação</a></nav>
 {% if consumo %}<details class="cartao"><summary>Consumo alimentar registrado</summary><dl>{% for pergunta, resposta in consumo %}<dt>{{ pergunta }}</dt><dd>{{ resposta }}</dd>{% endfor %}</dl></details>{% endif %}
 {% include "aps/sumario.html" %}
+{% if pode_odontograma %}<p><a class="botao com-icone" href="{% url 'aps_odontograma' p.pk %}">{% include "nucleo/icone.html" with n="dente" %}Odontograma</a></p>{% endif %}
 <p><a class="botao secundario com-icone" href="{% url 'aps_prontuario' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}Resumo e histórico completo</a></p>
 {% include "aps/linhas.html" %}
 {% if avisos %}<section class="cartao assistente"><h2>{% include "nucleo/icone.html" with n="alerta" %}Assistente: pontos de atenção</h2><ul>{% for aviso in avisos %}<li>{{ aviso }}</li>{% endfor %}</ul><p class="ajuda">Lembretes por regra, calculados no próprio servidor. A decisão é do profissional.</p></section>{% endif %}
@@ -16,7 +17,8 @@
   <input type="submit" name="acao" value="salvar" class="oculto" tabindex="-1" aria-hidden="true">
   {% if form.errors %}<p class="aviso">O registro não foi gravado. Confira os campos marcados.</p>{% endif %}
   {{ form.non_field_errors }}
-  <fieldset><legend>{% include "nucleo/icone.html" with n="atender" %}Atendimento</legend><div class="grade">{% for campo in identificacao %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
+  <fieldset><legend>{% include "nucleo/icone.html" with n="atender" %}Atendimento</legend><div class="grade">{% for campo in identificacao %}{% include "aps/campo.html" %}{% endfor %}{% include "aps/campo.html" with campo=form.numero_prontuario %}</div></fieldset>
+  {% if form.odonto %}<fieldset><legend>{% include "nucleo/icone.html" with n="dente" %}Saúde bucal</legend><div class="grade">{% include "aps/campo.html" with campo=form.consulta_odonto %}{% include "aps/campo.html" with campo=form.vigilancia %}{% include "aps/campo.html" with campo=form.fornecimento %}{% if form.gestante %}<div class="campo">{{ form.gestante }} {{ form.gestante.label_tag }}</div>{% endif %}<div class="campo">{{ form.necessidades_especiais }} {{ form.necessidades_especiais.label_tag }}</div></div></fieldset>{% endif %}
 
   <fieldset id="s"><legend>{% include "nucleo/icone.html" with n="fala" %}S · Subjetivo</legend>
     <div class="grade">{% include "aps/campo.html" with campo=form.motivo_ciap %}{% include "aps/campo.html" with campo=form.subjetivo %}</div>
@@ -43,13 +45,16 @@
       <p class="ajuda">Sugestão por idade, sexo e problemas ativos, quando não há pedido recente. Confirme no protocolo local; a decisão é do profissional.</p>
     </details>{% endif %}
     <details{% if listas.exames.total_error_count or listas.exames.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="buscar" %}Exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.exames %}</details>
+    <details{% if listas.resultados.total_error_count or listas.resultados.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="feito" %}Resultados de exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.resultados %}</details>
+    <details{% if listas.oci.total_error_count or listas.oci.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Oferta de Cuidado Integrado (OCI)</summary>{% include "aps/lista_de_itens.html" with lista=listas.oci %}</details>
     <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Procedimentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
-    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(não emite receita)</small></summary>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
+    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(vai para a farmácia ao finalizar; não é receita assinada)</small></summary><datalist id="medicamentos-da-rede">{% for m in medicamentos_da_rede %}<option value="{{ m.nome }}">{% endfor %}</datalist>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
     <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
   </fieldset>
 
   <fieldset id="desfecho"><legend>{% include "nucleo/icone.html" with n="bandeira" %}Desfecho</legend>
-    <div class="grade">{% include "aps/campo.html" with campo=form.condutas %}<div class="campo">{{ form.ficou_em_observacao }} {{ form.ficou_em_observacao.label_tag }}</div></div>
+    <div class="grade">{% include "aps/campo.html" with campo=form.condutas %}{% if form.ficou_em_observacao %}<div class="campo">{{ form.ficou_em_observacao }} {{ form.ficou_em_observacao.label_tag }}</div>{% endif %}</div>
+    <details><summary>Equipe e práticas</summary><div class="grade">{% include "aps/campo.html" with campo=form.participacao_convidado %}{% if form.emultis %}{% include "aps/campo.html" with campo=form.emultis %}{% include "aps/campo.html" with campo=form.racionalidade %}{% endif %}</div></details>
   </fieldset>
 
   <div class="barra-acoes">

@@ -1,0 +1,33 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h1 class="titulo">{% include "nucleo/icone.html" with n="seringa" %}Cartão de vacina</h1>
+<div class="paineis">
+  <div class="painel bom">{% include "nucleo/icone.html" with n="feito" %}<strong>{{ contagem.feita }}</strong><span>Em dia</span></div>
+  <div class="painel ruim">{% include "nucleo/icone.html" with n="alerta" %}<strong>{{ contagem.atrasada }}</strong><span>Atrasadas ou sem registro</span></div>
+  <div class="painel">{% include "nucleo/icone.html" with n="relogio" %}<strong>{{ contagem.pendente }}</strong><span>A aplicar</span></div>
+  {% if cobertura is not None %}<div class="painel">{% include "nucleo/icone.html" with n="relatorios" %}<strong>{{ cobertura }}%</strong><span>Cobertura</span></div>{% endif %}
+</div>
+<div class="vacinas">
+  {% for i in itens %}<div class="vacina {{ i.situacao }}" title="{{ i.situacao }}">
+    {% if i.situacao == "feita" %}{% include "nucleo/icone.html" with n="feito" %}{% elif i.situacao == "atrasada" %}{% include "nucleo/icone.html" with n="alerta" %}{% elif i.situacao == "pendente" %}{% include "nucleo/icone.html" with n="relogio" %}{% else %}{% include "nucleo/icone.html" with n="aps_agenda" %}{% endif %}
+    <span><strong>{{ i.nome }}</strong><small>{% if i.dose %}{{ i.dose }}ª · {% endif %}{% if i.situacao == "feita" %}{{ i.quando|date:"d/m/Y" }}{% else %}{{ i.situacao }}{% if i.quando %}, {{ i.quando }}{% endif %}{% endif %}</small></span>
+  </div>{% empty %}<p>Informe o nascimento no cadastro para ver o calendário.</p>{% endfor %}
+</div>
+{% if form %}
+<details class="cartao"{% if form.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="seringa" %}<strong>Registrar dose</strong></summary>
+  <form method="post" class="grade">{% csrf_token %}{{ form.non_field_errors }}{% for campo in form %}<div>{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</div>{% endfor %}<div><button>Salvar dose</button></div></form>
+</details>
+{% endif %}
+{% if doses %}
+<div class="rolagem"><table>
+  <thead><tr><th>Data</th><th>Vacina</th><th>Dose</th><th>Lote</th><th>Onde</th><th></th></tr></thead>
+  <tbody>{% for d in doses %}<tr{% if d.anulada %} class="anulada"{% endif %}>
+    <td>{{ d.data|date:"d/m/Y" }}</td><td>{{ d.get_vacina_display }}</td><td>{{ d.get_dose_display }}</td><td>{{ d.lote }}</td>
+    <td>{{ d.estabelecimento.nome|default:"cartão de papel" }}</td>
+    <td>{% if d.anulada %}anulada: {{ d.motivo_anulacao }}{% elif form %}<details><summary>Anular</summary><form method="post" action="{% url 'aps_vacina_anular' d.pk %}">{% csrf_token %}<input name="motivo" aria-label="Motivo" required minlength="10"><button class="secundario">Confirmar</button></form></details>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+<p class="ajuda">Calendário 2026 de apoio, ainda sem revisão de imunização. Nada é enviado à RNDS.</p>
+{% endblock %}

@@ -1,5 +1,17 @@
 # Mudanças
 
+## 0.2.0 (em revisão)
+
+- Cartão de vacina na APS, com calendário de apoio 2026 e baixa no estoque.
+- Estoque e consumo por unidade; capacidade instalada e taxa de ocupação.
+- Painéis de Gestão da APS, Hospitalar e do PS; mapa de leitos e telas com mais ícones.
+- Farmácia: prescrição ligada à APS, ao PS e à internação, dispensação por lote, pedidos e distribuição pela CAF.
+- Relatórios por área (APS, Urgência, Internação, Farmácia e Vacinação) com meta, cálculo, fonte e CSV.
+- Perfil sugerido pelo CBO ao criar usuário; perfil Farmácia.
+- Atendimento odontológico com os campos da ficha do e-SUS APS, odontograma, CPO-D e histórico.
+- Ficha individual: número do prontuário, eMulti, racionalidade, profissional convidado, resultados de exames, OCI, frequência e via de medicamento codificadas e justificativas oficiais para quem não tem CPF.
+- Código CATMAT no cadastro do item, copiado para a prescrição.
+
 ## 0.1.0 (não publicada)
 
 - Senha de 6 caracteres e superusuário somente no modo de teste; usuários de teste sem o prefixo "demo.".
