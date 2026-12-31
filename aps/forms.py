@@ -5,20 +5,39 @@ from django.utils.text import capfirst
 from nucleo.forms import Data, DoMunicipioForm
 from nucleo.models import Profissional
 
-from . import models, tabelas
+from . import codigos, models, tabelas
 
 
 class Codigo(forms.CharField):
     """Aceita o código digitado em minúsculas."""
 
+    def __init__(self, *args, tabela="", **kwargs):
+        self.tabela = tabela
+        super().__init__(*args, **kwargs)
+        if tabela:
+            self.widget.attrs["data-codigos"] = tabela
+
     def to_python(self, value):
-        return super().to_python(value).upper()
+        return super().to_python(value).upper().replace(".", "")
+
+    def validate(self, value):
+        super().validate(value)
+        # Só confere a existência quando a tabela oficial está carregada.
+        conhecidos = codigos.tabela(self.tabela) if self.tabela else {}
+        if value and conhecidos and value not in conhecidos:
+            raise forms.ValidationError("Código não encontrado na tabela.")
 
 
 def _formulario(modelo, campos):
     def campo_texto(campo, **kwargs):
         if campo.name in ("ciap", "motivo_ciap", "cid"):
-            return Codigo(label=capfirst(campo.verbose_name), max_length=campo.max_length, required=not campo.blank)
+            tabela = "cid" if campo.name == "cid" else "ciap"
+            return Codigo(
+                label=capfirst(campo.verbose_name),
+                tabela=tabela,
+                max_length=campo.max_length + 1,
+                required=not campo.blank,
+            )
         if isinstance(campo, models.CampoCifrado):
             linhas = 4 if campo.max_length > 500 else 1
             widget = forms.Textarea(attrs={"rows": linhas}) if linhas > 1 else forms.TextInput
@@ -55,10 +74,25 @@ def conferir_medicoes(form, dados):
         form.add_error("glicemia_momento", "Informe o momento da coleta.")
 
 
-class _Escuta(_formulario(models.EscutaInicial, ["queixa", "ciap", "risco", *MEDIDAS])):
+CAMPOS_ESCUTA = ["queixa", "ciap", *MEDIDAS, "risco", "orientacoes", "desfecho"]
+
+
+class _Escuta(_formulario(models.EscutaInicial, CAMPOS_ESCUTA)):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["risco"].widget = forms.RadioSelect()
+        self.fields["risco"].choices = models.EscutaInicial.Risco.choices
+        self.fields["desfecho"].widget = forms.RadioSelect()
+        self.fields["desfecho"].choices = models.EscutaInicial.Desfecho.choices
+
     def clean(self):
         dados = super().clean()
         conferir_medicoes(self, dados)
+        if dados.get("desfecho") == "liberado":
+            if dados.get("risco") in ("1", "2"):
+                self.add_error("desfecho", "Risco alto ou intermediário precisa de atendimento.")
+            if not dados.get("orientacoes"):
+                self.add_error("orientacoes", "Registre a orientação dada antes de liberar.")
         return dados
 
 
@@ -95,8 +129,8 @@ class RegistroForm(_RegistroBase):
 class ProblemaAvaliadoForm(forms.Form):
     avaliado = forms.BooleanField(label="Avaliado hoje", required=False)
     descricao = forms.CharField(label="Problema ou condição", max_length=300, required=False)
-    ciap = Codigo(label="CIAP-2", max_length=3, required=False, validators=[models.ciap])
-    cid = Codigo(label="CID-10", max_length=4, required=False, validators=[models.cid])
+    ciap = Codigo(label="CIAP-2", tabela="ciap", max_length=3, required=False, validators=[models.ciap])
+    cid = Codigo(label="CID-10", tabela="cid", max_length=5, required=False, validators=[models.cid])
     situacao = forms.ChoiceField(label="Situação", choices=tabelas.SITUACAO_PROBLEMA, initial="0", required=False)
     data_inicio = forms.DateField(label="Início", required=False, widget=Data)
     data_fim = forms.DateField(label="Fim", required=False, widget=Data)
@@ -172,8 +206,8 @@ class MedicamentoForm(forms.Form):
 
 class EncaminhamentoForm(forms.Form):
     especialidade = forms.ChoiceField(label="Especialidade", choices=[("", "---------"), *tabelas.ESPECIALIDADE])
-    ciap = Codigo(label="Hipótese CIAP-2", max_length=3, required=False, validators=[models.ciap])
-    cid = Codigo(label="Hipótese CID-10", max_length=4, required=False, validators=[models.cid])
+    ciap = Codigo(label="Hipótese CIAP-2", tabela="ciap", max_length=3, required=False, validators=[models.ciap])
+    cid = Codigo(label="Hipótese CID-10", tabela="cid", max_length=5, required=False, validators=[models.cid])
     risco = forms.ChoiceField(label="Classificação de risco", choices=tabelas.RISCO_ENCAMINHAMENTO, initial="eletiva")
 
     def clean(self):

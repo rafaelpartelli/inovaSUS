@@ -15,7 +15,7 @@ from django.utils import timezone
 from nucleo.cripto import CampoCifrado
 from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
 
-from . import tabelas
+from . import codigos, tabelas
 
 # Somente o formato é conferido. A carga das tabelas oficiais está no roteiro.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
@@ -59,7 +59,7 @@ class Atendimento(DoMunicipio):
 
     class Situacao(models.TextChoices):
         AGUARDANDO = "aguardando", "Aguardando"
-        ESCUTADO = "escutado", "Escuta feita, aguardando"
+        ESCUTADO = "escutado", "Triagem feita, aguardando"
         EM_ATENDIMENTO = "em_atendimento", "Em atendimento"
         FINALIZADO = "finalizado", "Finalizado"
         NAO_AGUARDOU = "nao_aguardou", "Não aguardou"
@@ -147,6 +147,13 @@ class EscutaInicial(Medicoes, DoMunicipio):
     queixa = CampoCifrado("queixa principal", max_length=2000)
     ciap = models.CharField("CIAP-2", max_length=3, blank=True, validators=[ciap])
     risco = models.CharField("classificação de risco", max_length=1, choices=Risco)
+    orientacoes = CampoCifrado("orientações dadas", blank=True, max_length=2000)
+
+    class Desfecho(models.TextChoices):
+        AGUARDAR = "aguardar", "Manter na lista para atendimento"
+        LIBERADO = "liberado", "Orientado e liberado pela enfermagem"
+
+    desfecho = models.CharField("desfecho da triagem", max_length=8, choices=Desfecho, default=Desfecho.AGUARDAR)
 
 
 def sim_nao(rotulo):
@@ -207,6 +214,8 @@ class Registro(Medicoes, DoMunicipio):
                 for chave, tabela in nomes.items():
                     if chave in item:
                         item[chave] = tabela.get(item[chave], item[chave])
+        for item in d.get("problemas", []):
+            item["nome_cid"] = codigos.tabela("cid").get(item.get("cid"), "")
         d["condutas"] = [dict(tabelas.CONDUTA).get(c, c) for c in d.get("condutas", [])]
         if d.get("ivcf"):
             d["ivcf"]["sinais"] = [dict(tabelas.SINAIS_IVCF)[s] for s in d["ivcf"]["sinais"]]
@@ -255,3 +264,12 @@ class Alergia(DoMunicipio):
 
     class Meta:
         ordering = ["-ativa", "-criado_em"]
+
+
+class ConsumoAlimentar(DoMunicipio):
+    """Marcadores de consumo alimentar de um atendimento (SISVAN)."""
+
+    atendimento = models.OneToOneField(Atendimento, on_delete=models.PROTECT, related_name="consumo")
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT)
+    idade_meses = models.PositiveSmallIntegerField()
+    respostas = CampoCifrado()  # JSON {código LEDI: resposta}

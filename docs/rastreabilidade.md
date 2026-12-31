@@ -21,6 +21,7 @@
 | Acolhimento com classificação de risco | PNAB; Caderno de Atenção Básica 28 | `aps.EscutaInicial` | `test_fluxo_da_chegada_ao_prontuario` | Siaps (ainda não) |
 | Prontuário SOAP com CIAP-2 e CID-10 | Registro clínico orientado por problemas; e-SUS APS | `aps.Registro` | idem | Siaps (ainda não) |
 | Campos e códigos da ficha de atendimento individual | LEDI APS 8.7.5, dicionário FAI | `aps/tabelas.py`, `aps/forms.py` | `test_fluxo_*`, `test_problema_em_aberto_*` | Siaps (ainda não gera o arquivo) |
+| Marcadores de consumo alimentar | SISVAN; LEDI, ficha de marcadores | `aps/consumo.py` | `test_fila_por_risco_e_consumo_*` | SISVAN/Siaps (ainda não) |
 | Registro finalizado não se altera | Lei 13.787/2018 | gatilho no banco | `test_texto_cifrado_e_registro_finalizado_imutavel` | não se aplica |
 | Sigilo do prontuário | LGPD; sigilo profissional | `acesso.py`, `aps/regras.py` | `test_quem_nao_ve_dado_clinico` | não se aplica |
 

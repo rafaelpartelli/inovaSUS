@@ -72,11 +72,15 @@ class AtendimentoTest(Base):
 
     def test_fluxo_da_chegada_ao_prontuario(self):
         a = self.na_lista()
-        r = self.client.post(f"/aps/atendimentos/{a.pk}/escuta/", {"queixa": "dor", "risco": "2"})
+        r = self.client.post(
+            f"/aps/atendimentos/{a.pk}/escuta/", {"queixa": "dor", "risco": "2", "desfecho": "aguardar"}
+        )
         self.assertEqual(r.status_code, 403, "recepção não faz escuta")
 
         self.entrar(self.a["medico"])
-        r = self.client.post(f"/aps/atendimentos/{a.pk}/escuta/", {"queixa": "dor forte", "risco": "2"})
+        r = self.client.post(
+            f"/aps/atendimentos/{a.pk}/escuta/", {"queixa": "dor forte", "risco": "2", "desfecho": "aguardar"}
+        )
         self.assertRedirects(r, "/aps/atendimentos/", fetch_redirect_response=False)
         self.assertEqual(self.atual(a).situacao, "escutado")
 
@@ -165,6 +169,46 @@ class AtendimentoTest(Base):
         self.client.post("/aps/atendimentos/adicionar/", {"pessoa": self.a["pessoa"].pk})
         definir_municipio(self.a["municipio"].pk)
         return models.Atendimento.objects.get(situacao="aguardando")
+
+    def test_triagem_libera_so_risco_baixo_com_orientacao(self):
+        a = self.na_lista()
+        self.entrar(self.a["medico"])
+        url = f"/aps/atendimentos/{a.pk}/escuta/"
+        dados = {"queixa": "dúvida", "desfecho": "liberado"}
+        self.assertContains(self.client.post(url, dados | {"risco": "1"}), "precisa de atendimento")
+        self.assertContains(self.client.post(url, dados | {"risco": "4"}), "Registre a orientação")
+        r = self.client.post(url, dados | {"risco": "4", "orientacoes": "orientado sobre a vacina"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.atual(a).situacao, "finalizado")
+
+    def test_fila_por_risco_e_consumo_alimentar_por_idade(self):
+        a = self.na_lista()
+        url = f"/aps/atendimentos/{a.pk}/consumo/"
+        self.assertEqual(self.client.get(url).status_code, 403, "recepção não vê consumo")
+        definir_municipio(self.a["municipio"].pk)
+        nm.Pessoa.objects.filter(pk=self.a["pessoa"].pk).update(nascimento=timezone.localdate() - timedelta(days=365))
+        self.entrar(self.a["medico"])
+        self.assertContains(self.client.get(url), "De 6 a 23 meses")
+        self.assertContains(self.client.post(url, {}), "ao menos uma pergunta")
+        # Sem "comeu fruta = sim", a quantidade de vezes é descartada.
+        self.assertEqual(self.client.post(url, {"q22": "2", "q23": "5", "q36": "1"}).status_code, 302)
+        definir_municipio(self.a["municipio"].pk)
+        respostas = models.ConsumoAlimentar.objects.get().respostas
+        self.assertEqual(respostas, '{"22": "2", "36": "1"}')
+        self.assertContains(self.client.get("/aps/atendimentos/"), "Sem triagem")
+
+    def test_busca_e_confere_codigos(self):
+        self.entrar(self.a["medico"])
+        r = self.client.get("/aps/codigos/?t=cid&q=hipertensao essencial")
+        self.assertIn("I10", [c for c, _ in r.json()["itens"]])
+        a = self.na_lista()
+        self.entrar(self.a["medico"])
+        r = self.client.post(
+            f"/aps/atendimentos/{a.pk}/atender/", formulario(acao="salvar", **{"problemas-0-cid": "U999"})
+        )
+        self.assertContains(r, "Código não encontrado")
+        self.entrar(self.a["recepcao"])
+        self.assertEqual(self.client.get("/aps/codigos/?t=cid&q=asma").status_code, 403)
 
     def test_quem_nao_ve_dado_clinico(self):
         a = self.na_lista()

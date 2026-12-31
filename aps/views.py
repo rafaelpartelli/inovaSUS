@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -16,7 +16,9 @@ from nucleo.forms import BuscaForm, JustificativaProntuarioForm
 from nucleo.models import Pessoa
 from nucleo.views import _buscar
 
-from . import forms, models, tabelas
+from . import codigos, forms, models, tabelas
+from .consumo import ConsumoForm
+from .consumo import resumo as resumo_consumo
 from .regras import minha_lotacao, profissionais_da_unidade, unidade, ve_prontuario
 
 
@@ -70,6 +72,26 @@ def _colocar_na_lista(request, local, pessoa, **dados):
 # Lista de atendimento
 
 
+def _por_prioridade(linhas):
+    """Em atendimento, depois quem aguarda por risco e chegada, depois os encerrados."""
+    agora = timezone.now()
+    for a in linhas:
+        a.risco = a.escuta.risco if hasattr(a, "escuta") else ""
+        a.espera = int((agora - a.chegada).total_seconds() // 60) if a.situacao in ("aguardando", "escutado") else None
+    ordem = {"em_atendimento": 0, "aguardando": 1, "escutado": 1}
+    return sorted(linhas, key=lambda a: (ordem.get(a.situacao, 2), a.risco or "5", a.chegada))
+
+
+def _contagem(linhas):
+    esperando = [a for a in linhas if a.espera is not None]
+    return [
+        ("Aguardando", len(esperando), ""),
+        ("Sem triagem", sum(1 for a in esperando if not a.risco), ""),
+        ("Risco alto ou intermediário", sum(1 for a in esperando if a.risco in ("1", "2")), "urgente"),
+        ("Finalizados", sum(1 for a in linhas if a.situacao == "finalizado"), ""),
+    ]
+
+
 @na_unidade("lista.ver")
 def lista(request, local):
     dia = _dia(request)
@@ -81,6 +103,7 @@ def lista(request, local):
         .select_related("pessoa", "profissional", "escuta")
         .order_by("chegada")
     )
+    linhas = _por_prioridade(list(linhas))
     busca, encontrados = BuscaForm(), None
     if request.method == "POST" and pode(request.user, "lista.editar"):
         busca = BuscaForm(request.POST)
@@ -94,6 +117,7 @@ def lista(request, local):
         "aps/lista.html",
         {
             "linhas": linhas,
+            "resumo": _contagem(linhas),
             "dia": dia,
             "busca": busca,
             "encontrados": encontrados,
@@ -219,13 +243,67 @@ def escuta(request, local, pk):
         feita = form.save(commit=False)
         feita.atendimento, feita.profissional_id = atendimento, lotacao.profissional_id
         feita.save()
-        atendimento.situacao = "escutado"
-        atendimento.save(update_fields=["situacao", "atualizado_em"])
-        registrar(request, "escuta_inicial", atendimento)
-        messages.success(request, "Escuta inicial registrada.")
+        if feita.desfecho == "liberado":
+            atendimento.situacao, atendimento.fim = "finalizado", timezone.now()
+            atendimento.profissional_id = lotacao.profissional_id
+            atendimento.inicio_atendimento = atendimento.inicio_atendimento or atendimento.fim
+        else:
+            atendimento.situacao = "escutado"
+        atendimento.save()
+        registrar(request, "escuta_inicial", atendimento, detalhe=f"desfecho={feita.desfecho}")
+        messages.success(request, "Triagem registrada.")
+        if "consumo" in request.POST and atendimento.aberto:
+            return redirect("aps_consumo", pk=pk)
         return redirect("aps_lista")
     registrar(request, "leu_escuta", atendimento)
-    return render(request, "aps/escuta.html", {"form": form, "a": atendimento})
+    contexto = {"form": form, "a": atendimento, "alergias": atendimento.pessoa.alergias.filter(ativa=True)}
+    contexto["grupos"] = [
+        ("Motivo", [form["queixa"], form["ciap"]]),
+        ("Sinais vitais", [form[n] for n in forms.MEDIDAS[2:10]]),
+        ("Antropometria", [form[n] for n in [*forms.MEDIDAS[:2], *forms.MEDIDAS[10:]]]),
+    ]
+    return render(request, "aps/escuta.html", contexto)
+
+
+def _idade_meses(pessoa, quando):
+    nascimento = pessoa.nascimento
+    meses = (quando.year - nascimento.year) * 12 + quando.month - nascimento.month
+    return max(meses - (quando.day < nascimento.day), 0)
+
+
+@na_unidade("escuta.registrar")
+def consumo_alimentar(request, local, pk):
+    atendimento = _da_unidade(models.Atendimento, request, local, pk)
+    lotacao = minha_lotacao(request.user)
+    if lotacao is None:
+        return negar(request, "sem vínculo profissional")
+    if not atendimento.aberto:
+        messages.error(request, "Este atendimento já foi encerrado.")
+        return redirect("aps_lista")
+    if not atendimento.pessoa.nascimento:
+        messages.error(request, "Informe a data de nascimento no cadastro para abrir os marcadores.")
+        return redirect("pessoa", pk=atendimento.pessoa_id)
+    anterior = models.ConsumoAlimentar.objects.filter(atendimento=atendimento).first()
+    meses = _idade_meses(atendimento.pessoa, timezone.localtime(atendimento.chegada).date())
+    iniciais = {f"q{k}": v for k, v in json.loads(anterior.respostas).items()} if anterior else None
+    form = ConsumoForm(request.POST if request.method == "POST" else None, idade_meses=meses, initial=iniciais)
+    if request.method == "POST" and form.is_valid():
+        item = anterior or models.ConsumoAlimentar(municipio_id=request.user.municipio_id, atendimento=atendimento)
+        item.profissional_id, item.idade_meses = lotacao.profissional_id, meses
+        item.respostas = json.dumps(form.respostas())
+        item.save()
+        registrar(request, "registrou_consumo_alimentar", atendimento)
+        messages.success(request, "Marcadores de consumo alimentar gravados.")
+        return redirect("aps_lista")
+    registrar(request, "leu_consumo_alimentar", atendimento)
+    return render(request, "aps/consumo.html", {"form": form, "a": atendimento})
+
+
+@com_permissao("prontuario.ver", "escuta.registrar")
+def buscar_codigos(request):
+    tipo = request.GET.get("t")
+    itens = codigos.buscar(tipo, request.GET.get("q", "")[:60]) if tipo in codigos.ARQUIVOS else []
+    return JsonResponse({"itens": itens})
 
 
 def _historico(pessoa, menos=None):
@@ -248,6 +326,11 @@ def _sumario(pessoa, menos=None):
         "alergias": pessoa.alergias.filter(ativa=True),
         "historico": _historico(pessoa, menos),
     }
+
+
+def _consumo_do_atendimento(atendimento):
+    item = models.ConsumoAlimentar.objects.filter(atendimento=atendimento).first()
+    return resumo_consumo(json.loads(item.respostas), item.idade_meses) if item else []
 
 
 def _iniciais(registro, pessoa, escuta_feita, atendimento):
@@ -393,6 +476,7 @@ def atender(request, local, pk):
     contexto = {
         "a": atendimento,
         "escuta": escuta_feita,
+        "consumo": _consumo_do_atendimento(atendimento),
         "form": form,
         "listas": listas,
         "ivcf": ivcf,

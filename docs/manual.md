@@ -20,7 +20,7 @@ O menu do seu nome, no alto à direita, tem a troca de lotação, a alteração 
 ## Atendimento na unidade (APS)
 
 1. A recepção busca o cidadão e adiciona à lista de atendimento, ou clica em "Chegou" na agenda do dia.
-2. Enfermagem ou médico faz a escuta inicial: queixa, classificação de risco e sinais vitais.
+2. Enfermagem ou médico faz a triagem: queixa, CIAP-2, sinais vitais, antropometria, classificação de risco e desfecho (manter na lista ou orientar e liberar, só em risco baixo ou não agudo). Dali também se abrem os marcadores de consumo alimentar. A fila se ordena pelo risco e pela chegada.
 3. Em "Atender", o profissional vê alergias, problemas e atendimentos anteriores e registra no SOAP orientado a problemas. Em Avaliação, a lista de problemas do cidadão já vem preenchida: marque o que foi avaliado e acrescente o que é novo. Em Plano ficam exames, procedimentos, medicamentos, encaminhamentos e, para pessoa idosa, o IVCF-20 (no Objetivo).
 4. "Salvar rascunho" guarda sem encerrar. "Finalizar" exige tipo, local, ao menos um problema avaliado (CIAP-2 ou CID-10) e uma conduta. Depois disso o registro não muda: use adendo.
 5. Quem sai antes é marcado como "Não aguardou".

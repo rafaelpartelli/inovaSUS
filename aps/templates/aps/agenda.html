@@ -9,11 +9,11 @@
   <tbody>{% for m in linhas %}<tr>
     <td>{{ m.inicio|date:"H:i" }}</td><td><a href="{% url 'pessoa' m.pessoa.pk %}">{{ m.pessoa }}</a></td>
     <td>{{ m.profissional }}</td><td>{{ m.get_situacao_display }}</td>
-    <td class="acoes">{% if pode_editar and m.situacao == "agendado" %}
+    <td><div class="acoes">{% if pode_editar and m.situacao == "agendado" %}
       {% if dia == hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'chegou' %}">{% csrf_token %}<button>Chegou</button></form>{% endif %}
       {% if dia <= hoje %}<form method="post" action="{% url 'aps_marcar' m.pk 'faltou' %}">{% csrf_token %}<button class="discreto">Faltou</button></form>{% endif %}
       <form method="post" action="{% url 'aps_marcar' m.pk 'cancelado' %}">{% csrf_token %}<button class="discreto">Cancelar</button></form>
-    {% endif %}</td>
+    {% endif %}</div></td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p>Nenhum agendamento neste dia.</p>{% endif %}

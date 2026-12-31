@@ -1,10 +1,21 @@
 {% extends "nucleo/base.html" %}
+{% load static %}
 {% block conteudo %}
 {% include "aps/faixa.html" with p=a.pessoa %}
-<h2>Escuta inicial</h2>
-<form method="post" class="cartao grade" novalidate>{% csrf_token %}
+<h2>Triagem e acolhimento de enfermagem</h2>
+{% if alergias %}<p class="aviso alerta"><strong>Alergias:</strong> {% for x in alergias %}{{ x.substancia }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<form method="post" class="cartao triagem" novalidate>{% csrf_token %}
+  {% if form.errors %}<p class="aviso">A triagem não foi gravada. Confira os campos marcados.</p>{% endif %}
   {{ form.non_field_errors }}
-  {% for campo in form %}<p{% if campo.name == "queixa" %} class="inteira"{% endif %}>{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</p>{% endfor %}
-  <p class="inteira"><button>Salvar escuta</button></p>
+  {% for titulo, campos in grupos %}
+  <fieldset><legend>{{ titulo }}</legend><div class="grade">{% for campo in campos %}{% include "aps/campo.html" %}{% endfor %}</div></fieldset>
+  {% endfor %}
+  <fieldset><legend>Classificação de risco</legend><div class="riscos">{{ form.risco }}{{ form.risco.errors }}</div></fieldset>
+  <fieldset><legend>Desfecho</legend><div class="grade">{% include "aps/campo.html" with campo=form.desfecho %}{% include "aps/campo.html" with campo=form.orientacoes %}</div></fieldset>
+  <div class="barra-acoes">
+    <button>Salvar triagem</button>
+    <button name="consumo" value="1" class="secundario">Salvar e marcar consumo alimentar</button>
+  </div>
 </form>
+<script src="{% static 'aps/codigos.js' %}" defer></script>
 {% endblock %}

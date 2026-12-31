@@ -20,6 +20,7 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 - Receita e atestado para impressão e assinatura; resultados estruturados de exames; OCI.
 - Campos da ficha ainda não tratados: eMulti, racionalidade em saúde, profissional que finaliza a observação.
 - Antecedentes pessoais e familiares.
+- Tabela CIAP-2 (hoje sem busca por nome) e conferência da CID-10 com o arquivo original do DATASUS.
 - Códigos oficiais do momento da glicemia e do risco do encaminhamento.
 - Assinatura digital ICP-Brasil e envio ao Siaps.
 - Validação do fluxo por enfermeiro e médico de família.

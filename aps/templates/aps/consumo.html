@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" with p=a.pessoa %}
+<h2>Marcadores de consumo alimentar · {{ form.faixa }}</h2>
+<form method="post" class="cartao consumo" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}<fieldset class="pergunta"><legend>{{ campo.label }}</legend>{{ campo }}{{ campo.errors }}</fieldset>{% endfor %}
+  <div class="barra-acoes"><button>Gravar marcadores</button> <a class="botao secundario" href="{% url 'aps_lista' %}">Voltar à lista</a></div>
+</form>
+{% endblock %}

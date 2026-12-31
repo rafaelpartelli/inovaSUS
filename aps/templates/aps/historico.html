@@ -7,7 +7,7 @@
     <dt>S</dt><dd>{% if r.motivo_ciap %}<strong>Motivo {{ r.motivo_ciap }}.</strong> {% endif %}{{ r.subjetivo|linebreaksbr }}</dd>
     <dt>O</dt><dd>{{ r.objetivo|linebreaksbr }}
       {% if r.pa_sistolica %} · PA {{ r.pa_sistolica }}/{{ r.pa_diastolica }}{% endif %}{% if r.peso %} · {{ r.peso.normalize }} kg{% endif %}{% if r.altura %} · {{ r.altura }} cm{% endif %}{% if r.temperatura %} · {{ r.temperatura }} °C{% endif %}{% if r.glicemia %} · glicemia {{ r.glicemia }}{% endif %}{% if r.saturacao %} · SatO₂ {{ r.saturacao }}%{% endif %}</dd>
-    <dt>A</dt><dd>{% for x in d.problemas %}<div>{{ x.descricao }} <strong>{{ x.ciap }} {{ x.cid }}</strong> · {{ x.situacao }}</div>{% empty %}{{ r.ciap }} {{ r.cid }}{% endfor %}{{ r.avaliacao|linebreaksbr }}</dd>
+    <dt>A</dt><dd>{% for x in d.problemas %}<div>{{ x.descricao }} <strong>{{ x.ciap }} {{ x.cid }}</strong>{% if x.nome_cid %} <small>{{ x.nome_cid }}</small>{% endif %} · {{ x.situacao }}</div>{% empty %}{{ r.ciap }} {{ r.cid }}{% endfor %}{{ r.avaliacao|linebreaksbr }}</dd>
     <dt>P</dt><dd>{{ r.plano|linebreaksbr }}
       {% for x in d.exames %}<div>Exame {{ x.codigo }}: {% if x.solicitado %}solicitado {% endif %}{% if x.avaliado %}avaliado {% endif %}{{ x.resultado }}</div>{% endfor %}
       {% for x in d.procedimentos %}<div>Procedimento {{ x.codigo }}</div>{% endfor %}

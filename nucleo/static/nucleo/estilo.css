@@ -58,7 +58,7 @@ progress { width: 100%; height: .55rem; accent-color: var(--azul2); }
 .estreito { max-width: 26rem; margin: 2rem auto; }
 .formulario { max-width: 40rem; }
 
-input:not([type=checkbox], [type=hidden]), select { width: 100%; padding: .55rem .7rem; border: 1px solid #8a94a3; border-radius: 8px; font: inherit; background: #fff; }
+input:not([type=checkbox], [type=radio], [type=hidden]), select { width: 100%; padding: .55rem .7rem; border: 1px solid #8a94a3; border-radius: 8px; font: inherit; background: #fff; }
 label { font-weight: 600; }
 button, .botao { display: inline-block; padding: .55rem 1.2rem; border: 0; border-radius: 8px; background: var(--azul2); color: #fff; font: inherit; cursor: pointer; text-decoration: none; }
 .largo { width: 100%; }
@@ -124,3 +124,41 @@ legend { font-weight: 700; font-size: 1.05rem; color: var(--azul2); padding: 0 .
 details { margin-bottom: .75rem; }
 .campo { margin-bottom: 1rem; }
 .campo > label:first-child { display: block; }
+
+/* APS: leitura rápida da fila e preenchimento sem rolar à procura de botão */
+.contadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.contador { background: #fff; border: 1px solid var(--linha); border-top: 4px solid var(--azul2); border-radius: 8px; padding: .6rem .9rem; }
+.contador strong { display: block; font-size: 1.7rem; line-height: 1.2; }
+.contador span { color: var(--suave); }
+.contador.urgente { border-top-color: #c0262f; }
+tr[class*=linha-risco] td:first-child { border-left: 5px solid transparent; }
+tr.linha-risco1 td:first-child { border-left-color: #c0262f; }
+tr.linha-risco2 td:first-child { border-left-color: #f2b705; }
+tr.linha-risco3 td:first-child { border-left-color: #00875a; }
+tr.linha-risco4 td:first-child { border-left-color: #0b63a8; }
+tr.encerrado td { color: var(--suave); }
+.selo { white-space: nowrap; }
+.secoes { display: flex; flex-direction: row; flex-wrap: wrap; gap: .4rem; position: sticky; top: 0; z-index: 4; background: var(--fundo); border: 0; padding: .5rem 0; flex: none; }
+.secoes a { display: inline-block; padding: .35rem .9rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; font-weight: 600; text-decoration: none; }
+.secoes .direita { margin-left: auto; }
+.soap fieldset { scroll-margin-top: 3.5rem; }
+.barra-acoes { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: .6rem; background: #fff; border-top: 1px solid var(--linha); padding: .7rem 0; }
+.riscos > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; }
+.riscos label { display: flex; align-items: center; gap: .5rem; border: 2px solid var(--linha); border-left-width: 10px; border-radius: 8px; padding: .7rem; cursor: pointer; }
+.riscos label:has(input[value="1"]) { border-left-color: #c0262f; }
+.riscos label:has(input[value="2"]) { border-left-color: #f2b705; }
+.riscos label:has(input[value="3"]) { border-left-color: #00875a; }
+.riscos label:has(input[value="4"]) { border-left-color: #0b63a8; }
+.riscos label:has(input:checked) { background: var(--claro); border-color: var(--azul2); }
+.triagem .grade p, .triagem .campo { margin-bottom: .75rem; }
+.pergunta { border-top: 1px solid var(--linha); }
+.pergunta legend { font-size: 1rem; color: var(--texto); }
+.pergunta > div { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.pergunta label { font-weight: 400; }
+.nome-codigo { display: block; color: var(--suave); }
+.grade input[type=radio] { margin-right: .4rem; }
+.pergunta > div > div { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.pergunta input { margin-right: .35rem; }
+td .acoes { flex-wrap: wrap; min-width: 13rem; }
+td small { display: block; color: var(--suave); }
+td a[href] { white-space: nowrap; }
