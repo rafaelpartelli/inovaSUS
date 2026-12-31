@@ -83,12 +83,19 @@ PAPEL_APLICACAO = os.environ.get("INOVASUS_PAPEL_APLICACAO", "inovasus_app")
 
 AUTH_USER_MODEL = "nucleo.Usuario"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
+# Fase de teste com dados fictícios: aceita senha de 6 caracteres, inclusive só números.
+SENHA_TESTE = os.environ.get("INOVASUS_SENHA_TESTE") == "1"
+SENHA_MINIMA = 6 if SENHA_TESTE else 12
+_validador = "django.contrib.auth.password_validation."
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": _validador + "UserAttributeSimilarityValidator"},
+    {"NAME": _validador + "MinimumLengthValidator", "OPTIONS": {"min_length": SENHA_MINIMA}},
 ]
+if not SENHA_TESTE:
+    AUTH_PASSWORD_VALIDATORS += [
+        {"NAME": _validador + "CommonPasswordValidator"},
+        {"NAME": _validador + "NumericPasswordValidator"},
+    ]
 LOGIN_URL = "entrar"
 TENTATIVAS_LOGIN = 5
 BLOQUEIO_MINUTOS = 15

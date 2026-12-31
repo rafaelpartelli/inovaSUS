@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.db import models as db
 
@@ -114,7 +115,7 @@ class CodigoForm(forms.Form):
 class UsuarioForm(forms.Form):
     usuario = forms.RegexField(r"^[\w.@+-]{3,150}$", label="Usuário")
     nome = forms.CharField(label="Nome completo", max_length=150)
-    senha = forms.CharField(label="Senha inicial (12 caracteres ou mais)", widget=forms.PasswordInput)
+    senha = forms.CharField(label="Senha inicial", widget=forms.PasswordInput)
     perfil = forms.ChoiceField(choices=ESCOLHAS_PERFIL)
     estabelecimento = forms.ModelChoiceField(models.Estabelecimento.objects.none(), required=False)
     area = forms.ChoiceField(
@@ -128,6 +129,7 @@ class UsuarioForm(forms.Form):
     def __init__(self, *args, municipio_id, **kwargs):
         super().__init__(*args, **kwargs)
         self.municipio_id = municipio_id
+        self.fields["senha"].label = f"Senha inicial ({settings.SENHA_MINIMA} caracteres ou mais)"
         for nome in ("estabelecimento", "profissional"):
             modelo = self.fields[nome].queryset.model
             self.fields[nome].queryset = modelo.objects.filter(municipio_id=municipio_id)

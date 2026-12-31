@@ -64,6 +64,13 @@ ANTIGOS = (
 )
 
 
+def trocar_senha(usuario, senha):
+    """Só para logins de demonstração: assume a senha informada agora e tira o bloqueio."""
+    usuario.set_password(senha)
+    usuario.falhas_de_acesso, usuario.bloqueado_ate = 0, None
+    usuario.save(update_fields=["password", "falhas_de_acesso", "bloqueado_ate"])
+
+
 def usuarios_demo(municipio, senha):
     """Desativa os logins antigos de demonstração (a trilha os cita) e cria os atuais."""
     ontem = timezone.localdate() - timedelta(days=1)
@@ -75,7 +82,9 @@ def usuarios_demo(municipio, senha):
         usuario.save(update_fields=["is_active"])
     criados = []
     for n, (login, nome, perfil, area, cbo) in enumerate(USUARIOS_DEMO, start=20):
-        if models.Usuario.objects.filter(username=login).exists():
+        existente = models.Usuario.objects.filter(username=login, municipio=municipio).first()
+        if existente:
+            trocar_senha(existente, senha)
             continue
         profissional = None
         if perfil in CLINICOS:
@@ -89,6 +98,9 @@ def usuarios_demo(municipio, senha):
         )
         models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, area=area, cbo=cbo, municipio=municipio)
         criados.append(login)
+    acs = models.Usuario.objects.filter(username="demo.acs", municipio=municipio).first()
+    if acs:
+        trocar_senha(acs, senha)
     agente = models.Profissional.objects.filter(municipio=municipio, nome="Agente Exemplo").first()
     if agente and not models.Usuario.objects.filter(username="demo.acs").exists():
         usuario = models.Usuario.objects.create_user(
@@ -115,8 +127,8 @@ class Command(BaseCommand):
         if not settings.DEBUG:
             raise CommandError("Dados fictícios só com INOVASUS_DEBUG=1.")
         senha = os.environ.get("INOVASUS_SENHA_DEMO")
-        if not senha or len(senha) < 12:
-            raise CommandError("Defina INOVASUS_SENHA_DEMO com 12 caracteres ou mais.")
+        if not senha or len(senha) < settings.SENHA_MINIMA:
+            raise CommandError(f"Defina INOVASUS_SENHA_DEMO com {settings.SENHA_MINIMA} caracteres ou mais.")
         sorteio = random.Random(42)
         municipio, novo = models.Municipio.objects.get_or_create(
             ibge="0000001", defaults={"nome": "Vila Fictícia", "uf": "ZZ"}
