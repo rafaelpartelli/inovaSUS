@@ -17,7 +17,8 @@ from nucleo.models import Pessoa
 from nucleo.views import _buscar
 
 from . import codigos, forms, models, tabelas
-from .consumo import ConsumoForm
+from .assistente import avisos
+from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
 from .regras import minha_lotacao, profissionais_da_unidade, unidade, ve_prontuario
 
@@ -265,12 +266,6 @@ def escuta(request, local, pk):
     return render(request, "aps/escuta.html", contexto)
 
 
-def _idade_meses(pessoa, quando):
-    nascimento = pessoa.nascimento
-    meses = (quando.year - nascimento.year) * 12 + quando.month - nascimento.month
-    return max(meses - (quando.day < nascimento.day), 0)
-
-
 @na_unidade("escuta.registrar")
 def consumo_alimentar(request, local, pk):
     atendimento = _da_unidade(models.Atendimento, request, local, pk)
@@ -284,7 +279,7 @@ def consumo_alimentar(request, local, pk):
         messages.error(request, "Informe a data de nascimento no cadastro para abrir os marcadores.")
         return redirect("pessoa", pk=atendimento.pessoa_id)
     anterior = models.ConsumoAlimentar.objects.filter(atendimento=atendimento).first()
-    meses = _idade_meses(atendimento.pessoa, timezone.localtime(atendimento.chegada).date())
+    meses = idade_em_meses(atendimento.pessoa.nascimento, timezone.localtime(atendimento.chegada).date())
     iniciais = {f"q{k}": v for k, v in json.loads(anterior.respostas).items()} if anterior else None
     form = ConsumoForm(request.POST if request.method == "POST" else None, idade_meses=meses, initial=iniciais)
     if request.method == "POST" and form.is_valid():
@@ -476,6 +471,7 @@ def atender(request, local, pk):
     contexto = {
         "a": atendimento,
         "escuta": escuta_feita,
+        "avisos": avisos(atendimento),
         "consumo": _consumo_do_atendimento(atendimento),
         "form": form,
         "listas": listas,

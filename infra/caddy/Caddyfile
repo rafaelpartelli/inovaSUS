@@ -1,3 +1,0 @@
-{$INOVASUS_DOMINIO} {
-	reverse_proxy app:8000
-}

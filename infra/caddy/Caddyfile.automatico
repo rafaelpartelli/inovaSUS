@@ -1,0 +1,4 @@
+# Padrão. "localhost" usa certificado interno; um domínio público ganha certificado automático.
+{$INOVASUS_DOMINIO} {
+	reverse_proxy app:8000
+}

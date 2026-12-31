@@ -2,6 +2,9 @@
 
 ## 0.1.0 (não publicada)
 
+- Modo de teste sem HTTPS (`INOVASUS_HTTPS=desligado`) e opção de certificado próprio.
+- Entrada com gov.br, consulta ao CadSUS pela RNDS e centralizadores preparados (desligados; nada é enviado).
+- Relatórios agregados com planilha CSV e assistente com lembretes e modelo local opcional.
 - Núcleo da Fase 0: cadastros base, perfis, segundo fator, isolamento por município, cifragem de CPF e CNS, trilha de auditoria, painel de qualidade do cadastro e API.
 - APS: agenda, lista de atendimento, escuta inicial com classificação de risco, prontuário SOAP orientado a problemas com os campos da ficha de atendimento do e-SUS APS, adendo, alergias, busca de CID-10, triagem de enfermagem com fila por risco, marcadores de consumo alimentar do SISVAN, justificativa de 50 caracteres para consulta fora do atendimento e indicadores de 30 dias.
 - Visual com menu lateral por grupos, menu rápido, folha de identificação do cidadão e alteração da própria senha.

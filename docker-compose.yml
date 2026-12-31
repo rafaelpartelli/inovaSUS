@@ -10,6 +10,22 @@ x-app: &app
     INOVASUS_ATRAS_DE_PROXY: "1"
     # O redirecionamento para HTTPS é feito pelo Caddy.
     INOVASUS_FORCAR_HTTPS: "0"
+    INOVASUS_HTTPS: ${INOVASUS_HTTPS:-automatico}
+    INOVASUS_GOVBR_AMBIENTE: ${INOVASUS_GOVBR_AMBIENTE:-}
+    INOVASUS_GOVBR_CLIENT_ID: ${INOVASUS_GOVBR_CLIENT_ID:-}
+    INOVASUS_GOVBR_SEGREDO: ${INOVASUS_GOVBR_SEGREDO:-}
+    INOVASUS_GOVBR_RETORNO: ${INOVASUS_GOVBR_RETORNO:-}
+    INOVASUS_GOVBR_URL: ${INOVASUS_GOVBR_URL:-}
+    INOVASUS_RNDS_AMBIENTE: ${INOVASUS_RNDS_AMBIENTE:-}
+    INOVASUS_RNDS_UF: ${INOVASUS_RNDS_UF:-}
+    INOVASUS_RNDS_CERTIFICADO: ${INOVASUS_RNDS_CERTIFICADO:-}
+    INOVASUS_RNDS_CHAVE: ${INOVASUS_RNDS_CHAVE:-}
+    INOVASUS_RNDS_CHAVE_SENHA: ${INOVASUS_RNDS_CHAVE_SENHA:-}
+    INOVASUS_RNDS_CNS: ${INOVASUS_RNDS_CNS:-}
+    INOVASUS_CENTRALIZADOR_NACIONAL: ${INOVASUS_CENTRALIZADOR_NACIONAL:-}
+    INOVASUS_CENTRALIZADOR_ESTADUAL: ${INOVASUS_CENTRALIZADOR_ESTADUAL:-}
+    INOVASUS_IA_URL: ${INOVASUS_IA_URL:-}
+    INOVASUS_IA_MODELO: ${INOVASUS_IA_MODELO:-}
 
 services:
   db:
@@ -46,6 +62,8 @@ services:
       <<: *ambiente
       INOVASUS_DB_USUARIO: inovasus_app
       INOVASUS_DB_SENHA: ${INOVASUS_SENHA_APP}
+    volumes:
+      - ./segredos:/segredos:ro
     depends_on:
       migrar: {condition: service_completed_successfully}
 
@@ -56,10 +74,20 @@ services:
     environment:
       INOVASUS_DOMINIO: ${INOVASUS_DOMINIO:-localhost}
     volumes:
-      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/caddy/Caddyfile.${INOVASUS_HTTPS:-automatico}:/etc/caddy/Caddyfile:ro
+      - ./infra/certificados:/certificados:ro
       - certificados:/data
     depends_on: [app]
+
+  # Assistente de IA local, opcional: docker compose --profile ia up -d
+  ia:
+    image: ollama/ollama
+    profiles: [ia]
+    restart: unless-stopped
+    volumes:
+      - modelos:/root/.ollama
 
 volumes:
   dados:
   certificados:
+  modelos:

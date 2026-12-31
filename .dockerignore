@@ -2,3 +2,8 @@
 .env
 __pycache__
 estaticos
+segredos/
+infra/certificados/
+*.pem
+*.pfx
+*.key

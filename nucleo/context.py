@@ -27,6 +27,15 @@ def menu(request):
                 ("aps_lista", "Lista de atendimento", "lista.ver" in concedidas),
                 ("aps_agenda", "Agenda", "agenda.ver" in concedidas),
                 ("pessoas", "Cidadão", pessoa),
+                ("cadsus", "CadSUS", "pessoa.editar" in concedidas),
+                ("assistente", "Assistente", True),
+            ],
+        ),
+        (
+            "Gestão",
+            [
+                ("relatorios", "Relatórios", "painel.ver" in concedidas),
+                ("integracoes", "Integrações", "integracao.ver" in concedidas),
             ],
         ),
         (

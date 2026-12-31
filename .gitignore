@@ -7,3 +7,9 @@ estaticos/
 *.dump
 *.gpg
 .venv/
+segredos/
+infra/certificados/*
+!infra/certificados/.gitkeep
+*.pem
+*.pfx
+*.key

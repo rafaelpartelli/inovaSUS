@@ -1,0 +1,18 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Integrações</h1>
+<p>Cada conexão só liga depois de configurada no servidor. <strong>Nenhum dado de atendimento é enviado.</strong></p>
+<div class="cartao"><h2>gov.br</h2><p><span class="selo">{% if govbr %}Configurado{% else %}Desligado{% endif %}</span> Entrada de profissionais com a conta gov.br.</p></div>
+<div class="cartao"><h2>RNDS e CadSUS</h2>
+  {% if rnds_pendencias %}<p><span class="selo">Desligado</span> Falta:</p><ul>{% for item in rnds_pendencias %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% else %}<p><span class="selo">Configurado</span> Somente consulta de cidadão.</p><form method="post">{% csrf_token %}<button name="testar" value="rnds" class="secundario">Testar certificado</button></form>{% endif %}
+</div>
+{% for d in destinos %}
+<div class="cartao"><h2>{{ d.nome }}</h2>
+  <p><span class="selo">Envio desligado</span> {% if d.endereco %}Endereço: {{ d.endereco }}{% else %}Sem endereço configurado.{% endif %}</p>
+  <p>Atendimentos finalizados que ainda não foram enviados: <strong>{{ d.pendentes }}</strong></p>
+  {% if d.endereco %}<form method="post">{% csrf_token %}<button name="testar" value="{{ d.chave }}" class="secundario">Testar conexão</button></form>{% endif %}
+</div>
+{% endfor %}
+<div class="cartao"><h2>Assistente de IA</h2><p><span class="selo">{% if ia_ligado %}Configurado{% else %}Somente lembretes por regra{% endif %}</span> Modelo local, sem envio para a internet.</p></div>
+{% endblock %}

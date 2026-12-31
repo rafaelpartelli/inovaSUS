@@ -74,6 +74,11 @@ A_PARTIR_DE_2_ANOS = [
 DEPENDE = {"23": "22", "25": "24", "26": "24"}
 
 
+def idade_em_meses(nascimento, quando):
+    meses = (quando.year - nascimento.year) * 12 + quando.month - nascimento.month
+    return max(meses - (quando.day < nascimento.day), 0)
+
+
 def faixa(idade_meses):
     if idade_meses < 6:
         return "Menor de 6 meses", MENOR_6_MESES

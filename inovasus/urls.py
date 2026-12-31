@@ -22,6 +22,7 @@ urlpatterns = [
     path("auditoria/", views.trilha, name="trilha"),
     path("api/v1/", api.urls),
     path("aps/", include("aps.urls")),
+    path("", include("integracoes.urls")),
 ]
 for nome, rota in {
     "estabelecimento": "estabelecimentos",

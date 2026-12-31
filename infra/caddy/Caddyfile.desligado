@@ -1,0 +1,4 @@
+# Somente teste com dados fictícios: sem cifra entre o navegador e o servidor.
+:80 {
+	reverse_proxy app:8000
+}

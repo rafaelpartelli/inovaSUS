@@ -30,7 +30,9 @@ FLUXO = ("lista.ver", "lista.editar", "agenda.ver", "agenda.editar")
 CLINICO = (*FLUXO, "escuta.registrar", "prontuario.ver", "prontuario.registrar")
 
 PERFIS = {
-    "secretario": _perfil("Secretário de Saúde", "painel.ver", *VER_CADASTROS, exige_segundo_fator=True),
+    "secretario": _perfil(
+        "Secretário de Saúde", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True
+    ),
     "planejamento": _perfil("Planejamento", "painel.ver", *VER_CADASTROS),
     "coordenacao_aps": _perfil(
         "Coordenação da APS",
@@ -48,6 +50,7 @@ PERFIS = {
         "usuario.ver",
         "usuario.editar",
         "trilha.ver",
+        "integracao.ver",
         exige_segundo_fator=True,
     ),
     "auditoria": _perfil(

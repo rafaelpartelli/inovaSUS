@@ -181,3 +181,11 @@ td .acoes { min-width: 10rem; }
 .contador.urgente .icone { color: #c0262f; }
 .secoes a { display: inline-flex; align-items: center; gap: .3rem; }
 .alimento { display: inline-block; font-size: 1.6rem; margin-right: .5rem; vertical-align: -.2rem; }
+
+/* Teste sem HTTPS, relatórios e assistente */
+.faixa-teste { margin: 0; padding: .4rem 1rem; background: #fff3cd; color: #5c4400; text-align: center; font-weight: 600; }
+.filtro { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+progress { width: 100%; max-width: 22rem; height: .6rem; }
+.assistente { border-left: 4px solid #b7791f; }
+a.botao.largo { display: block; text-align: center; }
+@media (max-width: 600px) { .filtro { flex-direction: column; align-items: stretch; } .cartao table { display: block; overflow-x: auto; } .cartao table progress { max-width: 9rem; } }

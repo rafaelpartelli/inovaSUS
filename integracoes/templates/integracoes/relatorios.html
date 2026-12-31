@@ -1,0 +1,22 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Relatórios da APS</h1>
+<form method="get" class="cartao filtro">
+  <label>De <input type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></label>
+  <label>Até <input type="date" name="fim" value="{{ fim|date:'Y-m-d' }}"></label>
+  <button>Atualizar</button>
+  <button name="formato" value="csv" class="secundario">Baixar planilha (CSV)</button>
+</form>
+<p><strong>{{ total }}</strong> atendimentos no período, <strong>{{ finalizados }}</strong> finalizados.</p>
+<div class="cartao"><h2>Metas propostas</h2>
+<table><thead><tr><th>Indicador</th><th>Resultado</th><th>Meta</th><th>Situação</th></tr></thead><tbody>
+{% for m in metas %}<tr><td>{{ m.nome }}<br><progress max="100" value="{{ m.valor|default:0 }}" aria-label="{{ m.nome }}"></progress></td>
+<td>{% if m.valor is None %}sem dados{% else %}{{ m.valor }}% <small>({{ m.parte }} de {{ m.total }})</small>{% endif %}</td><td>{{ m.meta }}%</td>
+<td>{% if m.valor is None %}<span class="selo">Sem dados</span>{% elif m.valor >= m.meta %}<span class="selo risco3">Atingida</span>{% else %}<span class="selo risco2">Abaixo</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<p class="ajuda">Metas de gestão sugeridas pelo sistema, a confirmar pela secretaria. Não substituem os indicadores oficiais do Ministério da Saúde.</p></div>
+{% for titulo, linhas in tabelas %}
+<div class="cartao"><h2>{{ titulo }}</h2>
+<table><tbody>{% for item, n, pct in linhas %}<tr><td>{{ item }}{% if pct != "" %}<br><progress max="100" value="{{ pct }}" aria-label="{{ item }}"></progress>{% endif %}</td><td>{{ n }}</td><td>{% if pct != "" %}{{ pct }}%{% endif %}</td></tr>{% empty %}<tr><td>Sem dados no período.</td></tr>{% endfor %}</tbody></table></div>
+{% endfor %}
+{% endblock %}

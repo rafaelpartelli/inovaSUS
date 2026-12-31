@@ -210,7 +210,11 @@ def pessoa_editar(request, pk=None):
         instancia, resposta = _abrir_pessoa(request, pk)
         if resposta:
             return resposta
-    form = forms.PessoaForm(request.POST or None, instance=instancia, municipio_id=request.user.municipio_id)
+    # Dados trazidos do CadSUS ficam na sessão, nunca no endereço da página.
+    inicial = request.session.pop("cadsus", None) if not pk and request.method == "GET" else None
+    form = forms.PessoaForm(
+        request.POST or None, instance=instancia, initial=inicial, municipio_id=request.user.municipio_id
+    )
     if instancia and not pessoas_visiveis(request.user).filter(pk=instancia.pk).exists():
         # Acesso por justificativa não muda o cidadão de território.
         del form.fields["domicilio"]

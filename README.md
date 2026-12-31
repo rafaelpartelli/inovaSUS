@@ -44,3 +44,7 @@ Veja [docs/desenvolvimento.md](docs/desenvolvimento.md).
 AGPL-3.0 ou posterior (sugerida; confirmar com o jurídico antes da primeira publicação).
 
 Este projeto não é do Ministério da Saúde. Os fluxos seguem o que as equipes já conhecem, sem código, marca ou identidade visual do e-SUS PEC.
+
+## Integrações, HTTPS e assistente
+
+Veja [docs/integracoes.md](docs/integracoes.md).

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "nucleo",
     "aps",
+    "integracoes",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -57,6 +58,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "nucleo.context.menu",
+                "integracoes.context.ambiente",
             ]
         },
     }
@@ -95,10 +97,15 @@ SESSION_COOKIE_AGE = 15 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+# "automatico" e "certificado" cifram o acesso. "desligado" é só para teste com dados fictícios.
+HTTPS = os.environ.get("INOVASUS_HTTPS", "automatico")
+if HTTPS not in ("automatico", "certificado", "desligado"):
+    raise ImproperlyConfigured("INOVASUS_HTTPS aceita automatico, certificado ou desligado.")
+SEM_HTTPS = HTTPS == "desligado"
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not (DEBUG or SEM_HTTPS)
 SECURE_SSL_REDIRECT = os.environ.get("INOVASUS_FORCAR_HTTPS", "0" if DEBUG else "1") == "1"
-SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
-SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_SECONDS = 0 if DEBUG or SEM_HTTPS else 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not (DEBUG or SEM_HTTPS)
 X_FRAME_OPTIONS = "DENY"
 ATRAS_DE_PROXY = os.environ.get("INOVASUS_ATRAS_DE_PROXY") == "1"
 if ATRAS_DE_PROXY:
@@ -111,3 +118,30 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "estaticos"
 STORAGES = {"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+
+
+# Integrações. Todas nascem desligadas: só funcionam depois de preenchidas no .env.
+def _ambiente(nome):
+    return os.environ.get(f"INOVASUS_{nome}", "").strip()
+
+
+GOVBR_AMBIENTE = _ambiente("GOVBR_AMBIENTE") or "homologacao"
+GOVBR_CLIENT_ID = _ambiente("GOVBR_CLIENT_ID")
+GOVBR_SEGREDO = _ambiente("GOVBR_SEGREDO")
+GOVBR_RETORNO = _ambiente("GOVBR_RETORNO")  # endereço cadastrado na credencial
+GOVBR_URL = _ambiente("GOVBR_URL") or (
+    "https://sso.acesso.gov.br" if GOVBR_AMBIENTE == "producao" else "https://sso.staging.acesso.gov.br"
+)
+
+RNDS_AMBIENTE = _ambiente("RNDS_AMBIENTE") or "homologacao"
+RNDS_UF = _ambiente("RNDS_UF").lower()
+RNDS_CERTIFICADO = _ambiente("RNDS_CERTIFICADO")  # e-CNPJ A1 em PEM
+RNDS_CHAVE = _ambiente("RNDS_CHAVE")
+RNDS_CHAVE_SENHA = _ambiente("RNDS_CHAVE_SENHA")
+RNDS_CNS = _ambiente("RNDS_CNS")  # usado quando o usuário não tem CNS no cadastro profissional
+
+CENTRALIZADOR_NACIONAL = _ambiente("CENTRALIZADOR_NACIONAL")
+CENTRALIZADOR_ESTADUAL = _ambiente("CENTRALIZADOR_ESTADUAL")
+
+IA_URL = _ambiente("IA_URL")  # modelo local, por exemplo http://ia:11434
+IA_MODELO = _ambiente("IA_MODELO") or "llama3.2"
