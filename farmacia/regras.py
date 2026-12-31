@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from aps.models import como_usar
 from gestao.models import Insumo, Movimento, saldo
 
 from .models import Dispensacao, ItemPrescrito
@@ -96,7 +97,7 @@ def insumo_pelo_nome(municipio_id, nome):
 def prescrever_do_registro(registro, atendimento, medicamentos):
     """Os medicamentos do prontuário da APS viram prescrição, sem digitar de novo."""
     for m in medicamentos:
-        como = ", ".join(filter(None, [m.get("dose"), m.get("posologia"), m.get("via")]))
+        como = como_usar(m)
         ItemPrescrito.objects.create(
             municipio_id=registro.municipio_id,
             estabelecimento_id=atendimento.estabelecimento_id,

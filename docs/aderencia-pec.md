@@ -1,26 +1,64 @@
-# Aderência ao e-SUS PEC (31/12/2026)
+# Aderência ao e-SUS APS (31/12/2026)
 
-**Não é 100%.** Só foi possível medir os campos de envio, pela documentação LEDI APS 6.3.4 da
-[Ficha de Atendimento Individual](https://integracao.esusaps.bridge.ufsc.tech/v634/ledi/documentacao/estrutura_arquivos/dicionario-fai.html).
-O manual de telas do PEC não respondeu nesta data; o comportamento das telas não foi conferido.
+Medida campo a campo pelo leiaute oficial LEDI APS 8.7.5
+([documentação](https://integracao.esusaps.bridge.ufsc.tech/8.7/8.7.5/ledi/documentacao/)).
 
-## Campos da ficha: 26 de 32 completos (81%), 1 parcial (3%), 5 faltando (16%)
+**Nenhuma ficha está em 100%.** O número abaixo diz quantos campos o sistema registra. Ele não prova que o
+e-SUS aceita o envio: o arquivo LEDI ainda não é gerado, e as telas não foram validadas por equipe que usa o PEC.
 
-| Situação | Campos |
-|---|---|
-| Parcial | Medicamentos: dose e posologia em texto livre; o PEC exige frequência codificada |
-| Faltando | Número do prontuário, eMulti que participou, racionalidade em saúde, resultados de exames estruturados (datas e valor), participação de profissional convidado |
+| Ficha | Campos | Completos | Parciais | Faltando |
+| --- | --- | --- | --- | --- |
+| Atendimento individual | 35 | 32 (91%) | 2 (6%) | 1 (3%) |
+| Atendimento odontológico | 29 | 27 (93%) | 2 (7%) | 0 |
 
-Sexo, nascimento, CPF e CNS vêm do cadastro; o turno sai do horário de início na hora do envio.
-Os leiautes das outras fichas (odontológica, visita, atividade coletiva, vacinação, procedimentos) não foram medidos.
+Na medição anterior, com o leiaute 6.3.4, a ficha individual estava em 26 de 32 (81%). A odontológica não existia.
 
-## Funções do PEC que ainda não existem aqui (lista não exaustiva, não conferida no manual)
+## O que impede os 100%
 
-Antecedentes, receita e atestado impressos, gráficos de crescimento, visita domiciliar,
-atendimento odontológico, atividade coletiva, assinatura digital e envio ao Siaps.
+| Campo | Fichas | Situação | O que falta |
+| --- | --- | --- | --- |
+| Medicamentos (código CATMAT) | As duas | Parcial | O leiaute exige o código. Ele é copiado do cadastro do item no estoque; não há tabela CATMAT no sistema |
+| Problemas e condições (identificadores) | As duas | Parcial | Faltam os identificadores do problema e da sua evolução, que nascem junto com a geração do arquivo |
+| Profissional que finaliza a observação | Individual | Faltando | Registrar o segundo profissional quando o cidadão fica em observação |
 
-## Para chegar a 100%
+## Ficha de atendimento individual (35)
 
-1. Completar os 6 campos acima (maior ganho com menor esforço).
-2. Validar as telas, seção por seção, com uma equipe que usa o PEC.
-3. Gerar o arquivo LEDI e validar no ambiente de teste.
+Os 34 campos numerados do atendimento e o bloco do profissional que finaliza a observação.
+
+| Campos | Situação |
+| --- | --- |
+| Número do prontuário, local, tipo de atendimento | Completo |
+| CNS, CPF, nascimento, sexo, sem CPF e justificativa | Completo, vem do cadastro |
+| Turno, data e hora inicial e final | Completo, vem do horário do atendimento |
+| Medições, aleitamento, DUM, idade gestacional, gravidez planejada, gestas, partos | Completo |
+| Atenção domiciliar, exames, vacina em dia, observação, eMulti, condutas, racionalidade | Completo |
+| Encaminhamentos, resultados de exames (18 com resultado estruturado), OCI, IVCF-20 | Completo |
+| Participação do cidadão e do profissional convidado | Completo |
+| Medicamentos | Parcial |
+| Problemas e condições | Parcial |
+| Profissional que finaliza a observação | Faltando |
+
+## Ficha de atendimento odontológico (29)
+
+| Campos | Situação |
+| --- | --- |
+| Identificação (nascimento, CNS, CPF, sexo, sem CPF e justificativa) | Completo, vem do cadastro |
+| Número do prontuário, gestante, necessidades especiais, local, tipo de atendimento | Completo |
+| Condutas e encaminhamentos odontológicos, material fornecido, vigilância em saúde bucal, tipo de consulta | Completo |
+| Procedimentos com quantidade, exames, resultados, medições, participação, OCI, IVCF-20 | Completo |
+| Turno, data e hora inicial e final | Completo, vem do horário do atendimento |
+| Medicamentos | Parcial |
+| Problemas e condições | Parcial |
+
+O odontograma (dentes, faces e CPO-D) é apoio clínico: não faz parte da ficha enviada.
+
+## Próximas metas
+
+| Meta | Ganho | Alvo |
+| --- | --- | --- |
+| Carregar a tabela CATMAT oficial | Fecha medicamentos nas duas fichas | Individual 94%, odontológica 97% |
+| Gerar o arquivo LEDI, com os identificadores | Fecha problemas e permite testar o aceite | Individual 97%, odontológica 100% |
+| Registrar quem finaliza a observação | Fecha a ficha individual | Individual 100% |
+| Validar telas e arquivo com equipe que usa o PEC | Comprova o que hoje é só medição de campo | Aceite no ambiente de teste |
+
+Os leiautes de visita domiciliar, atividade coletiva, vacinação e procedimentos não foram medidos.

@@ -238,6 +238,14 @@ class Pessoa(Identificado):
         ESTRANGEIRO = "estrangeiro", "Estrangeiro sem CPF"
         POVOS = "povos", "Indígena ou ribeirinho sem CPF"
         RECEM_NASCIDO = "recem_nascido", "Recém-nascido"
+        DESACORDADO = "desacordado", "Desacordado, sem documentos"
+        RUA = "rua", "Em situação de rua sem documentos"
+        RECUSA = "recusa", "Recusa cultural ou religiosa"
+        TURISTA = "turista", "Estrangeiro em trânsito"
+        CRIANCA = "crianca", "Criança sem documentação emitida"
+        COMPULSORIA = "compulsoria", "Internação compulsória"
+        MIGRANTE = "migrante", "Migrante ou refugiado em regularização"
+        CALAMIDADE = "calamidade", "Calamidade ou desastre"
 
     nome = models.CharField("nome civil", max_length=160)
     nome_social = models.CharField(max_length=160, blank=True)

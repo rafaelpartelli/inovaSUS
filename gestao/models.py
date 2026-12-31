@@ -18,6 +18,7 @@ class Insumo(DoMunicipio):
     apresentacao = models.CharField("unidade de medida", max_length=30, default="unidade")
     # Liga o item ao imunobiológico, para a dose aplicada baixar o estoque.
     vacina = models.CharField("imunobiológico (se for vacina)", max_length=12, blank=True)
+    catmat = models.CharField("código CATMAT (se for medicamento)", max_length=20, blank=True)
     estoque_minimo = models.PositiveIntegerField("estoque mínimo por unidade", default=0)
     ativo = models.BooleanField(default=True)
 

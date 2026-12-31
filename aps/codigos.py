@@ -49,7 +49,9 @@ def buscar(tipo, texto="", capitulo="", limite=20):
     "exame" e "procedimento" usam a tabela SIGTAP, com atalhos diferentes.
     """
     atalhos = COMUNS.get(tipo, [])
-    if tipo in ("exame", "procedimento"):
+    if tipo in ("exame", "procedimento", "oci"):
+        if tipo == "oci" and not capitulo.startswith("09"):
+            capitulo = "09"
         tipo = "sigtap"
     texto = texto.strip()
     if not texto and not capitulo:

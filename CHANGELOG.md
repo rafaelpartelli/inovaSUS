@@ -8,6 +8,9 @@
 - Farmácia: prescrição ligada à APS, ao PS e à internação, dispensação por lote, pedidos e distribuição pela CAF.
 - Relatórios por área (APS, Urgência, Internação, Farmácia e Vacinação) com meta, cálculo, fonte e CSV.
 - Perfil sugerido pelo CBO ao criar usuário; perfil Farmácia.
+- Atendimento odontológico com os campos da ficha do e-SUS APS, odontograma, CPO-D e histórico.
+- Ficha individual: número do prontuário, eMulti, racionalidade, profissional convidado, resultados de exames, OCI, frequência e via de medicamento codificadas e justificativas oficiais para quem não tem CPF.
+- Código CATMAT no cadastro do item, copiado para a prescrição.
 
 ## 0.1.0 (não publicada)
 

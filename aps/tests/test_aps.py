@@ -35,11 +35,13 @@ def formulario(**extra):
         "medicamentos-0-nome": "losartana 50 mg",
         "medicamentos-0-dose": "1 comprimido",
         "medicamentos-0-quantidade": "60",
+        "medicamentos-0-frequencia_tipo": "3",
+        "medicamentos-0-frequencia": "12",
         "encaminhamentos-0-especialidade": "6",
         "encaminhamentos-0-cid": "I10",
         "encaminhamentos-0-risco": "eletiva",
     }
-    for nome in ("problemas", "exames", "procedimentos", "medicamentos", "encaminhamentos"):
+    for nome in ("problemas", "exames", "resultados", "procedimentos", "medicamentos", "encaminhamentos", "oci"):
         dados |= {f"{nome}-TOTAL_FORMS": "3", f"{nome}-INITIAL_FORMS": "0"}
     return dados | extra
 

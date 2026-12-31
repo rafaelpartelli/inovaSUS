@@ -22,7 +22,7 @@ from nucleo.models import Pessoa
 from nucleo.views import _buscar
 from urgencia.regras import episodios
 
-from . import codigos, forms, linhas, models, odonto, vacinas
+from . import codigos, forms, linhas, models, odonto, tabelas, vacinas
 from .assistente import avisos
 from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
@@ -304,7 +304,7 @@ def consumo_alimentar(request, local, pk):
 def buscar_codigos(request):
     tipo = request.GET.get("t")
     itens = []
-    if tipo in (*codigos.ARQUIVOS, "exame", "procedimento"):
+    if tipo in (*codigos.ARQUIVOS, "exame", "procedimento", "oci"):
         itens = codigos.buscar(tipo, request.GET.get("q", "")[:60], request.GET.get("c", "")[:4])
     return JsonResponse({"itens": itens})
 
@@ -340,7 +340,9 @@ def _consumo_do_atendimento(atendimento):
 def _iniciais(registro, pessoa, escuta_feita, atendimento):
     """Primeira abertura: aproveita a escuta e o tipo do atendimento."""
     if registro:
-        return {"condutas": registro.dados.get("condutas", [])}
+        dados = registro.dados
+        nomes = {"condutas", *forms.RegistroForm.EXTRAS, *forms.RegistroOdontoForm.EXTRAS}
+        return {nome: dados[nome] for nome in nomes if nome in dados}
     iniciais = {"local": "1", "participacao": "2", "tipo_atendimento": "2" if atendimento.agendamento_id else "5"}
     if escuta_feita:
         iniciais["motivo_ciap"] = escuta_feita.ciap
@@ -363,10 +365,10 @@ def _problemas_em_aberto(pessoa):
     ]
 
 
-def _montar_listas(dados_post, registro, pessoa):
+def _montar_listas(dados_post, registro, pessoa, odontologia=False):
     salvos = registro.dados if registro else {}
     listas = {}
-    for nome, classe in forms.LISTAS.items():
+    for nome, classe in (forms.LISTAS_ODONTO if odontologia else forms.LISTAS).items():
         iniciais = salvos.get(nome, [])
         if nome == "problemas":
             ja = {(i.get("ciap"), i.get("cid")) for i in iniciais}
@@ -386,16 +388,36 @@ def _linhas(formset, chave):
     return linhas
 
 
-def _itens(listas, ivcf, condutas):
-    dados = {nome: _linhas(listas[nome], "codigo") for nome in ("exames", "procedimentos")}
+def _itens(listas, ivcf, form):
+    condutas = list(form.cleaned_data["condutas"])
+    dados = {nome: _linhas(listas[nome], "codigo") for nome in ("exames", "procedimentos", "oci")}
+    dados["resultados"] = _linhas(listas["resultados"], "exame")
+    dados |= {nome: form.cleaned_data.get(nome) for nome in form.EXTRAS if form.cleaned_data.get(nome)}
     dados["medicamentos"] = _linhas(listas["medicamentos"], "nome")
     dados["encaminhamentos"] = _linhas(listas["encaminhamentos"], "especialidade")
     dados["problemas"] = [linha for linha in _linhas(listas["problemas"], "situacao") if linha["avaliado"]]
+    if form.odonto:
+        dados["ficha"] = "odonto"
+        # O leiaute exige a conduta correspondente a cada encaminhamento.
+        for linha in dados["encaminhamentos"]:
+            conduta = tabelas.CONDUTA_DA_ESPECIALIDADE[linha["especialidade"]]
+            if conduta not in condutas:
+                condutas.append(conduta)
     dados["condutas"] = condutas
     if ivcf is not None and ivcf.cleaned_data.get("resultado") is not None:
         d = ivcf.cleaned_data
         dados["ivcf"] = {"resultado": d["resultado"], "data": d["data"].isoformat(), "sinais": d["sinais"]}
     return dados
+
+
+def _completar_catmat(medicamentos, municipio):
+    """O CATMAT sai do cadastro do item, para ninguém digitar código na consulta."""
+    codigos_da_rede = {
+        i.nome.casefold(): i.catmat
+        for i in Insumo.objects.filter(municipio_id=municipio, categoria="medicamento").exclude(catmat="")
+    }
+    for linha in medicamentos:
+        linha["catmat"] = linha.get("catmat") or codigos_da_rede.get(linha["nome"].strip().casefold(), "")
 
 
 def _atualizar_lista_de_problemas(pessoa, avaliados):
@@ -435,13 +457,15 @@ def atender(request, local, pk):
     enviado = request.POST if request.method == "POST" else None
     acao = request.POST.get("acao")
     opcoes = {"instance": atual, "municipio_id": municipio, "pessoa": pessoa}
+    odontologia = lotacao.cbo.startswith(tabelas.CBO_ODONTO)
+    classe_do_form = forms.RegistroOdontoForm if odontologia else forms.RegistroForm
 
-    form = forms.RegistroForm(
+    form = classe_do_form(
         enviado if acao in ("salvar", "finalizar") else None,
         initial=_iniciais(atual, pessoa, escuta_feita, atendimento),
         **opcoes,
     )
-    listas = _montar_listas(enviado if acao in ("salvar", "finalizar") else None, atual, pessoa)
+    listas = _montar_listas(enviado if acao in ("salvar", "finalizar") else None, atual, pessoa, odontologia)
     ivcf = None
     if idoso:
         salvo = atual.dados.get("ivcf") if atual else None
@@ -459,7 +483,10 @@ def atender(request, local, pk):
     elif acao in ("salvar", "finalizar"):
         partes = [form, *listas.values(), *([ivcf] if ivcf else [])]
         if all([parte.is_valid() for parte in partes]):
-            itens = _itens(listas, ivcf, form.cleaned_data["condutas"])
+            itens = _itens(listas, ivcf, form)
+            _completar_catmat(itens["medicamentos"], municipio)
+            if itens["encaminhamentos"] and lotacao.cbo in tabelas.CBO_SEM_ENCAMINHAMENTO:
+                form.add_error(None, "Encaminhamento é registrado pelo cirurgião-dentista.")
             if acao == "finalizar":
                 if not itens["problemas"]:
                     form.add_error(None, "Para finalizar, avalie ao menos um problema ou condição (CIAP-2 ou CID-10).")
@@ -468,6 +495,11 @@ def atender(request, local, pk):
                         form.add_error(campo, "Obrigatório para finalizar.")
                 if not itens["condutas"]:
                     form.add_error("condutas", "Marque ao menos uma conduta.")
+                for linha in itens["medicamentos"]:
+                    if faltam := forms.faltas_do_medicamento(linha):
+                        form.add_error(None, f"Medicamento {linha['nome']}: informe {', '.join(faltam)}.")
+                if odontologia:
+                    form.faltas()
             if not form.errors:
                 return _gravar(request, form, itens, atendimento, lotacao, acao)
     elif atendimento.situacao != "em_atendimento":
@@ -490,7 +522,7 @@ def atender(request, local, pk):
         "ivcf": ivcf,
         "alergia": alergia,
         "medicamentos_da_rede": Insumo.objects.filter(municipio_id=municipio, categoria="medicamento", ativo=True),
-        "identificacao": [form[n] for n in forms.IDENTIFICACAO],
+        "identificacao": [form[n] for n in forms.IDENTIFICACAO if n in form.fields],
         "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],
     }
     return render(request, "aps/atender.html", contexto | _sumario(pessoa, atendimento.pk))

@@ -1,7 +1,7 @@
 # inovaSUS
 
 Sistema de saúde de código aberto para secretarias municipais (SUS), usado pelo navegador.
-Reúne, num só cadastro, a Atenção Primária (APS), o pronto atendimento e a internação.
+Reúne, num só cadastro, a Atenção Primária (APS) com saúde bucal, a farmácia, o pronto atendimento e a internação.
 
 ## Princípios
 
@@ -10,12 +10,14 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## Situação
 
-**Versão 0.1, em teste. Não use com dados reais de pacientes.**
+**Versão 0.2.0, em teste. Não use com dados reais de pacientes.**
 
 | Ponto | Hoje |
 | --- | --- |
 | Envio de produção ao Ministério da Saúde | Não envia nada |
-| Campos da ficha de atendimento individual do e-SUS APS (LEDI) | 26 de 32 completos (81%) |
+| Campos da ficha de atendimento individual (LEDI APS 8.7.5) | 32 de 35 completos (91%) |
+| Campos da ficha de atendimento odontológico (LEDI APS 8.7.5) | 27 de 29 completos (93%) |
+| Arquivo LEDI para envio ao e-SUS | Ainda não é gerado |
 | gov.br, CadSUS, RNDS e assistente por chave | Preparados, sem teste contra os serviços reais |
 | Revisão humana do código, teste de invasão e relatório de impacto (LGPD) | Pendentes |
 | Piloto em unidade de saúde | Pendente |
@@ -26,6 +28,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 | --- | --- |
 | Cadastros | Cidadão (atende mesmo sem documento), estabelecimento, equipe, profissional, lotação, microárea, domicílio e leitos; importação do XML do CNES |
 | APS | Agenda, lista de atendimento, triagem com risco, prontuário SOAP com CIAP-2, CID-10 e SIGTAP, consumo alimentar, linhas de cuidado, anexos e resumo do cidadão |
+| Saúde bucal | Atendimento odontológico com os campos da ficha, odontograma com CPO-D e histórico |
 | Pronto atendimento | Chegada, classificação em cinco cores, atendimento, observação e desfecho |
 | Internação | Mapa de leitos, admissão, evolução e alta, com contato da UBS após a saída |
 | Farmácia e CAF | Prescrição ligada ao atendimento, dispensação por lote, pedidos das unidades, distribuição e validade |
@@ -36,9 +39,10 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## O que ainda não existe
 
-Receita e atestado, pedido e resultado estruturado de exame, prescrição hospitalar com checagem de
-enfermagem, envio de vacina à RNDS, saúde bucal (odontograma), visita domiciliar, envio à BNAFAR, regulação, AIH,
-assinatura digital ICP-Brasil e uso sem internet. Detalhes em [docs/roteiro.md](docs/roteiro.md).
+Receita e atestado, pedido de exame para o laboratório, prescrição hospitalar com checagem de enfermagem,
+envio de vacina à RNDS, geração do arquivo para o e-SUS, visita domiciliar, atividade coletiva, envio à BNAFAR,
+regulação, AIH, assinatura digital ICP-Brasil e uso sem internet.
+Detalhes em [docs/roteiro.md](docs/roteiro.md).
 
 ## Começar
 
@@ -57,7 +61,7 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 
 | Para quem | Documento |
 | --- | --- |
-| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
+| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
 | Quem instala | [Instalação](docs/instalacao.md), [Atualização 0.2.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
 | Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md) |

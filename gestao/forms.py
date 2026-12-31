@@ -11,7 +11,7 @@ class InsumoForm(forms.ModelForm):
 
     class Meta:
         model = Insumo
-        fields = ["nome", "categoria", "apresentacao", "vacina", "estoque_minimo"]
+        fields = ["nome", "categoria", "apresentacao", "vacina", "catmat", "estoque_minimo"]
 
     def __init__(self, *args, municipio_id, **kwargs):
         super().__init__(*args, **kwargs)
