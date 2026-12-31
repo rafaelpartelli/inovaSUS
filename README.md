@@ -44,6 +44,16 @@ envio de vacina à RNDS, geração do arquivo para o e-SUS, visita domiciliar, a
 regulação, AIH, assinatura digital ICP-Brasil e uso sem internet.
 Detalhes em [docs/roteiro.md](docs/roteiro.md).
 
+## O que ainda não foi testado
+
+| Item | Situação |
+| --- | --- |
+| Montagem das imagens Docker | Fora dos testes automáticos |
+| Restauração da cópia de segurança no Docker | Sem roteiro testado |
+| gov.br, CadSUS, RNDS, centralizadores e assistente por chave | Nunca conectados ao serviço real |
+| Telas | Sem validação por equipe de saúde |
+| Calendário vacinal | Sem revisão de profissional de imunização |
+
 ## Começar
 
 Precisa de um servidor com Docker e Docker Compose.
@@ -62,7 +72,7 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 | Para quem | Documento |
 | --- | --- |
 | Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
-| Quem instala | [Instalação](docs/instalacao.md), [Atualização 0.2.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
+| Quem instala | [Instalação](docs/instalacao.md), [Atualizar para a 0.2.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
 | Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md) |
 | Quem desenvolve | [Desenvolvimento](docs/desenvolvimento.md), [Como contribuir](CONTRIBUTING.md), [Código de conduta](CODE_OF_CONDUCT.md) |

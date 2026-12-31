@@ -5,6 +5,9 @@
 Cirurgia-dentista, técnico e auxiliar em saúde bucal. O sistema reconhece pelo CBO da lotação (famílias 2232 e
 3224) e abre o atendimento com os campos odontológicos.
 
+O perfil é sugerido pelo CBO só para o cirurgião-dentista. **Atenção:** hoje o perfil Cirurgia-dentista é o único
+de saúde bucal e permite prescrever. Não o dê a técnico ou auxiliar em uso real antes de existir um perfil próprio.
+
 ## Passo a passo
 
 1. Abra a lista de atendimento e toque em **Atender**.

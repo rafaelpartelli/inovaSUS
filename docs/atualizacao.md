@@ -4,7 +4,7 @@
 
 Um bloco por vez. Não use `docker compose down -v`: ele apaga o banco.
 
-1. Faça a cópia de segurança.
+1. Faça a [cópia de segurança](instalacao.md#cópia-de-segurança).
 2. Baixe a versão:
 
 ```sh
@@ -53,4 +53,5 @@ atendimento odontológico com odontograma e os campos que faltavam na ficha indi
 | Receita, atestado e assinatura ICP-Brasil | Não feito | Próxima entrega |
 | Funcionamento sem internet | Não feito | Projeto próprio de sincronização |
 | Calendário vacinal | Em uso como apoio | Revisão por profissional de imunização |
+| Restauração da cópia no Docker | Sem roteiro testado | Testar antes de qualquer dado real |
 | Imagem Docker | Não montada nos testes desta versão | Conferir na atualização do servidor |

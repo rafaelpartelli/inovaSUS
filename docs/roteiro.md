@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 0 | Cadastros, acesso e trilha | Núcleo pronto para revisão |
 | 1 | APS: agenda, lista de atendimento, escuta inicial, prontuário (SOAP), visita e saúde bucal | Em andamento: agenda, lista, escuta inicial, prontuário e saúde bucal prontos para revisão |
-| 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | |
+| 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | Cartão de vacina em teste, sem envio |
 | 3 | Farmácia, estoque e BNAFAR | Farmácia, CAF e estoque em teste; BNAFAR sem envio |
 | 4 | Regulação, especializada, SIA, APAC e SISCAN | |
 | 5 | Hospital, SIH, CIHA, urgência e SAMU | Antecipado em parte: pronto atendimento e internação em teste |

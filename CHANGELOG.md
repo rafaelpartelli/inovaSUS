@@ -1,6 +1,6 @@
 # Mudanças
 
-## 0.2.0 (em revisão)
+## 0.2.0 (31/12/2026)
 
 - Cartão de vacina na APS, com calendário de apoio 2026 e baixa no estoque.
 - Estoque e consumo por unidade; capacidade instalada e taxa de ocupação.
@@ -12,7 +12,7 @@
 - Ficha individual: número do prontuário, eMulti, racionalidade, profissional convidado, resultados de exames, OCI, frequência e via de medicamento codificadas e justificativas oficiais para quem não tem CPF.
 - Código CATMAT no cadastro do item, copiado para a prescrição.
 
-## 0.1.0 (não publicada)
+## 0.1.0 (31/12/2026)
 
 - Senha de 6 caracteres e superusuário somente no modo de teste; usuários de teste sem o prefixo "demo.".
 - Leiame, instalação, manual, segurança, contribuição e código de conduta revisados.

@@ -16,7 +16,8 @@ INOVASUS_DB_USUARIO=inovasus_app python manage.py runserver
 
 Usuários de teste e modo de teste: veja [instalacao.md](instalacao.md).
 
-Aplicações: `nucleo` (cadastros, acesso e auditoria), `aps`, `urgencia` e `integracoes`.
+Aplicações: `nucleo` (cadastros, acesso e auditoria), `aps` (inclui saúde bucal), `farmacia` (prescrição,
+dispensação e CAF), `gestao` (vacina, estoque e painéis), `urgencia` e `integracoes`.
 
 Testes: `python manage.py test --noinput`. Eles trocam para o papel restrito do banco, para o isolamento valer como em produção.
 
