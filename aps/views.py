@@ -16,6 +16,7 @@ from nucleo.decoradores import com_permissao, negar
 from nucleo.forms import BuscaForm, JustificativaProntuarioForm
 from nucleo.models import Pessoa
 from nucleo.views import _buscar
+from urgencia.regras import episodios
 
 from . import codigos, forms, linhas, models
 from .assistente import avisos
@@ -323,6 +324,7 @@ def _sumario(pessoa, menos=None, limite=20):
         "problemas": pessoa.problemas.all(),
         "alergias": pessoa.alergias.filter(ativa=True),
         "historico": _historico(pessoa, menos, limite),
+        "episodios": episodios(pessoa),
     }
 
 

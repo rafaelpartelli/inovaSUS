@@ -91,6 +91,18 @@ Fonte: manual do e-SUS APS, "Habilitação do HTTPS".
 Com `INOVASUS_HTTPS=automatico` o certificado é emitido e renovado sozinho. Precisa de IP público,
 domínio apontando para ele e portas 80 e 443 abertas, os mesmos requisitos do manual do PEC.
 
+## Envio de produção a um PEC (ainda desligado)
+
+A API LEDI do e-SUS APS aceita fichas de sistema próprio. O Administrador da Instalação do PEC gera usuário
+e senha; o envio é `POST /api/recebimento/login` e depois `POST /api/v1/recebimento/ficha`, com um arquivo
+`.esus` por ficha. Exige HTTPS no PEC. Não usa contra-chave. Vale para município que mantém um PEC como
+centralizador, e não cobre pronto atendimento hospitalar nem internação.
+
+O PEC também permite abrir um sistema externo pelo menu ou dentro do atendimento, com URL assinada
+(HMAC-SHA256). Não resolve o credenciamento na RNDS.
+
+Fontes: manual do e-SUS APS, "API de transmissão LEDI" e "Sistemas Externos" (2ª versão, 06/11/2026).
+
 ## Assistente
 
 - Lembretes por regra na tela de atendimento, sem serviço externo.

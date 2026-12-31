@@ -6,3 +6,4 @@
     {% for x in problemas %}<p>{{ x.descricao }} <small>{{ x.ciap }} {{ x.cid }} · {{ x.get_situacao_display }}</small></p>{% empty %}<p class="ajuda">Nenhum registrado.</p>{% endfor %}
   </section>
 </div>
+{% if episodios %}{% include "urgencia/episodios.html" %}{% endif %}

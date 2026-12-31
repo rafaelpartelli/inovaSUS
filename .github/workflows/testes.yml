@@ -32,4 +32,4 @@ jobs:
             -c "CREATE ROLE inovasus_app LOGIN PASSWORD 'teste'" -c "GRANT inovasus_app TO inovasus_dono" \
             -c "CREATE DATABASE inovasus OWNER inovasus_dono"
       - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py test nucleo --noinput
+      - run: python manage.py test --noinput

@@ -29,6 +29,10 @@ VER_CADASTROS = tuple(f"{c}.ver" for c in CADASTROS)
 FLUXO = ("lista.ver", "lista.editar", "agenda.ver", "agenda.editar")
 CLINICO = (*FLUXO, "escuta.registrar", "prontuario.ver", "prontuario.registrar")
 
+# Pronto atendimento e internação. Só valem em unidade do tipo certo (conferido em cada tela).
+PORTA = ("urgencia.ver", "urgencia.chegada")
+LEITO_A_LEITO = ("internacao.ver", "internacao.evoluir", "posalta.ver")
+
 PERFIS = {
     "secretario": _perfil(
         "Secretário de Saúde", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True
@@ -52,6 +56,7 @@ PERFIS = {
         "trilha.ver",
         "integracao.ver",
         "configuracao.editar",
+        "leito.editar",
         "microarea.editar",
         exige_segundo_fator=True,
     ),
@@ -71,6 +76,7 @@ PERFIS = {
         "microarea.editar",
         "domicilio.editar",
         "agenda.ver",
+        "leito.editar",
         exige_estabelecimento=True,
     ),
     "medico": _perfil(
@@ -79,6 +85,11 @@ PERFIS = {
         "pessoa.editar",
         "domicilio.ver",
         *CLINICO,
+        *PORTA,
+        "urgencia.classificar",
+        "urgencia.atender",
+        *LEITO_A_LEITO,
+        "internacao.admitir",
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
@@ -88,6 +99,9 @@ PERFIS = {
         "pessoa.editar",
         "domicilio.ver",
         *CLINICO,
+        *PORTA,
+        "urgencia.classificar",
+        *LEITO_A_LEITO,
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
@@ -106,10 +120,11 @@ PERFIS = {
         "pessoa.editar",
         "domicilio.ver",
         *CLINICO,
+        *LEITO_A_LEITO,
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
-    "recepcao": _perfil("Recepção", "pessoa.ver", "pessoa.editar", *FLUXO, exige_estabelecimento=True),
+    "recepcao": _perfil("Recepção", "pessoa.ver", "pessoa.editar", *FLUXO, *PORTA, exige_estabelecimento=True),
     "acs": _perfil(
         "Agente comunitário de saúde",
         "pessoa.ver_microarea",

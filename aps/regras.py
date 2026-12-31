@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from nucleo.acesso import atribuicoes, pode
 from nucleo.models import Lotacao, Profissional
+from urgencia.regras import tem_episodio_aberto
 
 from .models import Atendimento
 
@@ -43,13 +44,11 @@ def ve_prontuario(request, pessoa):
     if pessoa.pk in request.session.get("excecoes_prontuario", []):
         return True
     local = unidade(request.user)
-    return bool(
-        local
-        and pode(request.user, "prontuario.ver")
-        and Atendimento.objects.filter(
-            municipio_id=request.user.municipio_id,
-            estabelecimento=local,
-            pessoa=pessoa,
-            situacao__in=Atendimento.ABERTOS,
-        ).exists()
-    )
+    if not (local and pode(request.user, "prontuario.ver")):
+        return False
+    return Atendimento.objects.filter(
+        municipio_id=request.user.municipio_id,
+        estabelecimento=local,
+        pessoa=pessoa,
+        situacao__in=Atendimento.ABERTOS,
+    ).exists() or tem_episodio_aberto(request.user.municipio_id, local, pessoa)

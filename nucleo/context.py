@@ -19,6 +19,8 @@ def menu(request):
     ativas = atribuicoes(usuario)
     concedidas = set().union(*(PERFIS[a.perfil].permissoes for a in ativas))
     pessoa = concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}
+    local = ativas[0].estabelecimento if len(ativas) == 1 else None
+    tipo = local.tipo if local else ""
     grupos = [
         (
             "Atendimento",
@@ -29,6 +31,15 @@ def menu(request):
                 ("pessoas", "Cidadão", pessoa),
                 ("cadsus", "CadSUS", "pessoa.editar" in concedidas),
                 ("assistente", "Assistente", True),
+            ],
+        ),
+        (
+            "Urgência e internação",
+            [
+                ("urg_painel", "Pronto atendimento", "urgencia.ver" in concedidas and tipo in ("urgencia", "hospital")),
+                ("urg_internacoes", "Internação", "internacao.ver" in concedidas and tipo == "hospital"),
+                ("urg_posalta", "Pós-alta", "posalta.ver" in concedidas and tipo == "ubs"),
+                ("urg_leitos", "Leitos", "leito.editar" in concedidas),
             ],
         ),
         (

@@ -204,3 +204,10 @@ dialog.seletor > input, dialog.seletor > select { width: 100%; margin-bottom: .5
 .sugeridos label { display: block; padding: .2rem 0; }
 .sugeridos input { width: auto; }
 code { overflow-wrap: anywhere; }
+
+/* Classificação de risco do pronto atendimento, cinco níveis. */
+.selo.nivel1 { background: #b42318; color: #fff; }
+.selo.nivel2 { background: #c4520a; color: #fff; }
+.selo.nivel3 { background: #ffd43b; color: #3b2f00; }
+.selo.nivel4 { background: #087f5b; color: #fff; }
+.selo.nivel5 { background: #1c5fc4; color: #fff; }

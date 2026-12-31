@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2>Internação</h2>
+<section class="cartao">
+  <p>Leito {{ i.leito }} · admissão {{ i.admissao|date:"d/m/Y H:i" }} · CID {{ i.cid }}{% if i.alta_em %} · {{ i.get_saida_display }} em {{ i.alta_em|date:"d/m/Y H:i" }}{% endif %}</p>
+  <p>{{ i.motivo|linebreaksbr }}</p>
+  {% if i.alta_em %}<p><strong>Sumário de alta:</strong> {{ i.resumo|linebreaksbr }}</p><p><strong>Para a APS:</strong> {{ i.orientacoes|linebreaksbr }}</p>{% endif %}
+</section>
+{% include "aps/sumario.html" %}
+{% if evolucao %}<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Nova evolução</h2>
+  {% if evolucao.errors %}<p class="aviso">Nada foi gravado. Confira os campos marcados.</p>{% endif %}
+  {{ evolucao.non_field_errors }}{{ evolucao.texto.errors }}<p>{{ evolucao.texto.label_tag }}{{ evolucao.texto }}</p><p>{{ evolucao.prescricao.label_tag }}{{ evolucao.prescricao }}</p>
+  <details{% if evolucao.errors %} open{% endif %}><summary>Sinais vitais e medidas</summary><div class="grade">{% for campo in evolucao %}{% if campo.name != "texto" and campo.name != "prescricao" %}{% include "aps/campo.html" %}{% endif %}{% endfor %}</div></details>
+  <button name="acao" value="evoluir">Registrar evolução</button>
+</form>{% endif %}
+<h2>Evoluções</h2>
+{% for e in evolucoes %}<article class="cartao"><p><strong>{{ e.criado_em|date:"d/m/Y H:i" }}</strong> · {{ e.profissional }} (CBO {{ e.cbo }})</p>
+  <p>{% if e.pa_sistolica %}PA {{ e.pa_sistolica }}/{{ e.pa_diastolica }} · {% endif %}{% if e.temperatura %}{{ e.temperatura }} °C · {% endif %}{% if e.saturacao %}SatO₂ {{ e.saturacao }}%{% endif %}</p>
+  <p>{{ e.texto|linebreaksbr }}</p>{% if e.prescricao %}<p><strong>Prescrição:</strong> {{ e.prescricao|linebreaksbr }}</p>{% endif %}</article>
+{% empty %}<p class="ajuda">Nenhuma evolução registrada.</p>{% endfor %}
+{% if alta %}<details class="cartao"{% if alta.errors %} open{% endif %}><summary>Dar alta</summary><form method="post" novalidate>{% csrf_token %}{{ alta.as_p }}<button name="acao" value="alta">Confirmar alta</button></form></details>{% endif %}
+<script src="{% static 'aps/codigos.js' %}" defer></script>
+{% endblock %}

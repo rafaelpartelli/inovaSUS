@@ -9,6 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from nucleo import models
 from nucleo.tenant import contexto_municipio
+from urgencia.models import Leito
 
 
 def cpf_ficticio(semente):
@@ -65,6 +66,35 @@ def equipe_clinica(municipio, senha):
     return criados
 
 
+def hospital(municipio, senha):
+    """Hospital fictício com leitos, médico e enfermeira de plantão."""
+    unidade, _ = models.Estabelecimento.objects.get_or_create(
+        municipio=municipio, cnes="0000002", defaults={"nome": "Hospital Municipal Fictício", "tipo": "hospital"}
+    )
+    for nome, setor in [("101", "clinica"), ("102", "clinica"), ("201", "pediatrica"), ("301", "obstetrica")]:
+        Leito.objects.get_or_create(municipio=municipio, estabelecimento=unidade, nome=nome, defaults={"setor": setor})
+    criados = []
+    for n, (login, nome, perfil, cbo) in enumerate(
+        [
+            ("demo.plantao", "Plantonista Exemplo", "medico", "225125"),
+            ("demo.triagem", "Enfermeiro de Triagem Exemplo", "enfermagem", "223505"),
+        ],
+        start=4,
+    ):
+        if models.Usuario.objects.filter(username=login).exists():
+            continue
+        profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
+        models.Lotacao.objects.create(
+            profissional=profissional, estabelecimento=unidade, cbo=cbo, carga_horaria=24, municipio=municipio
+        )
+        usuario = models.Usuario.objects.create_user(
+            username=login, password=senha, municipio=municipio, profissional_id_ref=profissional.pk
+        )
+        models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, estabelecimento=unidade, municipio=municipio)
+        criados.append(login)
+    return criados
+
+
 class Command(BaseCommand):
     help = "Cria dados fictícios (somente com INOVASUS_DEBUG=1)."
 
@@ -81,7 +111,7 @@ class Command(BaseCommand):
         if not novo:
             # Instalação anterior: acrescenta só o que a APS precisa, sem mexer no resto.
             with contexto_municipio(municipio.pk):
-                criados = equipe_clinica(municipio, senha)
+                criados = equipe_clinica(municipio, senha) + hospital(municipio, senha)
             self.stdout.write(f"Usuários clínicos criados: {', '.join(criados) or 'nenhum, já existiam'}")
             return
         with contexto_municipio(municipio.pk):
@@ -132,7 +162,8 @@ class Command(BaseCommand):
                     **comum,
                 )
             equipe_clinica(municipio, senha)
+            hospital(municipio, senha)
         self.stdout.write(
             "Dados fictícios criados. Usuários: demo.ti, demo.secretario, demo.recepcao, "
-            "demo.acs, demo.medico, demo.enfermagem"
+            "demo.acs, demo.medico, demo.enfermagem, demo.plantao, demo.triagem"
         )

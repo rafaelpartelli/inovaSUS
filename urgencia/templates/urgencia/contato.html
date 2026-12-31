@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<section class="cartao"><h2>Orientações recebidas</h2>
+  <p>Saída em {{ x.fim|date:"d/m/Y H:i" }} · {{ x.item.estabelecimento.nome }} · CID {{ x.cid }}</p>
+  <p>{{ x.item.orientacoes|linebreaksbr|default:"Sem orientações registradas." }}</p>
+</section>
+<form method="post" class="cartao" novalidate>{% csrf_token %}{{ form.as_p }}<button>Registrar contato</button></form>
+{% endblock %}

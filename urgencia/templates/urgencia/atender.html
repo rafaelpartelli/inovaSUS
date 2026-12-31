@@ -1,0 +1,18 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2>Pronto atendimento</h2>
+<section class="cartao">
+  <p><span class="selo nivel{{ passagem.classificacao }}">{{ passagem.get_classificacao_display|default:"sem classificação" }}</span> Chegada {{ passagem.chegada|date:"d/m H:i" }} · {{ passagem.get_meio_display }}</p>
+  {% if passagem.queixa %}<p><strong>Queixa:</strong> {{ passagem.queixa }}</p>{% endif %}
+  <p>{% if passagem.pa_sistolica %}PA {{ passagem.pa_sistolica }}/{{ passagem.pa_diastolica }} · {% endif %}{% if passagem.frequencia_cardiaca %}FC {{ passagem.frequencia_cardiaca }} · {% endif %}{% if passagem.frequencia_respiratoria %}FR {{ passagem.frequencia_respiratoria }} · {% endif %}{% if passagem.temperatura %}{{ passagem.temperatura }} °C · {% endif %}{% if passagem.saturacao %}SatO₂ {{ passagem.saturacao }}% · {% endif %}{% if passagem.glicemia %}glicemia {{ passagem.glicemia }}{% endif %}</p>
+</section>
+{% include "aps/sumario.html" %}
+<form method="post" class="cartao" novalidate>{% csrf_token %}
+  {% if form.errors %}<p class="aviso">Nada foi gravado. Confira os campos marcados.</p>{% endif %}
+  {{ form.as_p }}<button>Registrar</button>
+</form>
+<details class="cartao"><summary>Histórico na APS ({{ historico|length }})</summary>{% include "aps/historico.html" %}</details>
+<script src="{% static 'aps/codigos.js' %}" defer></script>
+{% endblock %}
