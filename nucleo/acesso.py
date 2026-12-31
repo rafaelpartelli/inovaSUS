@@ -7,6 +7,7 @@ a própria microárea. Exceções exigem justificativa e ficam na trilha.
 from copy import copy
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
@@ -135,10 +136,19 @@ PERFIS = {
     ),
 }
 
+# Só para testar telas e configurações: vale apenas no modo de teste e no município fictício.
+SUPERUSUARIO = "superusuario"
+MUNICIPIO_FICTICIO = "0000001"
+PERFIS[SUPERUSUARIO] = Perfil(
+    "Superusuário (teste)",
+    frozenset().union(*(p.permissoes for p in PERFIS.values())),
+    exige_segundo_fator=True,
+)
+
 # Local de trabalho de quem ainda não tem unidade fixa (sem vínculo do CNES).
 AREAS = {"aps": ("APS", ("ubs",)), "hospital": ("PS/Hospital", ("urgencia", "hospital"))}
 
-ESCOLHAS_PERFIL = [(chave, p.nome) for chave, p in PERFIS.items()]
+ESCOLHAS_PERFIL = [(chave, p.nome) for chave, p in PERFIS.items() if chave != SUPERUSUARIO]
 
 
 def atribuicoes_vigentes(usuario):
@@ -158,14 +168,18 @@ def atribuicoes_vigentes(usuario):
     for a in ativas.select_related("estabelecimento").order_by("pk"):
         if a.perfil not in PERFIS:
             continue
-        a.livre = bool(a.area) and not a.estabelecimento_id and PERFIS[a.perfil].exige_estabelecimento
+        superusuario = a.perfil == SUPERUSUARIO
+        if superusuario and not (settings.SENHA_TESTE and a.municipio.ibge == MUNICIPIO_FICTICIO):
+            continue
+        # O superusuário vale para o município todo e escolhe qualquer unidade para ver as telas dela.
+        a.livre = superusuario or (bool(a.area) and not a.estabelecimento_id and PERFIS[a.perfil].exige_estabelecimento)
         if not a.livre:
             a.chave = str(a.pk)
             opcoes.append(a)
             continue
-        unidades = Estabelecimento.objects.filter(
-            municipio_id=usuario.municipio_id, ativo=True, tipo__in=AREAS[a.area][1]
-        ).order_by("nome")
+        unidades = Estabelecimento.objects.filter(municipio_id=usuario.municipio_id, ativo=True).order_by("nome")
+        if not superusuario:
+            unidades = unidades.filter(tipo__in=AREAS[a.area][1])
         for unidade in unidades:
             opcao = copy(a)
             opcao._state = copy(a._state)

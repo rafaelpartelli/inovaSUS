@@ -18,6 +18,8 @@ Usuários de teste (só no município fictício): `admin`, `gestor`, `acs` e, po
 
 Na fase de teste, `INOVASUS_SENHA_TESTE=1` aceita senha de 6 dígitos. Recepção, gerente, planejamento, coordenação e agente comunitário entram sem autenticador, por isso use só dados fictícios e deixe a variável vazia no uso real. Rodar `dados_ficticios` de novo troca a senha dos usuários de demonstração.
 
+O `superusuario` abre todas as telas e configurações, para teste. Ele só é criado e só funciona com `INOVASUS_SENHA_TESTE=1` e no município fictício, exige autenticador, não pode ser concedido pela tela e suas ações ficam na auditoria.
+
 Testes: `python manage.py test --noinput`. Eles trocam para o papel restrito do banco, para o isolamento valer como em produção.
 
 ## Tabela nova

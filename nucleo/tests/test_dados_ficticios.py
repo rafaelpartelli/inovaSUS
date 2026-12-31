@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 
 from nucleo import models
+from nucleo.acesso import ESCOLHAS_PERFIL, PERFIS, atribuicoes_vigentes
 
 SENHA = "senha-ficticia-bem-longa"
 
@@ -26,3 +27,18 @@ class UsuariosDeTesteTest(TestCase):
         self.assertTrue(medico.check_password("outra-senha-ficticia-longa"))
         self.assertTrue(models.Usuario.objects.filter(username="acs").exists())
         self.assertFalse(models.Usuario.objects.filter(username__startswith="demo.").exists())
+
+    def test_superusuario_so_no_modo_de_teste(self):
+        with override_settings(SENHA_TESTE=False):
+            self.rodar()
+        self.assertFalse(models.Usuario.objects.filter(username="superusuario").exists())
+        with override_settings(SENHA_TESTE=True):
+            self.rodar()
+            usuario = models.Usuario.objects.get(username="superusuario")
+            opcoes = atribuicoes_vigentes(usuario)
+            self.assertEqual({a.estabelecimento.tipo for a in opcoes}, {"ubs", "hospital"})
+            for permissao in ("configuracao.editar", "urgencia.atender", "prontuario.registrar", "trilha.ver"):
+                self.assertIn(permissao, PERFIS["superusuario"].permissoes)
+        with override_settings(SENHA_TESTE=False):
+            self.assertEqual(atribuicoes_vigentes(usuario), [])
+        self.assertNotIn("superusuario", dict(ESCOLHAS_PERFIL))

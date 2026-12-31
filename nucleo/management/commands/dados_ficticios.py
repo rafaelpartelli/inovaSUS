@@ -52,7 +52,7 @@ USUARIOS_DEMO = [
     ("gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
     ("gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
 ]
-CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional")
+CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional", "superusuario")
 
 
 def trocar_senha(usuario, senha):
@@ -78,6 +78,8 @@ def usuarios_demo(municipio, senha):
     agente = models.Profissional.objects.filter(municipio=municipio, nome="Agente Exemplo").first()
     criados, preservados = [], []
     lista = USUARIOS_DEMO + ([("acs", "Agente Comunitário Exemplo", "acs", "aps", "")] if agente else [])
+    if settings.SENHA_TESTE:
+        lista = [*lista, ("superusuario", "Superusuário de Teste", "superusuario", "", "225142")]
     for n, (login, nome, perfil, area, cbo) in enumerate(lista, start=20):
         existente = models.Usuario.objects.filter(username__iexact=login).first()
         if existente:
