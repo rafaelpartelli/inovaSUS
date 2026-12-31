@@ -20,7 +20,15 @@ def menu(request):
     concedidas = set().union(*(PERFIS[a.perfil].permissoes for a in ativas))
     pessoa = concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}
     grupos = [
-        ("Atendimento", [("inicio", "Início", True), ("pessoas", "Cidadão", pessoa)]),
+        (
+            "Atendimento",
+            [
+                ("inicio", "Início", True),
+                ("aps_lista", "Lista de atendimento", "lista.ver" in concedidas),
+                ("aps_agenda", "Agenda", "agenda.ver" in concedidas),
+                ("pessoas", "Cidadão", pessoa),
+            ],
+        ),
         (
             "Território e rede",
             [(rota, rotulo, f"{rota}.ver" in concedidas) for rota, rotulo in CADASTROS_NO_MENU],
@@ -49,6 +57,9 @@ def menu(request):
     return {
         "menu": menu,
         "secao": secao,
+        "pode_prontuario": "prontuario.ver" in concedidas,
+        "pode_listar": "lista.editar" in concedidas,
+        "pode_agendar": "agenda.editar" in concedidas,
         "pode_criar_cidadao": "pessoa.editar" in concedidas,
         "perfis_do_usuario": ", ".join(sorted({PERFIS[a.perfil].nome for a in ativas})),
         "lotacao_atual": ativas[0].estabelecimento if len(ativas) == 1 else None,

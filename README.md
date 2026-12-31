@@ -2,7 +2,7 @@
 
 Sistema público de saúde de código aberto para secretarias municipais (SUS). Funciona no navegador.
 
-**Situação:** versão 0.1, Fase 0 (núcleo). Ainda **não** está liberado para dados reais de pacientes e **não** envia informação ao Ministério da Saúde.
+**Situação:** versão 0.1, Fase 0 (núcleo) e início da Fase 1 (agenda, lista de atendimento, escuta inicial e prontuário). Ainda **não** está liberado para dados reais de pacientes e **não** envia informação ao Ministério da Saúde.
 
 ## O que já faz
 

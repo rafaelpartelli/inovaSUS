@@ -95,3 +95,22 @@ dd { margin: 0; overflow-wrap: anywhere; }
   .entrada { grid-template-columns: 1fr; margin: 0 auto; }
   main { padding: 1rem; }
 }
+
+.filtro { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.filtro input { width: auto !important; flex: 0 1 22rem; }
+.linha-adicionar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--linha); }
+.linha-adicionar select { width: auto; }
+.acoes { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.acoes form { margin: 0; }
+td .botao, td button { padding: .3rem .7rem; font-size: .88rem; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 1rem; }
+.grade .inteira { grid-column: 1 / -1; }
+textarea { width: 100%; padding: .55rem .7rem; border: 1px solid #8a94a3; border-radius: 8px; font: inherit; }
+.soap label { color: var(--azul2); }
+.alerta { border-left: 4px solid #c0262f; }
+.adendo { border-top: 1px dashed var(--linha); padding-top: .5rem; }
+.risco1 { background: #c0262f; color: #fff; }
+.risco2 { background: #ffd43b; color: #3d2f00; }
+.risco3 { background: #00875a; color: #fff; }
+.risco4 { background: #0b63a8; color: #fff; }
+summary { cursor: pointer; font-weight: 600; }

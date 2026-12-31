@@ -14,6 +14,19 @@
 | Isolamento entre municípios | LGPD; descentralização | migração 0002 | `Isolamento.*` | não se aplica |
 | Trilha de leitura e escrita | LGPD | `RegistroAuditoria` | `Trilha.*` | não se aplica |
 
+## APS (Fase 1)
+
+| Requisito | Base | Onde está | Teste | Envio |
+| --- | --- | --- | --- | --- |
+| Acolhimento com classificação de risco | PNAB; Caderno de Atenção Básica 28 | `aps.EscutaInicial` | `test_fluxo_da_chegada_ao_prontuario` | Siaps (ainda não) |
+| Prontuário SOAP com CIAP-2 e CID-10 | Registro clínico orientado por problemas; e-SUS APS | `aps.Registro` | idem | Siaps (ainda não) |
+| Registro finalizado não se altera | Lei 13.787/2018 | gatilho no banco | `test_texto_cifrado_e_registro_finalizado_imutavel` | não se aplica |
+| Sigilo do prontuário | LGPD; sigilo profissional | `acesso.py`, `aps/regras.py` | `test_quem_nao_ve_dado_clinico` | não se aplica |
+
+Metas propostas da APS, em 30 dias: 95% de quem aguardou com atendimento concluído, 90% da demanda espontânea com classificação de risco e 85% de comparecimento na agenda.
+
+As bases normativas desta tabela ainda não foram conferidas em fonte oficial (portão G0).
+
 ## Metas do painel (propostas, sem linha de base)
 
 CPF 95%, CNS 90%, raça/cor 95%, domicílio 90%, profissionais com lotação 100%, equipes com profissional 100%, microáreas com agente 100%.

@@ -17,6 +17,18 @@ O menu do seu nome, no alto à direita, tem a troca de lotação, a alteração 
 - Sem CPF, informe o motivo. O atendimento não é negado e o cadastro recebe prazo de um ano para regularizar.
 - O agente comunitário vê a própria microárea. Para abrir outro cadastro, informa o documento exato e justifica.
 
+## Atendimento na unidade (APS)
+
+1. A recepção busca o cidadão e adiciona à lista de atendimento, ou clica em "Chegou" na agenda do dia.
+2. Enfermagem ou médico faz a escuta inicial: queixa, classificação de risco e sinais vitais.
+3. Em "Atender", o profissional vê alergias, problemas e atendimentos anteriores e registra no formato SOAP.
+4. "Salvar rascunho" guarda sem encerrar. "Finalizar" exige avaliação (ou código) e conduta. Depois disso o registro não muda: use adendo.
+5. Quem sai antes é marcado como "Não aguardou".
+
+Para agendar, abra a ficha do cidadão e use "Agendar consulta". O prontuário abre direto enquanto há atendimento aberto na sua unidade. Fora disso, o sistema pede justificativa e grava na trilha.
+
+Ainda não há prescrição, atestado, pedido de exame, assinatura ICP-Brasil nem envio ao Ministério. Não substitui o e-SUS PEC.
+
 ## Primeiros passos do município
 
 A TI cria, nesta ordem: estabelecimentos, equipes, profissionais, lotações e usuários. A coordenação ou o gerente cria microáreas e domicílios. Para um agente comunitário, ligue o usuário ao cadastro de profissional e à microárea.
@@ -30,7 +42,8 @@ A TI cria, nesta ordem: estabelecimentos, equipes, profissionais, lotações e u
 | Gerente de unidade | Rede | Lotações, microáreas e domicílios da unidade |
 | TI e proteção de dados | Rede, usuários e trilha | Cadastros de rede e acessos; não abre cadastro de cidadão |
 | Auditoria | Painel, rede e trilha | Abre cadastro somente com justificativa |
-| Médico, Enfermagem, Recepção | Cidadãos | Cadastra e atualiza |
+| Médico e Enfermagem | Cidadãos, agenda, lista e prontuário | Escuta inicial, atendimento SOAP, problemas e alergias |
+| Recepção | Cidadãos, agenda e lista, sem dado clínico | Cadastra, agenda e organiza a fila |
 | Agente comunitário | Própria microárea | Cadastra e atualiza |
 
 ## Cópia de segurança

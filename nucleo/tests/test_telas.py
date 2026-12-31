@@ -168,6 +168,7 @@ class Cadastros(Base):
                 "senha": SENHA,
                 "perfil": "medico",
                 "estabelecimento": self.a["ubs"].pk,
+                "profissional": self.a["agente"].pk,
             },
         )
         self.assertEqual(r.status_code, 302)

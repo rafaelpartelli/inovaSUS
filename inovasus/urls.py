@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from nucleo import views
 from nucleo.api import api
@@ -21,6 +21,7 @@ urlpatterns = [
     path("usuarios/<int:pk>/encerrar/", views.encerrar_acesso, name="encerrar_acesso"),
     path("auditoria/", views.trilha, name="trilha"),
     path("api/v1/", api.urls),
+    path("aps/", include("aps.urls")),
 ]
 for nome, rota in {
     "estabelecimento": "estabelecimentos",

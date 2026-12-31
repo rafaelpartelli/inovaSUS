@@ -1,0 +1,16 @@
+{% for r in historico %}
+<article class="cartao">
+  <h3>{{ r.finalizado_em|date:"d/m/Y H:i" }} · {{ r.atendimento.estabelecimento.nome }} · {{ r.profissional }} (CBO {{ r.cbo }})</h3>
+  <dl>
+    <dt>S</dt><dd>{{ r.subjetivo|linebreaksbr|default:"" }}</dd>
+    <dt>O</dt><dd>{{ r.objetivo|linebreaksbr|default:"" }}</dd>
+    <dt>A</dt><dd>{{ r.avaliacao|linebreaksbr }} {{ r.ciap }} {{ r.cid }}</dd>
+    <dt>P</dt><dd>{{ r.plano|linebreaksbr|default:"" }}</dd>
+    <dt>Conduta</dt><dd>{{ r.get_conduta_display }}</dd>
+  </dl>
+  {% for x in r.adendos.all %}<p class="adendo"><strong>Adendo {{ x.criado_em|date:"d/m/Y H:i" }}, {{ x.profissional }}:</strong> {{ x.texto|linebreaksbr }}</p>{% endfor %}
+  {% if pode_adendo and r.profissional_id == request.user.profissional_id_ref %}
+  <details><summary>Incluir adendo</summary><form method="post" action="{% url 'aps_adendo' r.pk %}">{% csrf_token %}{{ adendo.as_p }}<button class="secundario">Gravar adendo</button></form></details>
+  {% endif %}
+</article>
+{% empty %}<p class="ajuda">Nenhum atendimento anterior finalizado.</p>{% endfor %}

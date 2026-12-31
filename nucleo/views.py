@@ -121,7 +121,12 @@ def escolher_acesso(request):
 def inicio(request):
     """Menu rápido do perfil e, para a gestão, a qualidade do cadastro."""
     linhas = indicadores.qualidade_do_cadastro(request.user.municipio_id) if pode(request.user, "painel.ver") else []
-    return render(request, "nucleo/inicio.html", {"indicadores": linhas})
+    contexto = {"indicadores": linhas}
+    if linhas:
+        from aps.indicadores import acesso_e_fluxo
+
+        contexto["fluxo"], contexto["espera"] = acesso_e_fluxo(request.user.municipio_id)
+    return render(request, "nucleo/inicio.html", contexto)
 
 
 @conectado

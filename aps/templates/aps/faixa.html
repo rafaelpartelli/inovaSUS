@@ -1,0 +1,4 @@
+<section class="faixa" aria-label="Identificação do cidadão">
+  <h1>{{ p }}</h1>
+  <span>{% if p.idade is not None %}{{ p.idade }} anos · {% endif %}{{ p.get_sexo_display }} · CNS {{ p.cns|default:"não informado" }} · Mãe: {{ p.nome_mae|default:"não informado" }}</span>
+</section>

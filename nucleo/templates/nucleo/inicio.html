@@ -10,16 +10,9 @@
 {% if indicadores %}
 <h2>Qualidade do cadastro</h2>
 <p class="ajuda">Metas propostas, a validar com a linha de base do município. Sem cadastro certo, a produção enviada ao Ministério é rejeitada.</p>
-<div class="cartoes">
-  {% for i in indicadores %}
-  <article class="cartao indicador {% if i.percentual is not None %}{% if i.atingiu %}bom{% else %}ruim{% endif %}{% endif %}">
-    <h3>{{ i.nome }}</h3>
-    <p class="numero">{% if i.percentual is None %}sem dados{% else %}{{ i.percentual }}%{% endif %}</p>
-    <progress max="100" value="{{ i.percentual|default_if_none:0|stringformat:'s' }}" aria-label="{{ i.nome }}"></progress>
-    <p>{{ i.numerador }} de {{ i.denominador }} · meta {{ i.meta }}%</p>
-    {% if i.percentual is None %}<span class="selo">A medir</span>{% elif i.atingiu %}<span class="selo bom">Atingida</span>{% else %}<span class="selo ruim">Abaixo da meta</span>{% endif %}
-  </article>
-  {% endfor %}
-</div>
+{% include "nucleo/cartoes_indicadores.html" %}
+<h2>APS nos últimos 30 dias</h2>
+<p class="ajuda">Metas propostas. Espera média até o atendimento: {% if espera is None %}sem dados{% else %}{{ espera }} min{% endif %}.</p>
+{% include "nucleo/cartoes_indicadores.html" with indicadores=fluxo %}
 {% endif %}
 {% endblock %}

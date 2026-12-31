@@ -126,6 +126,6 @@ class UsuarioForm(forms.Form):
             atribuicao.clean()
         except forms.ValidationError as erro:
             self.add_error(None, erro.messages)
-        if dados.get("perfil") == "acs" and not dados.get("profissional"):
-            self.add_error("profissional", "O agente precisa estar ligado ao cadastro de profissional.")
+        if dados.get("perfil") in ("acs", "medico", "enfermagem") and not dados.get("profissional"):
+            self.add_error("profissional", "Este perfil precisa estar ligado ao cadastro de profissional.")
         return dados

@@ -25,6 +25,10 @@ def _perfil(nome, *permissoes, **opcoes):
 CADASTROS = ("estabelecimento", "equipe", "profissional", "lotacao", "microarea", "domicilio")
 VER_CADASTROS = tuple(f"{c}.ver" for c in CADASTROS)
 
+# Recepção organiza o fluxo e não vê dado clínico.
+FLUXO = ("lista.ver", "lista.editar", "agenda.ver", "agenda.editar")
+CLINICO = (*FLUXO, "escuta.registrar", "prontuario.ver", "prontuario.registrar")
+
 PERFIS = {
     "secretario": _perfil("Secretário de Saúde", "painel.ver", *VER_CADASTROS, exige_segundo_fator=True),
     "planejamento": _perfil("Planejamento", "painel.ver", *VER_CADASTROS),
@@ -61,20 +65,28 @@ PERFIS = {
         "lotacao.editar",
         "microarea.editar",
         "domicilio.editar",
+        "agenda.ver",
         exige_estabelecimento=True,
     ),
     "medico": _perfil(
-        "Médico", "pessoa.ver", "pessoa.editar", "domicilio.ver", exige_segundo_fator=True, exige_estabelecimento=True
+        "Médico",
+        "pessoa.ver",
+        "pessoa.editar",
+        "domicilio.ver",
+        *CLINICO,
+        exige_segundo_fator=True,
+        exige_estabelecimento=True,
     ),
     "enfermagem": _perfil(
         "Enfermagem",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",
+        *CLINICO,
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
-    "recepcao": _perfil("Recepção", "pessoa.ver", "pessoa.editar", exige_estabelecimento=True),
+    "recepcao": _perfil("Recepção", "pessoa.ver", "pessoa.editar", *FLUXO, exige_estabelecimento=True),
     "acs": _perfil(
         "Agente comunitário de saúde",
         "pessoa.ver_microarea",

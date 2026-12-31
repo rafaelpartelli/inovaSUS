@@ -34,6 +34,37 @@ NOMES = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fábio", "Gilda", "Heitor", 
 SOBRENOMES = ["Exemplo", "Modelo", "Teste", "Amostra", "Ensaio"]
 
 
+def equipe_clinica(municipio, senha):
+    """Médico e enfermeira fictícios, com lotação na UBS, para a APS."""
+    ubs = models.Estabelecimento.objects.get(municipio=municipio, cnes="0000001")
+    equipe = models.Equipe.objects.filter(municipio=municipio, estabelecimento=ubs).first()
+    criados = []
+    for n, (login, nome, perfil, cbo) in enumerate(
+        [
+            ("demo.medico", "Médico Exemplo", "medico", "225142"),
+            ("demo.enfermagem", "Enfermeira Exemplo", "enfermagem", "223565"),
+        ],
+        start=2,
+    ):
+        if models.Usuario.objects.filter(username=login).exists():
+            continue
+        profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
+        models.Lotacao.objects.create(
+            profissional=profissional,
+            estabelecimento=ubs,
+            equipe=equipe,
+            cbo=cbo,
+            carga_horaria=40,
+            municipio=municipio,
+        )
+        usuario = models.Usuario.objects.create_user(
+            username=login, password=senha, municipio=municipio, profissional_id_ref=profissional.pk
+        )
+        models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, estabelecimento=ubs, municipio=municipio)
+        criados.append(login)
+    return criados
+
+
 class Command(BaseCommand):
     help = "Cria dados fictícios (somente com INOVASUS_DEBUG=1)."
 
@@ -48,7 +79,11 @@ class Command(BaseCommand):
             ibge="0000001", defaults={"nome": "Vila Fictícia", "uf": "ZZ"}
         )
         if not novo:
-            raise CommandError("Os dados fictícios já foram carregados.")
+            # Instalação anterior: acrescenta só o que a APS precisa, sem mexer no resto.
+            with contexto_municipio(municipio.pk):
+                criados = equipe_clinica(municipio, senha)
+            self.stdout.write(f"Usuários clínicos criados: {', '.join(criados) or 'nenhum, já existiam'}")
+            return
         with contexto_municipio(municipio.pk):
             comum = {"municipio": municipio}
             ubs = models.Estabelecimento.objects.create(cnes="0000001", nome="UBS Centro Fictícia", tipo="ubs", **comum)
@@ -96,4 +131,8 @@ class Command(BaseCommand):
                     estabelecimento=ubs if perfil in ("recepcao", "acs") else None,
                     **comum,
                 )
-        self.stdout.write("Dados fictícios criados. Usuários: demo.ti, demo.secretario, demo.recepcao, demo.acs")
+            equipe_clinica(municipio, senha)
+        self.stdout.write(
+            "Dados fictícios criados. Usuários: demo.ti, demo.secretario, demo.recepcao, "
+            "demo.acs, demo.medico, demo.enfermagem"
+        )

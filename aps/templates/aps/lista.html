@@ -1,0 +1,42 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Lista de atendimento</h1>
+<form class="filtro"><label for="dia">Dia</label> <input type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}"> <button class="secundario">Ver</button></form>
+{% if pode_editar %}
+<section class="cartao">
+  <form method="post" action="{% url 'aps_lista' %}" class="filtro">{% csrf_token %}{{ busca.q.label_tag }} {{ busca.q }} <button>Buscar cidadão</button></form>
+  {% if encontrados %}
+    {% for p in encontrados %}
+    <form method="post" action="{% url 'aps_adicionar' %}" class="linha-adicionar">{% csrf_token %}<input type="hidden" name="pessoa" value="{{ p.pk }}">
+      <span><strong>{{ p }}</strong> · {{ p.nascimento|date:"d/m/Y"|default:"sem data" }}</span>
+      <select name="servico" aria-label="Tipo de serviço">{% for v, r in servicos %}<option value="{{ v }}"{% if v == "demanda" %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <button>Adicionar à lista</button>
+    </form>
+    {% endfor %}
+  {% elif encontrados is not None %}<p>Nenhum cadastro encontrado. <a href="{% url 'pessoa_nova' %}">Novo cidadão</a></p>{% endif %}
+</section>
+{% endif %}
+{% if linhas %}
+<div class="rolagem"><table>
+  <thead><tr><th>Chegada</th><th>Cidadão</th><th>Serviço</th><th>Risco</th><th>Situação</th><th>Profissional</th><th>Ações</th></tr></thead>
+  <tbody>{% for a in linhas %}<tr>
+    <td>{{ a.chegada|date:"H:i" }}</td>
+    <td><a href="{% url 'pessoa' a.pessoa.pk %}">{{ a.pessoa }}</a>{% if a.pessoa.idade is not None %} <small>{{ a.pessoa.idade }} anos</small>{% endif %}</td>
+    <td>{{ a.get_servico_display }}</td>
+    <td>{% if a.escuta %}<span class="selo risco{{ a.escuta.risco }}">{{ a.escuta.get_risco_display }}</span>{% endif %}</td>
+    <td>{{ a.get_situacao_display }}</td>
+    <td>{{ a.profissional|default:"" }}</td>
+    <td class="acoes">
+      {% if a.aberto %}
+        {% if pode_escutar and a.situacao != "em_atendimento" %}<a class="botao secundario" href="{% url 'aps_escuta' a.pk %}">Escuta</a>{% endif %}
+        {% if pode_atender %}<a class="botao" href="{% url 'aps_atender' a.pk %}">Atender</a>{% endif %}
+        {% if pode_editar and a.situacao != "em_atendimento" %}
+        <form method="post" action="{% url 'aps_retirar' a.pk 'nao_aguardou' %}">{% csrf_token %}<button class="discreto">Não aguardou</button></form>
+        <form method="post" action="{% url 'aps_retirar' a.pk 'cancelado' %}">{% csrf_token %}<button class="discreto">Cancelar</button></form>
+        {% endif %}
+      {% endif %}
+    </td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>Ninguém na lista neste dia.</p>{% endif %}
+{% endblock %}

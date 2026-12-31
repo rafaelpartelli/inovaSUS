@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+{% if escuta %}
+<p class="cartao"><span class="selo risco{{ escuta.risco }}">{{ escuta.get_risco_display }}</span>
+  <strong>Escuta:</strong> {{ escuta.queixa }}
+  {% if escuta.pa_sistolica %} · PA {{ escuta.pa_sistolica }}/{{ escuta.pa_diastolica|default:"?" }}{% endif %}{% if escuta.frequencia_cardiaca %} · FC {{ escuta.frequencia_cardiaca }}{% endif %}{% if escuta.frequencia_respiratoria %} · FR {{ escuta.frequencia_respiratoria }}{% endif %}{% if escuta.temperatura %} · {{ escuta.temperatura }} °C{% endif %}{% if escuta.saturacao %} · SatO₂ {{ escuta.saturacao }}%{% endif %}{% if escuta.glicemia %} · Glicemia {{ escuta.glicemia }}{% endif %}{% if escuta.peso %} · {{ escuta.peso }} kg{% endif %}{% if escuta.altura %} · {{ escuta.altura }} cm{% endif %}
+</p>
+{% endif %}
+{% include "aps/sumario.html" %}
+<form method="post" class="cartao soap" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}<p>{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</p>{% endfor %}
+  <button name="acao" value="salvar" class="secundario">Salvar rascunho</button>
+  <button name="acao" value="finalizar">Finalizar atendimento</button>
+  <p class="ajuda">Depois de finalizado, o registro não é alterado. Correções entram como adendo. A assinatura digital ICP-Brasil ainda não está disponível.</p>
+</form>
+<div class="cartoes">
+  <details class="cartao"{% if novos.problema.errors %} open{% endif %}><summary>Incluir problema ou condição</summary><form method="post" novalidate>{% csrf_token %}{{ novos.problema.as_p }}<button name="acao" value="problema" class="secundario">Incluir</button></form></details>
+  <details class="cartao"{% if novos.alergia.errors %} open{% endif %}><summary>Incluir alergia</summary><form method="post" novalidate>{% csrf_token %}{{ novos.alergia.as_p }}<button name="acao" value="alergia" class="secundario">Incluir</button></form></details>
+</div>
+<p class="ajuda">Salve o rascunho antes de incluir problema ou alergia, para não perder o texto.</p>
+<h2>Atendimentos anteriores</h2>
+{% include "aps/historico.html" %}
+{% endblock %}
