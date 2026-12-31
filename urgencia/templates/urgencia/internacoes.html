@@ -18,5 +18,5 @@
   <thead><tr><th>Leito</th><th>Cidadão</th><th>CID</th><th>Dias</th><th></th></tr></thead>
   <tbody>{% for i in linhas %}<tr><td>{{ i.leito }}</td><td>{{ i.pessoa }}</td><td>{{ i.cid }}</td><td>{{ i.dias }}</td><td><a class="botao" href="{% url 'urg_internacao' i.pk %}">Abrir</a></td></tr>{% endfor %}</tbody>
 </table></div>
-{% else %}<p>Nenhum paciente internado.{% if not leitos %} A equipe de TI ou o gerente precisa cadastrar os leitos.{% endif %}</p>{% endif %}
+{% else %}<p>Nenhum paciente internado.{% if not leitos %} O Administrador ou o gerente precisa cadastrar os leitos.{% endif %}</p>{% endif %}
 {% endblock %}

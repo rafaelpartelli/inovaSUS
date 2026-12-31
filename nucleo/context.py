@@ -1,6 +1,7 @@
 from django.urls import reverse
 
 from .acesso import PERFIS, atribuicoes, atribuicoes_vigentes
+from .acesso import rotulo as rotulo_do_acesso
 
 CADASTROS_NO_MENU = [
     ("estabelecimento", "Estabelecimentos"),
@@ -82,7 +83,7 @@ def menu(request):
         "pode_listar": "lista.editar" in concedidas,
         "pode_agendar": "agenda.editar" in concedidas,
         "pode_criar_cidadao": "pessoa.editar" in concedidas,
-        "perfis_do_usuario": ", ".join(sorted({PERFIS[a.perfil].nome for a in ativas})),
+        "perfis_do_usuario": ", ".join(sorted({rotulo_do_acesso(a) for a in ativas})),
         "lotacao_atual": ativas[0].estabelecimento if len(ativas) == 1 else None,
         "troca_lotacao": len(atribuicoes_vigentes(usuario)) > 1,
         "busca_rapida": bool(pessoa),

@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
+from aps.regras import lotacoes_vigentes
 from integracoes import config, govbr
 
 from . import forms, indicadores, models, seguranca
@@ -18,6 +19,7 @@ from .acesso import (
     exige_segundo_fator,
     pessoas_visiveis,
     pode,
+    rotulo,
     so_a_propria_microarea,
 )
 from .auditoria import registrar
@@ -107,20 +109,41 @@ def qr_code(request):
     return HttpResponse(seguranca.qr_code(request.user, segredo), content_type="image/svg+xml")
 
 
+def _lotacao_provisoria(request, acesso):
+    """Sem o vínculo do CNES, cria a lotação na unidade escolhida para o registro poder ser assinado."""
+    usuario = request.user
+    if not (acesso.livre and acesso.cbo and usuario.profissional_id_ref):
+        return
+    local = acesso.estabelecimento
+    if lotacoes_vigentes(usuario.municipio_id, local).filter(profissional_id=usuario.profissional_id_ref).exists():
+        return
+    lotacao = models.Lotacao.objects.create(
+        municipio_id=usuario.municipio_id,
+        profissional_id=usuario.profissional_id_ref,
+        estabelecimento=local,
+        cbo=acesso.cbo,
+    )
+    registrar(request, "lotacao_provisoria", lotacao)
+
+
 def escolher_acesso(request):
     """Escolha da lotação, depois do login, como nas telas que a equipe já usa."""
     if not request.user.is_authenticated:
         return redirect("entrar")
+    if exige_segundo_fator(request.user) and not request.session.get("segundo_fator"):
+        return redirect("segundo_fator")
     opcoes = atribuicoes_vigentes(request.user)
     if request.method == "POST":
-        escolhida = next((a for a in opcoes if str(a.pk) == request.POST.get("acesso")), None)
+        escolhida = next((a for a in opcoes if a.chave == request.POST.get("acesso")), None)
         if escolhida:
-            request.session["acesso"] = escolhida.pk
+            request.session["acesso"] = escolhida.chave
             # Exceções de acesso valem só para a lotação em que foram justificadas.
             request.session.pop("excecoes", None)
+            request.session.pop("excecoes_prontuario", None)
+            _lotacao_provisoria(request, escolhida)
             registrar(request, "escolheu_lotacao", escolhida)
             return redirect("inicio")
-    linhas = [(a, PERFIS[a.perfil].nome) for a in opcoes]
+    linhas = [(a, rotulo(a)) for a in opcoes]
     return render(request, "nucleo/acesso.html", {"linhas": linhas})
 
 
@@ -344,10 +367,10 @@ def editar(request, nome, pk=None):
 
 @com_permissao("usuario.ver")
 def usuarios(request):
-    atribuicoes = models.Atribuicao.objects.filter(municipio_id=request.user.municipio_id).select_related(
-        "usuario", "estabelecimento"
-    )
-    linhas = [(a, PERFIS[a.perfil].nome if a.perfil in PERFIS else a.perfil) for a in atribuicoes]
+    atribuicoes = models.Atribuicao.objects.filter(
+        municipio_id=request.user.municipio_id, usuario__is_active=True
+    ).select_related("usuario", "estabelecimento")
+    linhas = [(a, rotulo(a) if a.perfil in PERFIS else a.perfil) for a in atribuicoes]
     return render(
         request, "nucleo/usuarios.html", {"linhas": linhas, "pode_editar": pode(request.user, "usuario.editar")}
     )
@@ -371,6 +394,8 @@ def usuario_novo(request):
                 usuario=conta,
                 perfil=d["perfil"],
                 estabelecimento=d["estabelecimento"],
+                area="" if d["estabelecimento"] else d["area"],
+                cbo=d["cbo"],
             )
         registrar(request, "criou_usuario", atribuicao, detalhe=f"perfil: {d['perfil']}")
         messages.success(request, "Usuário criado.")

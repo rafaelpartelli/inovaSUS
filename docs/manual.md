@@ -33,14 +33,18 @@ Ainda não há prescrição, atestado, pedido de exame, assinatura ICP-Brasil ne
 
 A TI cria, nesta ordem: estabelecimentos, equipes, profissionais, lotações e usuários. A coordenação ou o gerente cria microáreas e domicílios. Para um agente comunitário, ligue o usuário ao cadastro de profissional e à microárea.
 
+## Local de trabalho
+
+Enquanto o vínculo pelo CNES não estiver feito, o Administrador cria o acesso sem unidade fixa, informando o local de trabalho (APS ou PS/Hospital) e, para profissional de saúde, o CBO. Ao entrar, a pessoa escolhe a unidade. O sistema cria a lotação nessa unidade, se não existir, e registra a escolha na trilha. Depois do vínculo do CNES, o Administrador encerra esse acesso e cria outro com a unidade fixa.
+
 ## Perfis
 
 | Perfil | Vê | Faz |
 | --- | --- | --- |
-| Secretário e Planejamento | Painel e cadastros de rede | Consulta |
+| Gestor SUS e Planejamento | Painel e cadastros de rede | Consulta |
 | Coordenação da APS | Painel e rede | Equipes, microáreas, domicílios |
 | Gerente de unidade | Rede | Lotações, microáreas e domicílios da unidade |
-| TI e proteção de dados | Rede, usuários e trilha | Cadastros de rede e acessos; não abre cadastro de cidadão |
+| Administrador | Rede, usuários e trilha | Cadastros de rede e acessos; não abre cadastro de cidadão |
 | Auditoria | Painel, rede e trilha | Abre cadastro somente com justificativa |
 | Médico e Enfermagem | Cidadãos, agenda, lista e prontuário | Escuta inicial, atendimento SOAP, problemas e alergias |
 | Recepção | Cidadãos, agenda e lista, sem dado clínico | Cadastra, agenda e organiza a fila |

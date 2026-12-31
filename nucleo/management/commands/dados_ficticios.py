@@ -2,10 +2,11 @@
 
 import os
 import random
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 
 from nucleo import models
 from nucleo.tenant import contexto_municipio
@@ -35,64 +36,76 @@ NOMES = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fábio", "Gilda", "Heitor", 
 SOBRENOMES = ["Exemplo", "Modelo", "Teste", "Amostra", "Ensaio"]
 
 
-def equipe_clinica(municipio, senha):
-    """Médico e enfermeira fictícios, com lotação na UBS, para a APS."""
-    ubs = models.Estabelecimento.objects.get(municipio=municipio, cnes="0000001")
-    equipe = models.Equipe.objects.filter(municipio=municipio, estabelecimento=ubs).first()
+# Login, nome, perfil, local de trabalho e CBO. Unidade em branco: a pessoa escolhe ao entrar.
+USUARIOS_DEMO = [
+    ("demo.admin", "Administrador Exemplo", "ti", "", ""),
+    ("demo.gestor", "Gestor Exemplo", "secretario", "", ""),
+    ("demo.medico.aps", "Médico da APS Exemplo", "medico", "aps", "225142"),
+    ("demo.medico.ps", "Médico Plantonista Exemplo", "medico", "hospital", "225125"),
+    ("demo.enfermeiro.aps", "Enfermeiro da APS Exemplo", "enfermagem", "aps", "223565"),
+    ("demo.enfermeiro.ps", "Enfermeiro do Hospital Exemplo", "enfermagem", "hospital", "223505"),
+    ("demo.dentista.aps", "Dentista Exemplo", "odontologia", "aps", "223293"),
+    ("demo.multi.aps", "Psicólogo da APS Exemplo", "multiprofissional", "aps", "251510"),
+    ("demo.multi.ps", "Psicólogo do Hospital Exemplo", "multiprofissional", "hospital", "251510"),
+    ("demo.recepcao.aps", "Recepção da APS Exemplo", "recepcao", "aps", ""),
+    ("demo.recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
+    ("demo.gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
+    ("demo.gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
+]
+CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional")
+ANTIGOS = (
+    "demo.ti",
+    "demo.secretario",
+    "demo.recepcao",
+    "demo.medico",
+    "demo.enfermagem",
+    "demo.plantao",
+    "demo.triagem",
+)
+
+
+def usuarios_demo(municipio, senha):
+    """Desativa os logins antigos de demonstração (a trilha os cita) e cria os atuais."""
+    ontem = timezone.localdate() - timedelta(days=1)
+    antigos = models.Usuario.objects.filter(municipio=municipio, username__in=ANTIGOS, is_active=True)
+    desativados = [u.username for u in antigos]
+    for usuario in antigos:
+        usuario.atribuicoes.update(inicio=ontem, fim=ontem)
+        usuario.is_active = False
+        usuario.save(update_fields=["is_active"])
     criados = []
-    for n, (login, nome, perfil, cbo) in enumerate(
-        [
-            ("demo.medico", "Médico Exemplo", "medico", "225142"),
-            ("demo.enfermagem", "Enfermeira Exemplo", "enfermagem", "223565"),
-        ],
-        start=2,
-    ):
+    for n, (login, nome, perfil, area, cbo) in enumerate(USUARIOS_DEMO, start=20):
         if models.Usuario.objects.filter(username=login).exists():
             continue
-        profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
-        models.Lotacao.objects.create(
-            profissional=profissional,
-            estabelecimento=ubs,
-            equipe=equipe,
-            cbo=cbo,
-            carga_horaria=40,
-            municipio=municipio,
-        )
+        profissional = None
+        if perfil in CLINICOS:
+            profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
         usuario = models.Usuario.objects.create_user(
-            username=login, password=senha, municipio=municipio, profissional_id_ref=profissional.pk
+            username=login,
+            password=senha,
+            first_name=nome,
+            municipio=municipio,
+            profissional_id_ref=profissional.pk if profissional else None,
         )
-        models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, estabelecimento=ubs, municipio=municipio)
+        models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, area=area, cbo=cbo, municipio=municipio)
         criados.append(login)
-    return criados
+    agente = models.Profissional.objects.filter(municipio=municipio, nome="Agente Exemplo").first()
+    if agente and not models.Usuario.objects.filter(username="demo.acs").exists():
+        usuario = models.Usuario.objects.create_user(
+            username="demo.acs", password=senha, municipio=municipio, profissional_id_ref=agente.pk
+        )
+        models.Atribuicao.objects.create(usuario=usuario, perfil="acs", area="aps", municipio=municipio)
+        criados.append("demo.acs")
+    return criados, desativados
 
 
-def hospital(municipio, senha):
-    """Hospital fictício com leitos, médico e enfermeira de plantão."""
+def hospital(municipio):
+    """Hospital fictício com leitos."""
     unidade, _ = models.Estabelecimento.objects.get_or_create(
         municipio=municipio, cnes="0000002", defaults={"nome": "Hospital Municipal Fictício", "tipo": "hospital"}
     )
     for nome, setor in [("101", "clinica"), ("102", "clinica"), ("201", "pediatrica"), ("301", "obstetrica")]:
         Leito.objects.get_or_create(municipio=municipio, estabelecimento=unidade, nome=nome, defaults={"setor": setor})
-    criados = []
-    for n, (login, nome, perfil, cbo) in enumerate(
-        [
-            ("demo.plantao", "Plantonista Exemplo", "medico", "225125"),
-            ("demo.triagem", "Enfermeiro de Triagem Exemplo", "enfermagem", "223505"),
-        ],
-        start=4,
-    ):
-        if models.Usuario.objects.filter(username=login).exists():
-            continue
-        profissional = models.Profissional.objects.create(nome=nome, cpf=cpf_ficticio(n), municipio=municipio)
-        models.Lotacao.objects.create(
-            profissional=profissional, estabelecimento=unidade, cbo=cbo, carga_horaria=24, municipio=municipio
-        )
-        usuario = models.Usuario.objects.create_user(
-            username=login, password=senha, municipio=municipio, profissional_id_ref=profissional.pk
-        )
-        models.Atribuicao.objects.create(usuario=usuario, perfil=perfil, estabelecimento=unidade, municipio=municipio)
-        criados.append(login)
-    return criados
 
 
 class Command(BaseCommand):
@@ -109,10 +122,10 @@ class Command(BaseCommand):
             ibge="0000001", defaults={"nome": "Vila Fictícia", "uf": "ZZ"}
         )
         if not novo:
-            # Instalação anterior: acrescenta só o que a APS precisa, sem mexer no resto.
+            # Instalação anterior: troca os usuários de demonstração sem mexer no resto.
             with contexto_municipio(municipio.pk):
-                criados = equipe_clinica(municipio, senha) + hospital(municipio, senha)
-            self.stdout.write(f"Usuários clínicos criados: {', '.join(criados) or 'nenhum, já existiam'}")
+                hospital(municipio)
+                self.relatar(*usuarios_demo(municipio, senha))
             return
         with contexto_municipio(municipio.pk):
             comum = {"municipio": municipio}
@@ -142,28 +155,10 @@ class Command(BaseCommand):
                     domicilio=sorteio.choice(casas) if n % 8 else None,
                     **comum,
                 )
-            perfis = [
-                ("demo.ti", "ti"),
-                ("demo.secretario", "secretario"),
-                ("demo.recepcao", "recepcao"),
-                ("demo.acs", "acs"),
-            ]
-            for login, perfil in perfis:
-                usuario = models.Usuario.objects.create_user(
-                    username=login,
-                    password=senha,
-                    municipio=municipio,
-                    profissional_id_ref=agente.pk if perfil == "acs" else None,
-                )
-                models.Atribuicao.objects.create(
-                    usuario=usuario,
-                    perfil=perfil,
-                    estabelecimento=ubs if perfil in ("recepcao", "acs") else None,
-                    **comum,
-                )
-            equipe_clinica(municipio, senha)
-            hospital(municipio, senha)
-        self.stdout.write(
-            "Dados fictícios criados. Usuários: demo.ti, demo.secretario, demo.recepcao, "
-            "demo.acs, demo.medico, demo.enfermagem, demo.plantao, demo.triagem"
-        )
+            hospital(municipio)
+            self.relatar(*usuarios_demo(municipio, senha))
+
+    def relatar(self, criados, desativados):
+        self.stdout.write(f"Usuários criados: {', '.join(criados) or 'nenhum, já existiam'}")
+        if desativados:
+            self.stdout.write(f"Logins antigos desativados: {', '.join(desativados)}")

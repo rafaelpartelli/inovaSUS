@@ -20,10 +20,10 @@ def conectado(view):
     def dentro(request, *args, **kwargs):
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())
-        if len(atribuicoes_vigentes(request.user)) > 1 and not atribuicoes(request.user):
-            return redirect("escolher_acesso")
         if exige_segundo_fator(request.user) and not request.session.get("segundo_fator"):
             return redirect("segundo_fator")
+        if atribuicoes_vigentes(request.user) and not atribuicoes(request.user):
+            return redirect("escolher_acesso")
         return view(request, *args, **kwargs)
 
     return dentro

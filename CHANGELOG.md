@@ -2,6 +2,7 @@
 
 ## 0.1.0 (não publicada)
 
+- Perfis por local de trabalho (APS ou PS/Hospital), com escolha da unidade ao entrar; TI passa a Administrador e Secretário a Gestor SUS.
 - Pronto atendimento com classificação de risco, internação com leitos, evolução e alta, e pós-alta na UBS.
 - Assistente por chave de API (Anthropic, OpenAI ou Google), com aviso de que a pergunta sai do município.
 - gov.br: chave PGP gerada na tela, leitura do arquivo .gpg da credencial e saída também no gov.br.

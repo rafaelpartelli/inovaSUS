@@ -117,7 +117,13 @@ class UsuarioForm(forms.Form):
     senha = forms.CharField(label="Senha inicial (12 caracteres ou mais)", widget=forms.PasswordInput)
     perfil = forms.ChoiceField(choices=ESCOLHAS_PERFIL)
     estabelecimento = forms.ModelChoiceField(models.Estabelecimento.objects.none(), required=False)
+    area = forms.ChoiceField(
+        label="Local de trabalho, se não houver unidade fixa",
+        choices=[("", "---------"), ("aps", "APS"), ("hospital", "PS/Hospital")],
+        required=False,
+    )
     profissional = forms.ModelChoiceField(models.Profissional.objects.none(), required=False)
+    cbo = forms.RegexField(r"^\d{6}$", label="CBO, para profissional sem unidade fixa", required=False)
 
     def __init__(self, *args, municipio_id, **kwargs):
         super().__init__(*args, **kwargs)
@@ -139,6 +145,7 @@ class UsuarioForm(forms.Form):
             municipio_id=self.municipio_id,
             perfil=dados.get("perfil", ""),
             estabelecimento=dados.get("estabelecimento"),
+            area=dados.get("area", ""),
         )
         try:
             atribuicao.clean()
@@ -148,4 +155,7 @@ class UsuarioForm(forms.Form):
             "profissional"
         ):
             self.add_error("profissional", "Este perfil precisa estar ligado ao cadastro de profissional.")
+        if dados.get("perfil") in ("medico", "enfermagem", "odontologia", "multiprofissional"):
+            if not dados.get("estabelecimento") and dados.get("area") and not dados.get("cbo"):
+                self.add_error("cbo", "Informe o CBO para assinar os atendimentos.")
         return dados

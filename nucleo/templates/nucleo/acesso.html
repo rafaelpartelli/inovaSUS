@@ -1,12 +1,12 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
-<h1>Selecione o acesso</h1>
-<p class="ajuda">Somente o perfil e a lotação escolhidos valem até você trocar.</p>
+<h1>Onde você vai trabalhar agora?</h1>
+<p class="ajuda">Somente o perfil e o local de trabalho escolhidos valem até você trocar.</p>
 <div class="cartoes">
 {% for a, perfil in linhas %}
-  <form method="post">{% csrf_token %}<input type="hidden" name="acesso" value="{{ a.pk }}">
+  <form method="post">{% csrf_token %}<input type="hidden" name="acesso" value="{{ a.chave }}">
     <button class="atalho">{% include "nucleo/icone.html" with n="profissional" %}<span><strong>{{ perfil }}</strong><small>{{ a.estabelecimento.nome|default:"Município" }}</small></span></button>
   </form>
-{% empty %}<p>Você não tem lotação vigente. Procure a equipe de TI e proteção de dados.</p>{% endfor %}
+{% empty %}<p>Você não tem local de trabalho disponível. Procure o Administrador.</p>{% endfor %}
 </div>
 {% endblock %}

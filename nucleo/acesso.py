@@ -4,6 +4,7 @@ Direção e TI não abrem cadastro identificado de cidadão. Agente comunitário
 a própria microárea. Exceções exigem justificativa e ficam na trilha.
 """
 
+from copy import copy
 from dataclasses import dataclass
 
 from django.db.models import Q
@@ -34,9 +35,7 @@ PORTA = ("urgencia.ver", "urgencia.chegada")
 LEITO_A_LEITO = ("internacao.ver", "internacao.evoluir", "posalta.ver")
 
 PERFIS = {
-    "secretario": _perfil(
-        "Secretário de Saúde", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True
-    ),
+    "secretario": _perfil("Gestor SUS", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True),
     "planejamento": _perfil("Planejamento", "painel.ver", *VER_CADASTROS),
     "coordenacao_aps": _perfil(
         "Coordenação da APS",
@@ -47,7 +46,7 @@ PERFIS = {
         "domicilio.editar",
     ),
     "ti": _perfil(
-        "TI e proteção de dados",
+        "Administrador",
         "painel.ver",
         *VER_CADASTROS,
         *(f"{c}.editar" for c in ("estabelecimento", "equipe", "profissional", "lotacao")),
@@ -136,12 +135,18 @@ PERFIS = {
     ),
 }
 
+# Local de trabalho de quem ainda não tem unidade fixa (sem vínculo do CNES).
+AREAS = {"aps": ("APS", ("ubs",)), "hospital": ("PS/Hospital", ("urgencia", "hospital"))}
+
 ESCOLHAS_PERFIL = [(chave, p.nome) for chave, p in PERFIS.items()]
 
 
 def atribuicoes_vigentes(usuario):
-    """Atribuições válidas hoje. Consultadas a cada uso para o bloqueio valer na hora."""
-    from .models import Atribuicao
+    """Acessos válidos hoje, consultados a cada uso para o bloqueio valer na hora.
+
+    Uma atribuição sem unidade fixa vira uma opção para cada unidade do local de trabalho.
+    """
+    from .models import Atribuicao, Estabelecimento
 
     if not usuario.is_authenticated:
         return []
@@ -149,16 +154,34 @@ def atribuicoes_vigentes(usuario):
     ativas = Atribuicao.objects.filter(
         Q(fim__isnull=True) | Q(fim__gte=hoje), usuario=usuario, municipio_id=usuario.municipio_id, inicio__lte=hoje
     )
-    return [a for a in ativas.select_related("estabelecimento").order_by("pk") if a.perfil in PERFIS]
+    opcoes = []
+    for a in ativas.select_related("estabelecimento").order_by("pk"):
+        if a.perfil not in PERFIS:
+            continue
+        a.livre = bool(a.area) and not a.estabelecimento_id and PERFIS[a.perfil].exige_estabelecimento
+        if not a.livre:
+            a.chave = str(a.pk)
+            opcoes.append(a)
+            continue
+        unidades = Estabelecimento.objects.filter(
+            municipio_id=usuario.municipio_id, ativo=True, tipo__in=AREAS[a.area][1]
+        ).order_by("nome")
+        for unidade in unidades:
+            opcao = copy(a)
+            opcao._state = copy(a._state)
+            opcao._state.fields_cache = {}
+            opcao.estabelecimento, opcao.chave = unidade, f"{a.pk}:{unidade.pk}"
+            opcoes.append(opcao)
+    return opcoes
 
 
 def atribuicoes(usuario):
     """O acesso em uso. Como no PEC, a pessoa escolhe a lotação e só ela vale."""
     ativas = atribuicoes_vigentes(usuario)
-    if len(ativas) <= 1:
+    if len(ativas) == 1 and not ativas[0].livre:
         return ativas
     escolhida = getattr(usuario, "acesso_escolhido", None)
-    return [a for a in ativas if a.pk == escolhida]
+    return [a for a in ativas if a.chave == escolhida]
 
 
 def permissoes(usuario):
@@ -187,6 +210,18 @@ def estabelecimentos_permitidos(usuario, permissao):
 def so_a_propria_microarea(usuario):
     concedidas = permissoes(usuario)
     return "pessoa.ver_microarea" in concedidas and "pessoa.ver" not in concedidas
+
+
+def rotulo(atribuicao):
+    """Perfil com o local de trabalho, como "Médico - APS"."""
+    nome = PERFIS[atribuicao.perfil].nome
+    if not PERFIS[atribuicao.perfil].exige_estabelecimento:
+        return nome
+    area = atribuicao.area
+    if atribuicao.estabelecimento_id:
+        tipo = atribuicao.estabelecimento.tipo
+        area = next((chave for chave, (_, tipos) in AREAS.items() if tipo in tipos), "")
+    return f"{nome} - {AREAS[area][0]}" if area else nome
 
 
 def pessoas_visiveis(usuario):

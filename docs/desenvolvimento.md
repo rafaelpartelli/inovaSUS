@@ -14,9 +14,9 @@ INOVASUS_SENHA_DEMO='uma-senha-longa-de-teste' python manage.py dados_ficticios
 INOVASUS_DB_USUARIO=inovasus_app python manage.py runserver
 ```
 
-Usuários de demonstração: `demo.ti`, `demo.secretario`, `demo.recepcao`, `demo.acs`.
+Usuários de demonstração: `demo.admin`, `demo.gestor`, `demo.acs` e, por local de trabalho, `demo.medico.aps`, `demo.medico.ps`, `demo.enfermeiro.aps`, `demo.enfermeiro.ps`, `demo.recepcao.aps`, `demo.recepcao.ps`, `demo.multi.aps`, `demo.multi.ps`, `demo.gerente.aps`, `demo.gerente.ps` e `demo.dentista.aps`. Rodar o comando de novo desativa os logins antigos.
 
-Testes: `python manage.py test nucleo --noinput`. Eles trocam para o papel restrito do banco, para o isolamento valer como em produção.
+Testes: `python manage.py test --noinput`. Eles trocam para o papel restrito do banco, para o isolamento valer como em produção.
 
 ## Tabela nova
 

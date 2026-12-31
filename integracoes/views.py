@@ -65,7 +65,7 @@ def govbr_retorno(request):
     contas = _contas_do_cpf(cpf) if len(cpf) == 11 else []
     if len(contas) != 1 or seguranca.esta_bloqueado(contas[0]):
         definir_municipio(None)
-        messages.error(request, "Não há uma conta liberada para este acesso. Procure a equipe de TI.")
+        messages.error(request, "Não há uma conta liberada para este acesso. Procure o Administrador.")
         return redirect("entrar")
     conta = contas[0]
     definir_municipio(conta.municipio_id)

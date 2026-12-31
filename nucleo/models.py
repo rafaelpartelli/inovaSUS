@@ -321,6 +321,11 @@ class Atribuicao(DoMunicipio):
     usuario = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="atribuicoes")
     perfil = models.CharField(max_length=20)
     estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, null=True, blank=True)
+    # Sem unidade fixa, a pessoa escolhe ao entrar uma unidade deste local de trabalho.
+    area = models.CharField(
+        "local de trabalho", max_length=10, blank=True, choices=[("aps", "APS"), ("hospital", "PS/Hospital")]
+    )
+    cbo = models.CharField("CBO", max_length=6, blank=True, validators=[digitos(6, "O CBO")])
     inicio = models.DateField("início", default=timezone.localdate)
     fim = models.DateField(null=True, blank=True)
 
@@ -332,8 +337,8 @@ class Atribuicao(DoMunicipio):
         from .acesso import PERFIS
 
         perfil = PERFIS.get(self.perfil)
-        if perfil and perfil.exige_estabelecimento and not self.estabelecimento_id:
-            raise ValidationError({"estabelecimento": "Este perfil precisa de um estabelecimento."})
+        if perfil and perfil.exige_estabelecimento and not (self.estabelecimento_id or self.area):
+            raise ValidationError({"estabelecimento": "Informe o estabelecimento ou o local de trabalho."})
 
 
 class RegistroAuditoria(models.Model):
