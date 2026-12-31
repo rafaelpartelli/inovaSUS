@@ -24,7 +24,7 @@ class Sessao(SessionAuth):
         return usuario
 
 
-api = NinjaAPI(title="inovaSUS", version="0.1.0", auth=Sessao(), docs_url=None)
+api = NinjaAPI(title="inovaSUS", version="0.4.1", auth=Sessao(), docs_url=None)
 
 
 class Erro(Schema):

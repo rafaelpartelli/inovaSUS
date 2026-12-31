@@ -41,6 +41,12 @@ As bases normativas desta tabela ainda não foram conferidas em fonte oficial (p
 | Dose aplicada baixa o estoque e não se altera | PNI | `gestao` | `test_dose_aplicada_baixa_o_estoque_e_nao_muda` | RNDS (ainda não) |
 | Capacidade e ocupação por município | Gestão do serviço | `gestao` | `test_paineis_por_perfil`, `test_outro_municipio_nao_entra_na_capacidade` | não se aplica |
 
+## Classificação de risco
+
+| Requisito | Base | Onde está | Teste | Envio |
+| --- | --- | --- | --- | --- |
+| Técnico de enfermagem não classifica risco | Resolução Cofen 661/2021 | `documentos/regras.py`, `aps/forms.py`, `urgencia/views.py` | `test_tecnico_de_enfermagem_faz_triagem_sem_classificar_risco` | não se aplica |
+
 ## Documentos para imprimir
 
 | Requisito | Base | Onde está | Teste | Envio |

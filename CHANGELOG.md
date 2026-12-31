@@ -1,5 +1,14 @@
 # Mudanças
 
+## 0.4.1 (31/12/2026)
+
+Revisão da versão.
+
+- **Muda o comportamento:** técnico e auxiliar de enfermagem registram a triagem, mas não classificam risco nem liberam o cidadão; no pronto atendimento, não classificam (Resolução Cofen 661/2021).
+- Lista de atendimento mostra "Sem classificação"; a meta de classificação de risco conta só quem foi classificado.
+- Aviso de erro do servidor de aplicação na subida do Docker corrigido.
+- Roteiro de restauração da cópia de segurança, testado com dados fictícios.
+
 ## 0.4.0 (31/12/2026)
 
 - Assistente com qualquer modelo: Ollama, servidor compatível com a API da OpenAI, OpenRouter, Groq, Anthropic, OpenAI ou Google.

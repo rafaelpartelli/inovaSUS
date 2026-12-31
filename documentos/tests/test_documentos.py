@@ -1,6 +1,6 @@
 from django.db import DatabaseError, transaction
 
-from aps.models import Atendimento
+from aps.models import Atendimento, EscutaInicial
 from documentos.forms import por_extenso
 from documentos.models import Documento
 from documentos.regras import pode_prescrever
@@ -114,3 +114,20 @@ class DocumentoTest(Base):
         self.assertFalse(pode_prescrever("322405"))
         self.assertFalse(pode_prescrever("251510"))
         self.assertTrue(pode_prescrever("223208"))
+
+    def test_tecnico_de_enfermagem_faz_triagem_sem_classificar_risco(self):
+        tecnico = self.profissional("322205", "enfermagem", "tec.enf", base=703)
+        self.chegou()
+        definir_municipio(self.a["municipio"].pk)
+        atendimento = Atendimento.objects.get()
+        self.entrar(tecnico)
+        url = f"/aps/atendimentos/{atendimento.pk}/escuta/"
+        r = self.client.get(url)
+        self.assertContains(r, "A classificação de risco é do enfermeiro")
+        self.assertNotContains(r, 'name="risco"')
+        r = self.client.post(url, {"queixa": "dor fictícia", "risco": "4", "desfecho": "liberado"})
+        self.assertEqual(r.status_code, 302)
+        definir_municipio(self.a["municipio"].pk)
+        escuta = EscutaInicial.objects.get()
+        self.assertEqual((escuta.risco, escuta.desfecho), ("", "aguardar"))
+        self.assertContains(self.client.get("/aps/atendimentos/"), "Sem classificação")

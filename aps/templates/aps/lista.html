@@ -26,7 +26,7 @@
     <td>{% if a.espera is not None %}{{ a.espera }} min{% endif %}</td>
     <td><a href="{% url 'pessoa' a.pessoa.pk %}">{{ a.pessoa }}</a>{% if a.pessoa.idade is not None %} <small>{{ a.pessoa.idade }} anos</small>{% endif %}</td>
     <td>{% with s=a.servico|servico %}<span class="marca-visual" title="{{ a.get_servico_display }}">{% include "nucleo/icone.html" with n=s.0 %}<small>{{ s.1 }}</small></span>{% endwith %}</td>
-    <td>{% if a.escuta %}<span class="selo risco{{ a.escuta.risco }}" title="{{ a.escuta.get_risco_display }}">{% if a.escuta.risco == "1" or a.escuta.risco == "2" %}{% include "nucleo/icone.html" with n="alerta" %}{% endif %}{{ a.escuta.risco|cor_do_risco }}</span>{% endif %}</td>
+    <td>{% if a.escuta.risco %}<span class="selo risco{{ a.escuta.risco }}" title="{{ a.escuta.get_risco_display }}">{% if a.escuta.risco == "1" or a.escuta.risco == "2" %}{% include "nucleo/icone.html" with n="alerta" %}{% endif %}{{ a.escuta.risco|cor_do_risco }}</span>{% endif %}</td>
     <td>{% with s=a.situacao|situacao %}<span class="marca-visual" title="{{ a.get_situacao_display }}">{% include "nucleo/icone.html" with n=s.0 %}<small>{{ s.1 }}</small></span>{% endwith %}{% if a.profissional %}<small>{{ a.profissional }}</small>{% endif %}</td>
     <td><div class="acoes">
       {% if a.aberto %}

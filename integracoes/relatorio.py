@@ -85,10 +85,10 @@ def montar(municipio_id, inicio, fim, unidades=None):
         ),
         _meta(
             "Demanda espontânea com classificação de risco",
-            demanda.filter(escuta__isnull=False).count(),
+            demanda.filter(escuta__risco__gt="").count(),
             demanda.count(),
             90,
-            "demanda com escuta inicial ÷ demanda",
+            "demanda com risco classificado ÷ demanda",
             "Escuta inicial",
         ),
         _meta(
@@ -121,7 +121,11 @@ def montar(municipio_id, inicio, fim, unidades=None):
         ("Tipo de serviço", _quadro(validos, "servico", dict(Atendimento.Servico.choices))),
         (
             "Classificação de risco",
-            _quadro(EscutaInicial.objects.filter(atendimento__in=validos), "risco", dict(EscutaInicial.Risco.choices)),
+            _quadro(
+                EscutaInicial.objects.filter(atendimento__in=validos).exclude(risco=""),
+                "risco",
+                dict(EscutaInicial.Risco.choices),
+            ),
         ),
         ("Dez problemas mais avaliados (CIAP-2)", _diagnosticos(registros, "ciap")),
         ("Dez diagnósticos mais frequentes (CID-10)", _diagnosticos(registros, "cid")),
