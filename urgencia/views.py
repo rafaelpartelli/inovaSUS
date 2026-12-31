@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from aps.regras import minha_lotacao, unidade
 from aps.views import _sumario
+from documentos.regras import pode_classificar_risco
 from nucleo.acesso import pessoas_visiveis, pode
 from nucleo.auditoria import registrar
 from nucleo.decoradores import com_permissao, negar
@@ -135,6 +136,8 @@ def classificar(request, local, pk):
     lotacao = minha_lotacao(request.user)
     if lotacao is None:
         return negar(request, "sem vínculo profissional")
+    if not pode_classificar_risco(lotacao.cbo):
+        return negar(request, "a classificação de risco é do enfermeiro ou do médico")
     if p.situacao not in ("classificar", "aguardando"):
         messages.error(request, "A classificação só é feita enquanto o cidadão aguarda.")
         return redirect("urg_painel")

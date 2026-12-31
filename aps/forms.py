@@ -82,8 +82,13 @@ CAMPOS_ESCUTA = ["queixa", "ciap", *MEDIDAS, "risco", "orientacoes", "desfecho"]
 
 
 class _Escuta(_formulario(models.EscutaInicial, CAMPOS_ESCUTA)):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, classifica=True, **kwargs):
         super().__init__(*args, **kwargs)
+        if not classifica:
+            # Técnico registra queixa e medidas; não classifica nem libera.
+            del self.fields["risco"], self.fields["desfecho"]
+            return
+        self.fields["risco"].required = True
         self.fields["risco"].widget = forms.RadioSelect()
         self.fields["risco"].choices = models.EscutaInicial.Risco.choices
         self.fields["desfecho"].widget = forms.RadioSelect()

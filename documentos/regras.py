@@ -35,5 +35,10 @@ NIVEL_SUPERIOR = (
 PRESCRITORES = MEDICO + DENTISTA + ENFERMEIRO
 
 
+def pode_classificar_risco(cbo):
+    """Classificar risco é ato de nível superior; na enfermagem, só do enfermeiro (Resolução Cofen 661/2021)."""
+    return (cbo or "").startswith(NIVEL_SUPERIOR)
+
+
 def pode_prescrever(cbo):
     return (cbo or "").startswith(PRESCRITORES)

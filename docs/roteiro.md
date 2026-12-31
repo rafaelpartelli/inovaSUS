@@ -24,6 +24,7 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 
 ## Pendências da Fase 1
 
+- Decidir o que técnicos (enfermagem e saúde bucal) podem registrar no prontuário; hoje abrem o atendimento se o perfil permitir.
 - Visita domiciliar, atividade coletiva e acompanhamento de condições.
 - Assinatura digital ICP-Brasil e numeração SNCR para receita controlada eletrônica.
 - Pedido de exame para o laboratório.

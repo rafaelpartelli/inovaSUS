@@ -10,4 +10,4 @@ RUN INOVASUS_SEGREDO=x INOVASUS_CHAVES_CAMPO=1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RUN useradd --system app
 USER app
 EXPOSE 8000
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "--workers", "3", "--timeout", "90", "inovasus.wsgi"]
+CMD ["gunicorn", "-b", "0.0.0.0:8000", "--workers", "3", "--timeout", "90", "--no-control-socket", "inovasus.wsgi"]

@@ -31,6 +31,9 @@ Prescrição é só para médico, cirurgião-dentista e enfermeiro, conferida pe
 fisioterapia e as demais categorias de nível superior atendem e emitem os documentos da sua área.
 Técnico e auxiliar não prescrevem nem emitem documentos. Veja [Documentos para imprimir](documentos.md).
 
+**Triagem:** técnico e auxiliar de enfermagem registram queixa e medidas; a classificação de risco é do
+enfermeiro (ou de outro profissional de nível superior na APS, e do médico no pronto atendimento).
+
 Ao criar o usuário, o sistema sugere o perfil pelo CBO. Cargos de gestão o Administrador escolhe.
 
 ## Primeiros passos do município (Administrador)

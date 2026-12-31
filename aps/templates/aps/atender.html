@@ -3,7 +3,7 @@
 {% block conteudo %}
 {% include "aps/faixa.html" %}
 {% if escuta %}
-<p class="cartao"><span class="selo risco{{ escuta.risco }}">{{ escuta.get_risco_display }}</span>
+<p class="cartao"><span class="selo risco{{ escuta.risco }}">{{ escuta.get_risco_display|default:"Sem classificação de risco" }}</span>
   <strong>Escuta:</strong> {{ escuta.queixa }} <span class="ajuda">(medições copiadas para o campo Objetivo)</span></p>
 {% endif %}
 <nav class="secoes" aria-label="Seções do registro"><a href="#s" title="Subjetivo">{% include "nucleo/icone.html" with n="fala" %}S</a><a href="#o" title="Objetivo">{% include "nucleo/icone.html" with n="olho" %}O</a><a href="#a" title="Avaliação">{% include "nucleo/icone.html" with n="problema" %}A</a><a href="#p" title="Plano">{% include "nucleo/icone.html" with n="plano" %}P</a><a href="#desfecho" title="Desfecho" aria-label="Desfecho">{% include "nucleo/icone.html" with n="bandeira" %}</a><a class="direita" href="{% url 'aps_consumo' a.pk %}" title="Marcadores de consumo alimentar">{% include "nucleo/icone.html" with n="comida" %}Alimentação</a></nav>

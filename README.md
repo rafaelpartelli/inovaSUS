@@ -12,7 +12,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## Situação
 
-**Versão 0.4.0, em teste. Não use com dados reais de pacientes.**
+**Versão 0.4.1, em teste. Não use com dados reais de pacientes.**
 
 | Ponto | Hoje |
 | --- | --- |
@@ -51,8 +51,9 @@ Detalhes em [docs/roteiro.md](docs/roteiro.md).
 
 | Item | Situação |
 | --- | --- |
-| Montagem das imagens Docker | Fora dos testes automáticos |
-| Restauração da cópia de segurança no Docker | Sem roteiro testado |
+| Montagem das imagens Docker | Fora dos testes automáticos; subida conferida à mão em 31/12/2026, sem o pacote do gov.br (`gpg`) |
+| Restauração da cópia de segurança | Conferida à mão com dados fictícios; falta repetir no servidor real |
+| Instalação em um provedor de nuvem | Não testada |
 | gov.br, CadSUS, RNDS, centralizadores e assistente de IA | Nunca conectados ao serviço real |
 | Telas | Sem validação por equipe de saúde |
 | Calendário vacinal | Sem revisão de profissional de imunização |

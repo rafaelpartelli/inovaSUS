@@ -1,4 +1,4 @@
-# Atualização 0.4.0
+# Atualização 0.4.1
 
 ## Roteiro único do servidor
 
@@ -56,5 +56,5 @@ atendimento odontológico com odontograma e os campos que faltavam na ficha indi
 | Assinatura ICP-Brasil e SNCR | Não feito | Certificado dos profissionais e integração com a Anvisa |
 | Funcionamento sem internet | Não feito | Projeto próprio de sincronização |
 | Calendário vacinal | Em uso como apoio | Revisão por profissional de imunização |
-| Restauração da cópia no Docker | Sem roteiro testado | Testar antes de qualquer dado real |
-| Imagem Docker | Não montada nos testes desta versão | Conferir na atualização do servidor |
+| Restauração da cópia no Docker | Testada com dados fictícios | Repetir no seu servidor |
+| Imagem Docker | Subida testada, sem o pacote do gov.br (`gpg`) | Conferir na atualização do servidor |

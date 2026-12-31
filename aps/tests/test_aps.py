@@ -199,7 +199,7 @@ class AtendimentoTest(BaseAtendimento):
         definir_municipio(self.a["municipio"].pk)
         respostas = models.ConsumoAlimentar.objects.get().respostas
         self.assertEqual(respostas, '{"22": "2", "36": "1"}')
-        self.assertContains(self.client.get("/aps/atendimentos/"), "Sem triagem")
+        self.assertContains(self.client.get("/aps/atendimentos/"), "Sem classificação")
 
     def test_busca_e_confere_codigos(self):
         self.entrar(self.a["medico"])

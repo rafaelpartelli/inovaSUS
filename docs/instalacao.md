@@ -105,12 +105,30 @@ docker compose exec -T db pg_dump -U postgres -Fc inovasus > ../copia-inovasus.d
 ```
 
 Só siga se o arquivo tiver tamanho maior que zero. Ele **não é cifrado**: guarde em local protegido, junto com
-uma cópia separada do `.env`. O comando ainda não foi testado com restauração.
+uma cópia separada do `.env`.
+
+### Restaurar em um servidor novo
+
+Use o mesmo `.env` da origem e um banco ainda vazio (servidor novo). Um bloco por vez:
+
+```sh
+docker compose up -d --wait db && sleep 10
+```
+
+```sh
+docker compose exec -T db pg_restore -U postgres -d inovasus --exit-on-error < ../copia-inovasus.dump
+```
+
+```sh
+docker compose up -d --build
+```
+
+Testado em 31/12/2026 com dados fictícios: os totais conferidos (cidadãos, usuários, trilha e regras de acesso
+do banco) voltaram iguais. Repita o teste no seu servidor uma vez por mês.
 
 `scripts/copia.sh` grava uma cópia cifrada e `scripts/restaurar.sh` restaura em um banco vazio. Precisam de
 `pg_dump` 16 e `gpg` numa máquina com acesso ao banco, pelas variáveis `PGHOST`, `PGUSER` e `PGPASSWORD`.
-O `docker-compose.yml` não expõe o banco para fora, e os scripts ainda não têm roteiro testado para
-Docker. Resolva e teste a restauração antes de qualquer dado real.
+O `docker-compose.yml` não expõe o banco para fora, e esses dois scripts ainda não foram testados com Docker.
 
 ## Problemas comuns
 

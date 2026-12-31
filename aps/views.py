@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from documentos.regras import pode_prescrever
+from documentos.regras import pode_classificar_risco, pode_prescrever
 from farmacia.regras import prescrever_do_registro
 from gestao.models import Insumo
 from gestao.regras import baixar_vacina
@@ -94,7 +94,7 @@ def _contagem(linhas):
     esperando = [a for a in linhas if a.espera is not None]
     return [
         ("Aguardando", len(esperando), "", "relogio"),
-        ("Sem triagem", sum(1 for a in esperando if not a.risco), "", "triagem"),
+        ("Sem classificação", sum(1 for a in esperando if not a.risco), "", "triagem"),
         ("Risco alto", sum(1 for a in esperando if a.risco in ("1", "2")), "urgente", "alerta"),
         ("Finalizados", sum(1 for a in linhas if a.situacao == "finalizado"), "", "feito"),
     ]
@@ -247,7 +247,12 @@ def escuta(request, local, pk):
         messages.error(request, "A escuta inicial só é feita enquanto o cidadão aguarda.")
         return redirect("aps_lista")
     anterior = models.EscutaInicial.objects.filter(atendimento=atendimento).first()
-    form = forms.EscutaForm(request.POST or None, instance=anterior, municipio_id=request.user.municipio_id)
+    classifica = pode_classificar_risco(lotacao.cbo)
+    if anterior and anterior.desfecho == "liberado" and not classifica:
+        return negar(request, "só quem classifica risco altera esta triagem")
+    form = forms.EscutaForm(
+        request.POST or None, instance=anterior, municipio_id=request.user.municipio_id, classifica=classifica
+    )
     if request.method == "POST" and form.is_valid():
         feita = form.save(commit=False)
         feita.atendimento, feita.profissional_id = atendimento, lotacao.profissional_id

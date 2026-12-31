@@ -146,7 +146,8 @@ class EscutaInicial(Medicoes, DoMunicipio):
     profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, editable=False)
     queixa = CampoCifrado("queixa principal", max_length=2000)
     ciap = models.CharField("CIAP-2", max_length=3, blank=True, validators=[ciap])
-    risco = models.CharField("classificação de risco", max_length=1, choices=Risco)
+    # Fica em branco na triagem feita por técnico, até o enfermeiro classificar.
+    risco = models.CharField("classificação de risco", max_length=1, choices=Risco, blank=True)
     orientacoes = CampoCifrado("orientações dadas", blank=True, max_length=2000)
 
     class Desfecho(models.TextChoices):
