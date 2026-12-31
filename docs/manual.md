@@ -21,11 +21,15 @@ O menu com o seu nome tem a troca de local, a alteração de senha e a saída.
 | Auditoria | Painel, rede e trilha | Abre cadastro só com justificativa | Sim |
 | Médico | Cidadãos, prontuário e estoque | Triagem, atendimento, vacina, prescrição, classificação, alta e admissão | Sim |
 | Enfermagem | Cidadãos, prontuário e estoque | Triagem, atendimento, vacina, prescrição, entrega, pedidos, classificação e evolução | Sim |
-| Cirurgia-dentista | Cidadãos e prontuário | Atendimento, odontograma e prescrição | Sim |
-| eMulti | Cidadãos, prontuário e internação | Atendimento e evolução | Sim |
+| Cirurgia-dentista | Cidadãos e prontuário | Atendimento, odontograma, prescrição e documentos | Sim |
+| Nível superior (eMulti) | Cidadãos, prontuário e internação | Atendimento, evolução e documentos da sua categoria | Sim |
 | Farmácia (unidade ou CAF) | Estoque, filas de entrega e CAF | Entrega, itens, lançamentos, pedidos e distribuição | Sim |
 | Recepção | Cidadãos, agenda e fila, sem dado clínico | Cadastra, agenda e registra chegada | Não |
 | Agente comunitário | A própria microárea | Cadastra e atualiza | Não |
+
+Prescrição é só para médico, cirurgião-dentista e enfermeiro, conferida pelo CBO. Psicologia, serviço social,
+fisioterapia e as demais categorias de nível superior atendem e emitem os documentos da sua área.
+Técnico e auxiliar não prescrevem nem emitem documentos. Veja [Documentos para imprimir](documentos.md).
 
 Ao criar o usuário, o sistema sugere o perfil pelo CBO. Cargos de gestão o Administrador escolhe.
 

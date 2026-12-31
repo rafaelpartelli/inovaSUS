@@ -47,6 +47,8 @@ USUARIOS_DEMO = [
     ("enfermeiro.ps", "Enfermeiro do Hospital Exemplo", "enfermagem", "hospital", "223505"),
     ("dentista.aps", "Dentista Exemplo", "odontologia", "aps", "223293"),
     ("multi.aps", "Psicólogo da APS Exemplo", "multiprofissional", "aps", "251510"),
+    ("social.aps", "Assistente Social Exemplo", "multiprofissional", "aps", "251605"),
+    ("fisio.aps", "Fisioterapeuta Exemplo", "multiprofissional", "aps", "223605"),
     ("multi.ps", "Psicólogo do Hospital Exemplo", "multiprofissional", "hospital", "251510"),
     ("recepcao.aps", "Recepção da APS Exemplo", "recepcao", "aps", ""),
     ("recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
@@ -63,6 +65,25 @@ def trocar_senha(usuario, senha):
     usuario.set_password(senha)
     usuario.falhas_de_acesso, usuario.bloqueado_ate = 0, None
     usuario.save(update_fields=["password", "falhas_de_acesso", "bloqueado_ate"])
+
+
+CONSELHOS = {"225": "CRM", "2232": "CRO", "2235": "COREN", "2234": "CRF", "2236": "CREFITO", "2515": "CRP",
+             "2516": "CRESS"}  # fmt: skip
+
+
+def completar_conselho(municipio, nome, cbo):
+    """Registro inventado, para os documentos de teste saírem. Não altera quem já tem."""
+    sigla = next((s for inicio, s in CONSELHOS.items() if cbo and cbo.startswith(inicio)), "")
+    if sigla:
+        models.Profissional.objects.filter(municipio=municipio, nome=nome, conselho="").update(
+            conselho=f"{sigla}-ZZ 00000 (fictício)"
+        )
+
+
+def enderecos(municipio):
+    models.Estabelecimento.objects.filter(municipio=municipio, endereco="").update(
+        endereco="Rua Inventada, 100, Centro", telefone="(00) 0000-0000"
+    )
 
 
 def usuarios_demo(municipio, senha):
@@ -88,6 +109,7 @@ def usuarios_demo(municipio, senha):
         if existente:
             if existente.municipio_id == municipio.pk and existente.first_name == nome:
                 trocar_senha(existente, senha)
+                completar_conselho(municipio, nome, cbo)
             else:
                 preservados.append(login)
             continue
@@ -97,6 +119,7 @@ def usuarios_demo(municipio, senha):
             profissional = profissional or models.Profissional.objects.create(
                 nome=nome, cpf=cpf_ficticio(n), municipio=municipio
             )
+        completar_conselho(municipio, nome, cbo)
         usuario = models.Usuario.objects.create_user(
             username=login,
             password=senha,
@@ -194,6 +217,7 @@ class Command(BaseCommand):
                 hospital(municipio)
                 estoque_e_capacidade(municipio)
                 central(municipio)
+                enderecos(municipio)
                 self.relatar(*usuarios_demo(municipio, senha))
             return
         with contexto_municipio(municipio.pk):
@@ -227,6 +251,7 @@ class Command(BaseCommand):
             hospital(municipio)
             estoque_e_capacidade(municipio)
             central(municipio)
+            enderecos(municipio)
             self.relatar(*usuarios_demo(municipio, senha))
 
     def relatar(self, criados, desativados, preservados):

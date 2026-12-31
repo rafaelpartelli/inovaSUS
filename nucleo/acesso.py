@@ -100,6 +100,7 @@ PERFIS = {
     ),
     "medico": _perfil(
         "Médico",
+        "documento.emitir",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",
@@ -117,6 +118,7 @@ PERFIS = {
     ),
     "enfermagem": _perfil(
         "Enfermagem",
+        "documento.emitir",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",
@@ -132,6 +134,7 @@ PERFIS = {
     ),
     "odontologia": _perfil(
         "Cirurgia-dentista",
+        "documento.emitir",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",
@@ -143,6 +146,7 @@ PERFIS = {
     ),
     "multiprofissional": _perfil(
         "Profissional da eMulti",
+        "documento.emitir",
         "pessoa.ver",
         "pessoa.editar",
         "domicilio.ver",
@@ -160,7 +164,9 @@ PERFIS = {
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),
-    "recepcao": _perfil("Recepção", "pessoa.ver", "pessoa.editar", *FLUXO, *PORTA, exige_estabelecimento=True),
+    "recepcao": _perfil(
+        "Recepção", "documento.emitir", "pessoa.ver", "pessoa.editar", *FLUXO, *PORTA, exige_estabelecimento=True
+    ),
     "acs": _perfil(
         "Agente comunitário de saúde",
         "pessoa.ver_microarea",
@@ -192,6 +198,9 @@ CBO_PERFIL = (
     ("2236", "multiprofissional"),
     ("2237", "multiprofissional"),
     ("2238", "multiprofissional"),
+    ("2239", "multiprofissional"),
+    ("2241", "multiprofissional"),
+    ("2212", "multiprofissional"),
     ("2515", "multiprofissional"),
     ("2516", "multiprofissional"),
     ("515105", "acs"),

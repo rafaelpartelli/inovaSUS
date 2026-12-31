@@ -1,4 +1,4 @@
-# Atualização 0.2.0
+# Atualização 0.3.0
 
 ## Roteiro único do servidor
 
@@ -19,8 +19,10 @@ git pull
 docker compose up -d --build
 ```
 
-4. Somente no servidor de teste, crie a CAF fictícia e os usuários `farmacia.aps` e `farmacia.caf`
-   (o comando também troca a senha dos demais usuários de teste):
+4. Em **Estabelecimentos**, preencha endereço e telefone de cada unidade. Em **Profissionais**, confira o
+   registro no conselho. Sem isso o sistema não emite receita nem atestado.
+5. Somente no servidor de teste, crie os usuários `social.aps` e `fisio.aps` e complete endereço e conselho
+   fictícios (o comando também troca a senha dos demais usuários de teste):
 
 ```sh
 read -rsp 'Senha de teste: ' INOVASUS_SENHA_DEMO; echo; export INOVASUS_SENHA_DEMO
@@ -33,7 +35,8 @@ unset INOVASUS_SENHA_DEMO
 
 ## O que entra
 
-Cartão de vacina, estoque e consumo, capacidade e ocupação, painéis de gestão, mapa de leitos, farmácia
+Marca e visual próprios, documentos para imprimir, atendimento de todas as categorias de nível superior,
+cartão de vacina, estoque e consumo, capacidade e ocupação, painéis de gestão, mapa de leitos, farmácia
 ligada à APS, ao PS e à internação, CAF, relatórios por área, perfil sugerido pelo CBO ao criar usuário,
 atendimento odontológico com odontograma e os campos que faltavam na ficha individual.
 
@@ -50,7 +53,7 @@ atendimento odontológico com odontograma e os campos que faltavam na ficha indi
 | Tabela SIGTAP oficial | Cópia 08/2026 de pacote público | O site oficial recusou o acesso; carregar o arquivo com `scripts/atualizar_sigtap.py` |
 | CID-10 e CIAP-2 | Em uso | Conferir a CID-10 no DATASUS e a licença da CIAP-2 |
 | Visita domiciliar e atividade coletiva | Não feito | Próximas entregas da APS |
-| Receita, atestado e assinatura ICP-Brasil | Não feito | Próxima entrega |
+| Assinatura ICP-Brasil e SNCR | Não feito | Certificado dos profissionais e integração com a Anvisa |
 | Funcionamento sem internet | Não feito | Projeto próprio de sincronização |
 | Calendário vacinal | Em uso como apoio | Revisão por profissional de imunização |
 | Restauração da cópia no Docker | Sem roteiro testado | Testar antes de qualquer dado real |

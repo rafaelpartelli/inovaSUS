@@ -41,6 +41,15 @@ As bases normativas desta tabela ainda não foram conferidas em fonte oficial (p
 | Dose aplicada baixa o estoque e não se altera | PNI | `gestao` | `test_dose_aplicada_baixa_o_estoque_e_nao_muda` | RNDS (ainda não) |
 | Capacidade e ocupação por município | Gestão do serviço | `gestao` | `test_paineis_por_perfil`, `test_outro_municipio_nao_entra_na_capacidade` | não se aplica |
 
+## Documentos para imprimir
+
+| Requisito | Base | Onde está | Teste | Envio |
+| --- | --- | --- | --- | --- |
+| Cada categoria emite só o que pode | Conselhos profissionais; Portaria SVS/MS 344/1998; Resolução Cofen 801/2026 | `documentos/tipos.py`, `documentos/regras.py` | `test_cada_categoria_emite_so_o_que_pode` | não se aplica |
+| Campos, vias e limites da receita de controle especial | Portaria SVS/MS 344/1998; RDC Anvisa 1.000/2025 | `documentos` | `test_receita_de_controle_exige_o_que_a_norma_pede` | SNCR (não integrado; só papel) |
+| Documento emitido não se altera, só se cancela | Lei 13.787/2018 | permissão no banco | `test_recepcao_so_declara_e_documento_nao_muda` | não se aplica |
+| Técnico e auxiliar de saúde bucal sem autorização | Lei 11.889/2008 | `nucleo/forms.py`, `documentos/regras.py` | `test_tecnico_de_saude_bucal_*` | não se aplica |
+
 ## Pronto atendimento e internação
 
 | Requisito | Base | Onde está | Teste | Envio |

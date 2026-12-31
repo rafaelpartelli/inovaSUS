@@ -3,7 +3,7 @@
 | Fase | Entrega | Situação |
 | --- | --- | --- |
 | 0 | Cadastros, acesso e trilha | Núcleo pronto para revisão |
-| 1 | APS: agenda, lista de atendimento, escuta inicial, prontuário (SOAP), visita e saúde bucal | Em andamento: agenda, lista, escuta inicial, prontuário e saúde bucal prontos para revisão |
+| 1 | APS: agenda, lista de atendimento, escuta inicial, prontuário (SOAP), visita e saúde bucal | Em andamento: agenda, lista, escuta inicial, prontuário, saúde bucal e documentos para impressão prontos para revisão |
 | 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | Cartão de vacina em teste, sem envio |
 | 3 | Farmácia, estoque e BNAFAR | Farmácia, CAF e estoque em teste; BNAFAR sem envio |
 | 4 | Regulação, especializada, SIA, APAC e SISCAN | |
@@ -25,7 +25,8 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 ## Pendências da Fase 1
 
 - Visita domiciliar, atividade coletiva e acompanhamento de condições.
-- Receita e atestado para impressão e assinatura.
+- Assinatura digital ICP-Brasil e numeração SNCR para receita controlada eletrônica.
+- Pedido de exame para o laboratório.
 - Campos das fichas ainda incompletos: tabela CATMAT, identificadores do problema e profissional que finaliza a observação.
 - Antecedentes pessoais e familiares.
 - Conferir a CID-10 com o arquivo original do DATASUS e, com o jurídico, a licença de redistribuição da CIAP-2.

@@ -31,6 +31,7 @@
     <td><div class="acoes">
       {% if a.aberto %}
         {% if pode_escutar and a.situacao != "em_atendimento" %}<a class="botao secundario bloco" href="{% url 'aps_escuta' a.pk %}" title="Triagem de enfermagem">{% include "nucleo/icone.html" with n="triagem" %}<span>Triagem</span></a>{% endif %}
+        {% if pode_documento %}<a class="botao secundario bloco" href="{% url 'doc_lista' a.pessoa.pk %}" title="Atestado, declaração e receitas">{% include "nucleo/icone.html" with n="problema" %}<span>Papéis</span></a>{% endif %}
         {% if pode_atender %}<a class="botao bloco" href="{% url 'aps_atender' a.pk %}">{% include "nucleo/icone.html" with n="atender" %}<span>Atender</span></a>{% endif %}
         {% if pode_editar and a.situacao != "em_atendimento" %}
         <form method="post" action="{% url 'aps_retirar' a.pk 'nao_aguardou' %}">{% csrf_token %}<button class="discreto bloco" title="Não aguardou">{% include "nucleo/icone.html" with n="saiu" %}<span>Saiu</span></button></form>

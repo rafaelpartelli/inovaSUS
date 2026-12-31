@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from documentos.regras import pode_prescrever
 from farmacia.regras import prescrever_do_registro
 from gestao.models import Insumo
 from gestao.regras import baixar_vacina
@@ -132,6 +133,7 @@ def lista(request, local):
             "pode_editar": pode(request.user, "lista.editar"),
             "pode_escutar": pode(request.user, "escuta.registrar"),
             "pode_atender": pode(request.user, "prontuario.registrar"),
+            "pode_documento": pode(request.user, "documento.emitir"),
         },
     )
 
@@ -485,6 +487,8 @@ def atender(request, local, pk):
         if all([parte.is_valid() for parte in partes]):
             itens = _itens(listas, ivcf, form)
             _completar_catmat(itens["medicamentos"], municipio)
+            if itens["medicamentos"] and not pode_prescrever(lotacao.cbo):
+                form.add_error(None, "Sua categoria não prescreve medicamento. Retire as linhas de medicamento.")
             if itens["encaminhamentos"] and lotacao.cbo in tabelas.CBO_SEM_ENCAMINHAMENTO:
                 form.add_error(None, "Encaminhamento é registrado pelo cirurgião-dentista.")
             if acao == "finalizar":
@@ -521,6 +525,7 @@ def atender(request, local, pk):
         "listas": listas,
         "ivcf": ivcf,
         "alergia": alergia,
+        "prescreve": pode_prescrever(lotacao.cbo),
         "medicamentos_da_rede": Insumo.objects.filter(municipio_id=municipio, categoria="medicamento", ativo=True),
         "identificacao": [form[n] for n in forms.IDENTIFICACAO if n in form.fields],
         "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],

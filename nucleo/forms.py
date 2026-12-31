@@ -163,18 +163,33 @@ class UsuarioForm(forms.Form):
         if dados.get("perfil") in ("medico", "enfermagem", "odontologia", "multiprofissional"):
             if not dados.get("estabelecimento") and dados.get("area") and not dados.get("cbo"):
                 self.add_error("cbo", "Informe o CBO para assinar os atendimentos.")
+        if (
+            dados.get("perfil") == "odontologia"
+            and self._cbos(dados)
+            and not any(c.startswith("2232") for c in self._cbos(dados))
+        ):
+            self.add_error(
+                "perfil", "O perfil de dentista é só para cirurgião-dentista. Técnico e auxiliar não o recebem."
+            )
         return dados
+
+    def _cbos(self, dados):
+        """O CBO digitado ou o das lotações vigentes, que vêm do CNES."""
+        return [dados["cbo"]] if dados.get("cbo") else [x.cbo for x in self._lotacoes(dados)]
+
+    def _lotacoes(self, dados):
+        profissional = dados.get("profissional")
+        if not profissional:
+            return []
+        vigente = db.Q(fim__isnull=True) | db.Q(fim__gte=timezone.localdate())
+        lotacoes = models.Lotacao.objects.filter(vigente, profissional=profissional)
+        if dados.get("estabelecimento"):
+            lotacoes = lotacoes.filter(estabelecimento=dados["estabelecimento"])
+        return list(lotacoes)
 
     def _perfil_pelo_cbo(self, dados):
         """Usa o CBO digitado ou o das lotações vigentes, que vêm do CNES."""
-        profissional = dados.get("profissional")
-        lotacoes = []
-        if profissional:
-            vigente = db.Q(fim__isnull=True) | db.Q(fim__gte=timezone.localdate())
-            lotacoes = list(models.Lotacao.objects.filter(vigente, profissional=profissional))
-        if dados.get("estabelecimento"):
-            lotacoes = [x for x in lotacoes if x.estabelecimento_id == dados["estabelecimento"].pk]
-        cbos = [dados["cbo"]] if dados.get("cbo") else [x.cbo for x in lotacoes]
+        lotacoes, cbos = self._lotacoes(dados), self._cbos(dados)
         perfis = {perfil_do_cbo(c) for c in cbos} - {""}
         if len(perfis) != 1:
             self.add_error("perfil", "Não deu para definir o perfil pelo CBO. Escolha na lista.")
