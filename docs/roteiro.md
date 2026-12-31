@@ -17,7 +17,10 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 
 - Visita domiciliar, atividade coletiva, saúde bucal e acompanhamento de condições.
 - Tabelas oficiais CIAP-2 e CID-10 (hoje só o formato do código é conferido).
-- Prescrição, atestado, pedido de exame e encaminhamento.
+- Receita e atestado para impressão e assinatura; resultados estruturados de exames; OCI.
+- Campos da ficha ainda não tratados: eMulti, racionalidade em saúde, profissional que finaliza a observação.
+- Antecedentes pessoais e familiares.
+- Códigos oficiais do momento da glicemia e do risco do encaminhamento.
 - Assinatura digital ICP-Brasil e envio ao Siaps.
 - Validação do fluxo por enfermeiro e médico de família.
 

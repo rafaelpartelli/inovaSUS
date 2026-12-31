@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime, time, timedelta
 
 from django.contrib import messages
@@ -11,11 +12,11 @@ from django.views.decorators.http import require_POST
 from nucleo.acesso import pessoas_visiveis, pode
 from nucleo.auditoria import registrar
 from nucleo.decoradores import com_permissao, negar
-from nucleo.forms import BuscaForm, JustificativaForm
+from nucleo.forms import BuscaForm, JustificativaProntuarioForm
 from nucleo.models import Pessoa
 from nucleo.views import _buscar
 
-from . import forms, models
+from . import forms, models, tabelas
 from .regras import minha_lotacao, profissionais_da_unidade, unidade, ve_prontuario
 
 
@@ -249,6 +250,83 @@ def _sumario(pessoa, menos=None):
     }
 
 
+def _iniciais(registro, pessoa, escuta_feita, atendimento):
+    """Primeira abertura: aproveita a escuta e o tipo do atendimento."""
+    if registro:
+        return {"condutas": registro.dados.get("condutas", [])}
+    iniciais = {"local": "1", "participacao": "2", "tipo_atendimento": "2" if atendimento.agendamento_id else "5"}
+    if escuta_feita:
+        iniciais["motivo_ciap"] = escuta_feita.ciap
+        iniciais |= {nome: getattr(escuta_feita, nome) for nome in forms.MEDIDAS}
+    return iniciais
+
+
+def _problemas_em_aberto(pessoa):
+    """Lista de problemas do cidadão, para marcar o que foi avaliado hoje."""
+    situacoes = {"ativo": "0", "latente": "1"}
+    return [
+        {
+            "descricao": p.descricao,
+            "ciap": p.ciap,
+            "cid": p.cid,
+            "situacao": situacoes[p.situacao],
+            "data_inicio": p.data_inicio,
+        }
+        for p in pessoa.problemas.filter(situacao__in=situacoes)
+    ]
+
+
+def _montar_listas(dados_post, registro, pessoa):
+    salvos = registro.dados if registro else {}
+    listas = {}
+    for nome, classe in forms.LISTAS.items():
+        iniciais = salvos.get(nome, [])
+        if nome == "problemas":
+            ja = {(i.get("ciap"), i.get("cid")) for i in iniciais}
+            iniciais = iniciais + [p for p in _problemas_em_aberto(pessoa) if (p["ciap"], p["cid"]) not in ja]
+        listas[nome] = classe(dados_post, initial=iniciais, prefix=nome)
+    return listas
+
+
+def _linhas(formset, chave):
+    """Linhas preenchidas e não removidas, prontas para virar JSON."""
+    linhas = []
+    for form in formset.forms:
+        d = form.cleaned_data
+        if not d or not d.get(chave) or d.get("DELETE"):
+            continue
+        linhas.append({k: v.isoformat() if isinstance(v, date) else v for k, v in d.items() if k != "DELETE"})
+    return linhas
+
+
+def _itens(listas, ivcf, condutas):
+    dados = {nome: _linhas(listas[nome], "codigo") for nome in ("exames", "procedimentos")}
+    dados["medicamentos"] = _linhas(listas["medicamentos"], "nome")
+    dados["encaminhamentos"] = _linhas(listas["encaminhamentos"], "especialidade")
+    dados["problemas"] = [linha for linha in _linhas(listas["problemas"], "situacao") if linha["avaliado"]]
+    dados["condutas"] = condutas
+    if ivcf is not None and ivcf.cleaned_data.get("resultado") is not None:
+        d = ivcf.cleaned_data
+        dados["ivcf"] = {"resultado": d["resultado"], "data": d["data"].isoformat(), "sinais": d["sinais"]}
+    return dados
+
+
+def _atualizar_lista_de_problemas(pessoa, avaliados):
+    """O que foi avaliado entra na lista de problemas do cidadão ou a atualiza."""
+    situacoes = {"0": "ativo", "1": "latente", "2": "resolvido"}
+    existentes = {(p.ciap, p.cid): p for p in pessoa.problemas.all()}
+    for linha in avaliados:
+        chave = (linha["ciap"], linha["cid"])
+        problema = existentes.get(chave) or models.Problema(
+            municipio_id=pessoa.municipio_id, pessoa=pessoa, ciap=linha["ciap"], cid=linha["cid"]
+        )
+        problema.descricao = linha["descricao"] or problema.descricao or " ".join(filter(None, chave))
+        problema.situacao = situacoes[linha["situacao"]]
+        problema.data_inicio = linha["data_inicio"] or problema.data_inicio
+        problema.data_fim = linha["data_fim"]
+        problema.save()
+
+
 @na_unidade("prontuario.registrar")
 def atender(request, local, pk):
     atendimento = _da_unidade(models.Atendimento, request, local, pk)
@@ -265,46 +343,46 @@ def atender(request, local, pk):
         return redirect("aps_lista")
 
     pessoa = atendimento.pessoa
+    escuta_feita = models.EscutaInicial.objects.filter(atendimento=atendimento).first()
+    idoso = pessoa.idade is not None and pessoa.idade >= 60
+    enviado = request.POST if request.method == "POST" else None
     acao = request.POST.get("acao")
-    extras = {"problema": forms.ProblemaForm, "alergia": forms.AlergiaForm}
-    form = forms.RegistroForm(instance=atual, municipio_id=municipio)
-    novos = {nome: classe(municipio_id=municipio, prefix=nome) for nome, classe in extras.items()}
+    opcoes = {"instance": atual, "municipio_id": municipio, "pessoa": pessoa}
 
-    if request.method == "POST" and acao in extras:
-        novos[acao] = extras[acao](request.POST, municipio_id=municipio, prefix=acao)
-        if novos[acao].is_valid():
-            item = novos[acao].save(commit=False)
+    form = forms.RegistroForm(
+        enviado if acao in ("salvar", "finalizar") else None,
+        initial=_iniciais(atual, pessoa, escuta_feita, atendimento),
+        **opcoes,
+    )
+    listas = _montar_listas(enviado if acao in ("salvar", "finalizar") else None, atual, pessoa)
+    ivcf = None
+    if idoso:
+        salvo = atual.dados.get("ivcf") if atual else None
+        ivcf = forms.IvcfForm(enviado if acao in ("salvar", "finalizar") else None, initial=salvo, prefix="ivcf")
+    alergia = forms.AlergiaForm(municipio_id=municipio, prefix="alergia")
+
+    if acao == "alergia":
+        alergia = forms.AlergiaForm(request.POST, municipio_id=municipio, prefix="alergia")
+        if alergia.is_valid():
+            item = alergia.save(commit=False)
             item.pessoa = pessoa
             item.save()
-            registrar(request, f"incluiu_{acao}", item)
+            registrar(request, "incluiu_alergia", item)
             return redirect("aps_atender", pk=pk)
-    elif request.method == "POST" and acao in ("salvar", "finalizar"):
-        form = forms.RegistroForm(request.POST, instance=atual, municipio_id=municipio)
-        if form.is_valid():
-            d = form.cleaned_data
-            if acao == "finalizar" and not (d["avaliacao"] or d["ciap"] or d["cid"]):
-                form.add_error("avaliacao", "Para finalizar, registre a avaliação ou um código CIAP-2 ou CID-10.")
-            if acao == "finalizar" and not d["conduta"]:
-                form.add_error("conduta", "Para finalizar, informe a conduta.")
-        if form.is_valid():
-            registro = form.save(commit=False)
-            registro.atendimento = atendimento
-            registro.profissional_id, registro.cbo = lotacao.profissional_id, lotacao.cbo
-            agora = timezone.now()
-            atendimento.profissional_id = lotacao.profissional_id
-            atendimento.inicio_atendimento = atendimento.inicio_atendimento or agora
-            atendimento.situacao = "em_atendimento"
+    elif acao in ("salvar", "finalizar"):
+        partes = [form, *listas.values(), *([ivcf] if ivcf else [])]
+        if all([parte.is_valid() for parte in partes]):
+            itens = _itens(listas, ivcf, form.cleaned_data["condutas"])
             if acao == "finalizar":
-                registro.finalizado_em = atendimento.fim = agora
-                atendimento.situacao = "finalizado"
-            registro.save()
-            atendimento.save()
-            registrar(request, "finalizou_atendimento" if acao == "finalizar" else "salvou_rascunho", atendimento)
-            if acao == "finalizar":
-                messages.success(request, "Atendimento finalizado.")
-                return redirect("aps_lista")
-            messages.success(request, "Rascunho salvo.")
-            return redirect("aps_atender", pk=pk)
+                if not itens["problemas"]:
+                    form.add_error(None, "Para finalizar, avalie ao menos um problema ou condição (CIAP-2 ou CID-10).")
+                for campo in ("tipo_atendimento", "local"):
+                    if not form.cleaned_data[campo]:
+                        form.add_error(campo, "Obrigatório para finalizar.")
+                if not itens["condutas"]:
+                    form.add_error("condutas", "Marque ao menos uma conduta.")
+            if not form.errors:
+                return _gravar(request, form, itens, atendimento, lotacao, acao)
     elif atendimento.situacao != "em_atendimento":
         atendimento.situacao, atendimento.inicio_atendimento = "em_atendimento", timezone.now()
         atendimento.profissional_id = lotacao.profissional_id
@@ -312,22 +390,59 @@ def atender(request, local, pk):
         registrar(request, "iniciou_atendimento", atendimento)
 
     registrar(request, "leu_prontuario", pessoa)
-    escuta_feita = models.EscutaInicial.objects.filter(atendimento=atendimento).first()
-    contexto = {"a": atendimento, "escuta": escuta_feita, "form": form, "novos": novos}
+    contexto = {
+        "a": atendimento,
+        "escuta": escuta_feita,
+        "form": form,
+        "listas": listas,
+        "ivcf": ivcf,
+        "alergia": alergia,
+        "exames": tabelas.EXAMES_COMUNS,
+        "procedimentos": tabelas.PROCEDIMENTOS_COMUNS,
+        "identificacao": [form[n] for n in forms.IDENTIFICACAO],
+        "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],
+    }
     return render(request, "aps/atender.html", contexto | _sumario(pessoa, atendimento.pk))
+
+
+def _gravar(request, form, itens, atendimento, lotacao, acao):
+    registro = form.save(commit=False)
+    registro.atendimento = atendimento
+    registro.profissional_id, registro.cbo = lotacao.profissional_id, lotacao.cbo
+    registro.itens = json.dumps(itens, ensure_ascii=False)
+    primeiro = itens["problemas"][0] if itens["problemas"] else {}
+    registro.ciap, registro.cid = primeiro.get("ciap", ""), primeiro.get("cid", "")
+    agora = timezone.now()
+    atendimento.profissional_id = lotacao.profissional_id
+    atendimento.inicio_atendimento = atendimento.inicio_atendimento or agora
+    atendimento.situacao = "em_atendimento"
+    if acao == "finalizar":
+        registro.finalizado_em = atendimento.fim = agora
+        atendimento.situacao = "finalizado"
+        _atualizar_lista_de_problemas(atendimento.pessoa, itens["problemas"])
+    registro.save()
+    atendimento.save()
+    registrar(request, "finalizou_atendimento" if acao == "finalizar" else "salvou_rascunho", atendimento)
+    if acao == "finalizar":
+        messages.success(request, "Atendimento finalizado.")
+        return redirect("aps_lista")
+    messages.success(request, "Rascunho salvo.")
+    return redirect("aps_atender", pk=atendimento.pk)
 
 
 @com_permissao("prontuario.ver")
 def prontuario(request, pk):
     pessoa = get_object_or_404(Pessoa, pk=pk, municipio_id=request.user.municipio_id)
     if not ve_prontuario(request, pessoa):
-        form = JustificativaForm(request.POST or None)
+        form = JustificativaProntuarioForm(request.POST or None)
         if request.method == "POST" and form.is_valid():
             motivo = form.cleaned_data["justificativa"]
             registrar(request, "acesso_excepcional", pessoa, justificativa=motivo, detalhe="prontuário")
             request.session["excecoes_prontuario"] = [*request.session.get("excecoes_prontuario", []), pk]
             return redirect("aps_prontuario", pk=pk)
-        return render(request, "nucleo/justificar.html", {"form": form})
+        aviso = "Não há atendimento aberto deste cidadão na sua unidade."
+        contexto = {"form": form, "titulo": "Prontuário fora do atendimento", "aviso": aviso}
+        return render(request, "nucleo/justificar.html", contexto)
     registrar(request, "leu_prontuario", pessoa)
     return render(
         request,

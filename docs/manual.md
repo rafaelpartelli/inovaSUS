@@ -21,11 +21,11 @@ O menu do seu nome, no alto à direita, tem a troca de lotação, a alteração 
 
 1. A recepção busca o cidadão e adiciona à lista de atendimento, ou clica em "Chegou" na agenda do dia.
 2. Enfermagem ou médico faz a escuta inicial: queixa, classificação de risco e sinais vitais.
-3. Em "Atender", o profissional vê alergias, problemas e atendimentos anteriores e registra no formato SOAP.
-4. "Salvar rascunho" guarda sem encerrar. "Finalizar" exige avaliação (ou código) e conduta. Depois disso o registro não muda: use adendo.
+3. Em "Atender", o profissional vê alergias, problemas e atendimentos anteriores e registra no SOAP orientado a problemas. Em Avaliação, a lista de problemas do cidadão já vem preenchida: marque o que foi avaliado e acrescente o que é novo. Em Plano ficam exames, procedimentos, medicamentos, encaminhamentos e, para pessoa idosa, o IVCF-20 (no Objetivo).
+4. "Salvar rascunho" guarda sem encerrar. "Finalizar" exige tipo, local, ao menos um problema avaliado (CIAP-2 ou CID-10) e uma conduta. Depois disso o registro não muda: use adendo.
 5. Quem sai antes é marcado como "Não aguardou".
 
-Para agendar, abra a ficha do cidadão e use "Agendar consulta". O prontuário abre direto enquanto há atendimento aberto na sua unidade. Fora disso, o sistema pede justificativa e grava na trilha.
+Para agendar, abra a ficha do cidadão e use "Agendar consulta". O prontuário abre direto enquanto há atendimento aberto na sua unidade. Fora disso, o sistema pede justificativa com pelo menos 50 caracteres, sem contar espaços, e grava na trilha.
 
 Ainda não há prescrição, atestado, pedido de exame, assinatura ICP-Brasil nem envio ao Ministério. Não substitui o e-SUS PEC.
 

@@ -1,13 +1,23 @@
 {% for r in historico %}
 <article class="cartao">
   <h3>{{ r.finalizado_em|date:"d/m/Y H:i" }} · {{ r.atendimento.estabelecimento.nome }} · {{ r.profissional }} (CBO {{ r.cbo }})</h3>
+  {% with d=r.resumo %}
   <dl>
-    <dt>S</dt><dd>{{ r.subjetivo|linebreaksbr|default:"" }}</dd>
-    <dt>O</dt><dd>{{ r.objetivo|linebreaksbr|default:"" }}</dd>
-    <dt>A</dt><dd>{{ r.avaliacao|linebreaksbr }} {{ r.ciap }} {{ r.cid }}</dd>
-    <dt>P</dt><dd>{{ r.plano|linebreaksbr|default:"" }}</dd>
-    <dt>Conduta</dt><dd>{{ r.get_conduta_display }}</dd>
+    {% if r.tipo_atendimento %}<dt>Tipo</dt><dd>{{ r.get_tipo_atendimento_display }} · {{ r.get_local_display }}</dd>{% endif %}
+    <dt>S</dt><dd>{% if r.motivo_ciap %}<strong>Motivo {{ r.motivo_ciap }}.</strong> {% endif %}{{ r.subjetivo|linebreaksbr }}</dd>
+    <dt>O</dt><dd>{{ r.objetivo|linebreaksbr }}
+      {% if r.pa_sistolica %} · PA {{ r.pa_sistolica }}/{{ r.pa_diastolica }}{% endif %}{% if r.peso %} · {{ r.peso.normalize }} kg{% endif %}{% if r.altura %} · {{ r.altura }} cm{% endif %}{% if r.temperatura %} · {{ r.temperatura }} °C{% endif %}{% if r.glicemia %} · glicemia {{ r.glicemia }}{% endif %}{% if r.saturacao %} · SatO₂ {{ r.saturacao }}%{% endif %}</dd>
+    <dt>A</dt><dd>{% for x in d.problemas %}<div>{{ x.descricao }} <strong>{{ x.ciap }} {{ x.cid }}</strong> · {{ x.situacao }}</div>{% empty %}{{ r.ciap }} {{ r.cid }}{% endfor %}{{ r.avaliacao|linebreaksbr }}</dd>
+    <dt>P</dt><dd>{{ r.plano|linebreaksbr }}
+      {% for x in d.exames %}<div>Exame {{ x.codigo }}: {% if x.solicitado %}solicitado {% endif %}{% if x.avaliado %}avaliado {% endif %}{{ x.resultado }}</div>{% endfor %}
+      {% for x in d.procedimentos %}<div>Procedimento {{ x.codigo }}</div>{% endfor %}
+      {% for x in d.medicamentos %}<div>{{ x.nome }} · {{ x.dose }} {{ x.posologia }} · {{ x.quantidade }} unid.{% if x.uso_continuo %} · uso contínuo{% endif %}</div>{% endfor %}
+      {% for x in d.encaminhamentos %}<div>Encaminhamento: {{ x.especialidade }} ({{ x.ciap }}{{ x.cid }}, {{ x.risco }})</div>{% endfor %}
+    </dd>
+    {% if d.ivcf %}<dt>IVCF-20</dt><dd>{{ d.ivcf.resultado }} pontos · {{ d.ivcf.sinais|join:", " }}</dd>{% endif %}
+    <dt>Conduta</dt><dd>{{ d.condutas|join:"; "|default:r.conduta }}</dd>
   </dl>
+  {% endwith %}
   {% for x in r.adendos.all %}<p class="adendo"><strong>Adendo {{ x.criado_em|date:"d/m/Y H:i" }}, {{ x.profissional }}:</strong> {{ x.texto|linebreaksbr }}</p>{% endfor %}
   {% if pode_adendo and r.profissional_id == request.user.profissional_id_ref %}
   <details><summary>Incluir adendo</summary><form method="post" action="{% url 'aps_adendo' r.pk %}">{% csrf_token %}{{ adendo.as_p }}<button class="secundario">Gravar adendo</button></form></details>

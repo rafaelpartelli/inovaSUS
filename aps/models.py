@@ -4,6 +4,9 @@ Texto clínico é cifrado no banco. Códigos CIAP-2 e CID-10 ficam abertos para 
 indicadores. Registro finalizado não muda: correção entra como adendo.
 """
 
+import json
+from decimal import Decimal
+
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
@@ -11,6 +14,8 @@ from django.utils import timezone
 
 from nucleo.cripto import CampoCifrado
 from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
+
+from . import tabelas
 
 # Somente o formato é conferido. A carga das tabelas oficiais está no roteiro.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
@@ -94,7 +99,41 @@ def medida(rotulo, minimo, maximo, **opcoes):
     )
 
 
-class EscutaInicial(DoMunicipio):
+def decimal(rotulo, minimo, maximo, digitos, casas):
+    return models.DecimalField(
+        rotulo,
+        max_digits=digitos,
+        decimal_places=casas,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(minimo), MaxValueValidator(maximo)],
+    )
+
+
+class Medicoes(models.Model):
+    """Antropometria e sinais vitais, com os limites do leiaute LEDI."""
+
+    pa_sistolica = medida("pressão sistólica (mmHg)", 1, 999)
+    pa_diastolica = medida("pressão diastólica (mmHg)", 1, 999)
+    frequencia_cardiaca = medida("frequência cardíaca (bpm)", 1, 999)
+    frequencia_respiratoria = medida("frequência respiratória (irpm)", 1, 200)
+    temperatura = decimal("temperatura (°C)", 20, 45, 3, 1)
+    saturacao = medida("saturação de O₂ (%)", 1, 100)
+    glicemia = medida("glicemia capilar (mg/dL)", 1, 800)
+    glicemia_momento = models.CharField(
+        "momento da glicemia", max_length=16, blank=True, choices=tabelas.GLICEMIA_MOMENTO
+    )
+    peso = decimal("peso (kg)", Decimal("0.5"), 500, 6, 3)
+    altura = decimal("altura (cm)", 20, 250, 4, 1)
+    circunferencia_abdominal = decimal("circunferência abdominal (cm)", 1, 999, 4, 1)
+    perimetro_panturrilha = decimal("perímetro da panturrilha (cm)", 10, 99, 3, 1)
+    perimetro_cefalico = decimal("perímetro cefálico (cm)", 10, 200, 4, 1)
+
+    class Meta:
+        abstract = True
+
+
+class EscutaInicial(Medicoes, DoMunicipio):
     """Acolhimento com classificação de risco."""
 
     class Risco(models.TextChoices):
@@ -108,38 +147,77 @@ class EscutaInicial(DoMunicipio):
     queixa = CampoCifrado("queixa principal", max_length=2000)
     ciap = models.CharField("CIAP-2", max_length=3, blank=True, validators=[ciap])
     risco = models.CharField("classificação de risco", max_length=1, choices=Risco)
-    pa_sistolica = medida("pressão sistólica (mmHg)", 40, 300)
-    pa_diastolica = medida("pressão diastólica (mmHg)", 20, 200)
-    frequencia_cardiaca = medida("frequência cardíaca (bpm)", 20, 300)
-    frequencia_respiratoria = medida("frequência respiratória (irpm)", 5, 100)
-    temperatura = medida("temperatura (°C)", 30, 45, max_digits=3, decimal_places=1)
-    saturacao = medida("saturação de O₂ (%)", 30, 100)
-    glicemia = medida("glicemia capilar (mg/dL)", 10, 900)
-    peso = medida("peso (kg)", 0.3, 400, max_digits=5, decimal_places=2)
-    altura = medida("altura (cm)", 20, 260)
 
 
-class Registro(DoMunicipio):
-    """Consulta no formato SOAP."""
+def sim_nao(rotulo):
+    return models.BooleanField(rotulo, null=True, blank=True, choices=[(True, "Sim"), (False, "Não")])
 
-    class Conduta(models.TextChoices):
-        RETORNO = "retorno", "Retorno para consulta agendada"
-        CUIDADO = "cuidado", "Retorno para cuidado continuado ou programado"
-        ENCAMINHAMENTO = "encaminhamento", "Encaminhamento à atenção especializada"
-        URGENCIA = "urgencia", "Encaminhamento à urgência"
-        ALTA = "alta", "Alta do episódio"
+
+class Registro(Medicoes, DoMunicipio):
+    """Atendimento individual orientado a problemas (SOAP), com os campos da ficha do e-SUS APS."""
 
     atendimento = models.OneToOneField(Atendimento, on_delete=models.PROTECT, editable=False, related_name="registro")
     profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, editable=False)
     cbo = models.CharField("CBO", max_length=6, editable=False)
-    subjetivo = CampoCifrado("S · subjetivo", blank=True, max_length=8000)
-    objetivo = CampoCifrado("O · objetivo", blank=True, max_length=8000)
-    avaliacao = CampoCifrado("A · avaliação", blank=True, max_length=8000)
-    ciap = models.CharField("CIAP-2", max_length=3, blank=True, validators=[ciap])
-    cid = models.CharField("CID-10", max_length=4, blank=True, validators=[cid])
-    plano = CampoCifrado("P · plano", blank=True, max_length=8000)
-    conduta = models.CharField("conduta", max_length=15, choices=Conduta, blank=True)
+
+    tipo_atendimento = models.CharField(
+        "tipo de atendimento", max_length=2, blank=True, choices=tabelas.TIPO_ATENDIMENTO
+    )
+    local = models.CharField("local de atendimento", max_length=2, blank=True, choices=tabelas.LOCAL)
+    participacao = models.CharField("participação do cidadão", max_length=1, blank=True, choices=tabelas.PARTICIPACAO)
+    modalidade_ad = models.CharField(
+        "modalidade de atenção domiciliar", max_length=1, blank=True, choices=tabelas.MODALIDADE_AD
+    )
+
+    motivo_ciap = models.CharField("motivo da consulta (CIAP-2)", max_length=3, blank=True, validators=[ciap])
+    subjetivo = CampoCifrado("subjetivo", blank=True, max_length=8000)
+
+    objetivo = CampoCifrado("objetivo", blank=True, max_length=8000)
+    vacina_em_dia = sim_nao("vacinação em dia")
+    aleitamento = models.CharField("aleitamento materno", max_length=1, blank=True, choices=tabelas.ALEITAMENTO)
+    dum = models.DateField("data da última menstruação", null=True, blank=True)
+    idade_gestacional = medida("idade gestacional (semanas)", 1, 42)
+    gravidez_planejada = sim_nao("gravidez planejada")
+    gestas_previas = medida("gestações prévias", 0, 99)
+    partos = medida("partos", 0, 99)
+
+    avaliacao = CampoCifrado("avaliação", blank=True, max_length=8000)
+    # Primeiro problema avaliado, para busca e indicador. A lista completa fica em "itens".
+    ciap = models.CharField("CIAP-2", max_length=3, blank=True, editable=False)
+    cid = models.CharField("CID-10", max_length=4, blank=True, editable=False)
+
+    plano = CampoCifrado("plano", blank=True, max_length=8000)
+    ficou_em_observacao = models.BooleanField("ficou em observação", default=False)
+    # Problemas avaliados, exames, procedimentos, medicamentos, encaminhamentos, IVCF-20 e condutas (JSON).
+    itens = CampoCifrado(blank=True, editable=False)
+    conduta = models.CharField(max_length=15, blank=True, editable=False)  # versão anterior do prontuário
     finalizado_em = models.DateTimeField(null=True, editable=False)
+
+    @property
+    def dados(self):
+        return json.loads(self.itens) if self.itens else {}
+
+    @property
+    def resumo(self):
+        """Itens com os códigos trocados pelo nome, para leitura."""
+        d = self.dados
+        nomes = {chave: dict(tabela) for chave, tabela in _TABELAS_DOS_ITENS.items()}
+        for lista in ("problemas", "exames", "procedimentos", "medicamentos", "encaminhamentos"):
+            for item in d.get(lista, []):
+                for chave, tabela in nomes.items():
+                    if chave in item:
+                        item[chave] = tabela.get(item[chave], item[chave])
+        d["condutas"] = [dict(tabelas.CONDUTA).get(c, c) for c in d.get("condutas", [])]
+        if d.get("ivcf"):
+            d["ivcf"]["sinais"] = [dict(tabelas.SINAIS_IVCF)[s] for s in d["ivcf"]["sinais"]]
+        return d
+
+
+_TABELAS_DOS_ITENS = {
+    "situacao": tabelas.SITUACAO_PROBLEMA,
+    "especialidade": tabelas.ESPECIALIDADE,
+    "risco": tabelas.RISCO_ENCAMINHAMENTO,
+}
 
 
 class Adendo(DoMunicipio):
@@ -162,6 +240,8 @@ class Problema(DoMunicipio):
     ciap = models.CharField("CIAP-2", max_length=3, blank=True, validators=[ciap])
     cid = models.CharField("CID-10", max_length=4, blank=True, validators=[cid])
     situacao = models.CharField("situação", max_length=10, choices=Situacao, default=Situacao.ATIVO)
+    data_inicio = models.DateField("início", null=True, blank=True)
+    data_fim = models.DateField("fim", null=True, blank=True)
 
     class Meta:
         ordering = ["situacao", "-criado_em"]

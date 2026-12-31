@@ -80,6 +80,24 @@ class JustificativaForm(forms.Form):
     justificativa = forms.CharField(label="Por que precisa abrir este cadastro?", min_length=15, max_length=300)
 
 
+class JustificativaProntuarioForm(forms.Form):
+    """Consulta ao prontuário fora do atendimento: pelo menos 50 caracteres, sem contar espaços."""
+
+    MINIMO = 50
+    justificativa = forms.CharField(
+        label="Por que precisa consultar este prontuário? (mínimo de 50 caracteres, sem contar espaços)",
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def clean_justificativa(self):
+        texto = self.cleaned_data["justificativa"]
+        escritos = len("".join(texto.split()))
+        if escritos < self.MINIMO:
+            raise forms.ValidationError(f"Faltam {self.MINIMO - escritos} caracteres (espaços não contam).")
+        return texto
+
+
 class EntrarForm(forms.Form):
     usuario = forms.CharField(label="Usuário", max_length=150)
     senha = forms.CharField(label="Senha", widget=forms.PasswordInput, max_length=200)
