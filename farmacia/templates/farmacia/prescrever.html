@@ -1,0 +1,15 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2 class="titulo">{% include "nucleo/icone.html" with n="remedio" %}Prescrever</h2>
+{% if alergias %}<p class="aviso com-icone">{% include "nucleo/icone.html" with n="alerta" %}<strong>Alergias:</strong> {% for a in alergias %}{{ a.substancia }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<form method="post" class="cartao grade">{% csrf_token %}{{ form.non_field_errors }}{% for c in form %}<div>{{ c.label_tag }} {{ c }} {{ c.errors }}</div>{% endfor %}<div><button class="com-icone">{% include "nucleo/icone.html" with n="feito" %}<span>Prescrever</span></button></div></form>
+<div class="rolagem"><table>
+  <thead><tr><th>Quando</th><th>Medicamento</th><th>Como usar</th><th>Qtd.</th><th>Situação</th><th></th></tr></thead>
+  <tbody>{% for i in itens %}<tr><td>{{ i.criado_em|date:"d/m H:i" }}</td><td>{{ i.nome }}</td><td>{{ i.posologia }}</td><td>{{ i.quantidade }}</td>
+  <td>{% if i.cancelado %}<span class="selo">Cancelado</span>{% elif i.dispensacoes.all %}<span class="selo bom">Entregue</span>{% else %}<span class="selo">Aguardando</span>{% endif %}</td>
+  <td>{% if not i.cancelado and not i.dispensacoes.all %}<form method="post" action="{% url 'farm_cancelar' i.pk %}">{% csrf_token %}<button class="secundario">Cancelar</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6">Nenhum medicamento prescrito.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="ajuda">Este registro não é receita assinada. A assinatura digital ICP-Brasil ainda não está disponível.</p>
+{% endblock %}

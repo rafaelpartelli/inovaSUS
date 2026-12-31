@@ -3,6 +3,7 @@
 {% block conteudo %}
 {% include "aps/faixa.html" %}
 <h2>Internação</h2>
+{% if pode_prescrever and not i.alta_em %}<p><a class="botao secundario com-icone" href="{% url 'farm_prescrever' p.pk %}?origem=internacao">{% include "nucleo/icone.html" with n="remedio" %}<span>Prescrever medicamento</span></a></p>{% endif %}
 <section class="cartao">
   <p>Leito {{ i.leito }} · admissão {{ i.admissao|date:"d/m/Y H:i" }} · CID {{ i.cid }}{% if i.alta_em %} · {{ i.get_saida_display }} em {{ i.alta_em|date:"d/m/Y H:i" }}{% endif %}</p>
   <p>{{ i.motivo|linebreaksbr }}</p>

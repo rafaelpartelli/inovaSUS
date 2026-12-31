@@ -88,6 +88,7 @@ class Estabelecimento(DoMunicipio):
         LABORATORIO = "laboratorio", "Laboratório"
         VIGILANCIA = "vigilancia", "Vigilância em saúde"
         GESTAO = "gestao", "Secretaria ou unidade de gestão"
+        CAF = "caf", "Central de Abastecimento Farmacêutico"
         OUTRO = "outro", "Outro"
 
     cnes = models.CharField("CNES", max_length=7, validators=[digitos(7, "O CNES")])
@@ -323,7 +324,10 @@ class Atribuicao(DoMunicipio):
     estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, null=True, blank=True)
     # Sem unidade fixa, a pessoa escolhe ao entrar uma unidade deste local de trabalho.
     area = models.CharField(
-        "local de trabalho", max_length=10, blank=True, choices=[("aps", "APS"), ("hospital", "PS/Hospital")]
+        "local de trabalho",
+        max_length=10,
+        blank=True,
+        choices=[("aps", "APS"), ("hospital", "PS/Hospital"), ("caf", "CAF")],
     )
     cbo = models.CharField("CBO", max_length=6, blank=True, validators=[digitos(6, "O CBO")])
     inicio = models.DateField("início", default=timezone.localdate)

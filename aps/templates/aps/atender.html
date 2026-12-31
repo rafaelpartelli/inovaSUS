@@ -44,7 +44,7 @@
     </details>{% endif %}
     <details{% if listas.exames.total_error_count or listas.exames.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="buscar" %}Exames</summary>{% include "aps/lista_de_itens.html" with lista=listas.exames %}</details>
     <details{% if listas.procedimentos.total_error_count or listas.procedimentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="plano" %}Procedimentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.procedimentos %}</details>
-    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(não emite receita)</small></summary>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
+    <details{% if listas.medicamentos.total_error_count or listas.medicamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="remedio" %}Medicamentos <small>(vai para a farmácia ao finalizar; não é receita assinada)</small></summary><datalist id="medicamentos-da-rede">{% for m in medicamentos_da_rede %}<option value="{{ m.nome }}">{% endfor %}</datalist>{% include "aps/lista_de_itens.html" with lista=listas.medicamentos %}</details>
     <details{% if listas.encaminhamentos.total_error_count or listas.encaminhamentos.initial %} open{% endif %}><summary>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</summary>{% include "aps/lista_de_itens.html" with lista=listas.encaminhamentos %}</details>
   </fieldset>
 

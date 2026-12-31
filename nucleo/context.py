@@ -47,12 +47,19 @@ def menu(request):
             ],
         ),
         (
+            "Farmácia",
+            [
+                ("farm_dispensacao", "Dispensação", "farmacia.dispensar" in concedidas and bool(local)),
+                ("estoque", "Estoque e consumo", "insumo.ver" in concedidas),
+                ("farm_caf", "CAF", "caf.ver" in concedidas),
+            ],
+        ),
+        (
             "Gestão",
             [
                 ("gestao_aps", "Gestão da APS", "aps" in paineis),
                 ("gestao_hospitalar", "Gestão Hospitalar", "hospital" in paineis),
                 ("gestao_ps", "Gestão do PS", "ps" in paineis),
-                ("estoque", "Estoque e consumo", "insumo.ver" in concedidas),
                 ("relatorios", "Relatórios", "painel.ver" in concedidas),
                 ("configuracao", "Configuração", "configuracao.editar" in concedidas),
                 ("integracoes", "Integrações", "integracao.ver" in concedidas),
@@ -78,7 +85,8 @@ def menu(request):
                 continue
             paginas = {"gestao_aps": "aps", "gestao_hospitalar": "hospital", "gestao_ps": "ps"}
             endereco = reverse("gestao_painel", args=[paginas[rota]]) if rota in paginas else reverse(rota)
-            atual = request.path == endereco if rota == "inicio" else request.path.startswith(endereco)
+            exata = rota in ("inicio", "farm_dispensacao")
+            atual = request.path == endereco if exata else request.path.startswith(endereco)
             if atual:
                 secao = (endereco, rotulo)
             visiveis.append({"rota": rota, "rotulo": rotulo, "endereco": endereco, "atual": atual})
@@ -89,6 +97,7 @@ def menu(request):
         "secao": secao,
         "pode_prontuario": "prontuario.ver" in concedidas,
         "pode_vacina": "vacina.registrar" in concedidas,
+        "pode_prescrever": "farmacia.prescrever" in concedidas,
         "pode_listar": "lista.editar" in concedidas,
         "pode_agendar": "agenda.editar" in concedidas,
         "pode_criar_cidadao": "pessoa.editar" in concedidas,

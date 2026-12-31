@@ -16,7 +16,7 @@ Os leiautes das outras fichas (odontológica, visita, atividade coletiva, vacina
 
 ## Funções do PEC que ainda não existem aqui (lista não exaustiva, não conferida no manual)
 
-Antecedentes, receita e atestado impressos, gráficos de crescimento, vacinação, visita domiciliar,
+Antecedentes, receita e atestado impressos, gráficos de crescimento, visita domiciliar,
 atendimento odontológico, atividade coletiva, assinatura digital e envio ao Siaps.
 
 ## Para chegar a 100%

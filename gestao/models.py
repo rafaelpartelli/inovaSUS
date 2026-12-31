@@ -38,8 +38,12 @@ class Movimento(DoMunicipio):
         PERDA = "perda", "Perda ou vencimento"
         AJUSTE_MAIS = "ajuste_mais", "Ajuste para mais"
         AJUSTE_MENOS = "ajuste_menos", "Ajuste para menos"
+        ENVIO = "envio", "Envio a outra unidade"
+        RECEBIMENTO = "recebimento", "Recebido da CAF"
 
-    SOMAM = ["entrada", "ajuste_mais"]
+    SOMAM = ["entrada", "ajuste_mais", "recebimento"]
+    # Envio e recebimento só nascem da distribuição, sempre em par.
+    MANUAIS = ["entrada", "consumo", "perda", "ajuste_mais", "ajuste_menos"]
 
     estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT)
     insumo = models.ForeignKey(Insumo, on_delete=models.PROTECT, related_name="movimentos")

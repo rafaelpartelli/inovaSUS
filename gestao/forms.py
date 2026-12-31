@@ -1,6 +1,7 @@
 from django import forms
 
 from aps.vacinas import VACINAS
+from farmacia import regras
 
 from .models import Capacidade, Insumo, Movimento, saldo
 
@@ -33,6 +34,7 @@ class MovimentoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.unidade = unidade
         self.fields["insumo"].queryset = Insumo.objects.filter(municipio_id=unidade.municipio_id, ativo=True)
+        self.fields["tipo"].choices = [c for c in Movimento.Tipo.choices if c[0] in Movimento.MANUAIS]
 
     def clean(self):
         dados = super().clean()
@@ -41,8 +43,15 @@ class MovimentoForm(forms.ModelForm):
             self.add_error("quantidade", "Informe uma quantidade maior que zero.")
         if insumo and tipo and quantidade and tipo not in Movimento.SOMAM:
             disponivel = saldo(Movimento.objects.filter(estabelecimento=self.unidade, insumo=insumo))
+            if tipo == "consumo":
+                disponivel = regras.disponivel(self.unidade.pk, insumo.pk)
             if quantidade > disponivel:
-                self.add_error("quantidade", f"A unidade tem {disponivel} em estoque.")
+                self.add_error(
+                    "quantidade",
+                    f"A unidade tem {disponivel} em estoque dentro da validade."
+                    if tipo == "consumo"
+                    else f"A unidade tem {disponivel} em estoque.",
+                )
         return dados
 
 

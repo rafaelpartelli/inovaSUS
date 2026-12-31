@@ -11,6 +11,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from farmacia.regras import prescrever_do_registro
+from gestao.models import Insumo
 from gestao.regras import baixar_vacina
 from nucleo.acesso import pessoas_visiveis, pode
 from nucleo.auditoria import registrar
@@ -487,6 +489,7 @@ def atender(request, local, pk):
         "listas": listas,
         "ivcf": ivcf,
         "alergia": alergia,
+        "medicamentos_da_rede": Insumo.objects.filter(municipio_id=municipio, categoria="medicamento", ativo=True),
         "identificacao": [form[n] for n in forms.IDENTIFICACAO],
         "objetivo": [form[n] for n in forms.OBJETIVO if n != "objetivo" and n in form.fields],
     }
@@ -510,6 +513,8 @@ def _gravar(request, form, itens, atendimento, lotacao, acao):
         _atualizar_lista_de_problemas(atendimento.pessoa, itens["problemas"])
     registro.save()
     atendimento.save()
+    if acao == "finalizar":
+        prescrever_do_registro(registro, atendimento, itens["medicamentos"])
     registrar(request, "finalizou_atendimento" if acao == "finalizar" else "salvou_rascunho", atendimento)
     if acao == "finalizar":
         messages.success(request, "Atendimento finalizado.")

@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "aps",
     "urgencia",
     "gestao",
+    "farmacia",
     "integracoes",
 ]
 MIDDLEWARE = [

@@ -70,6 +70,7 @@ O comando cria o município fictício (IBGE 0000001), uma UBS, um hospital com q
 | Geral | `superusuario`, `admin`, `gestor`, `acs` |
 | APS | `medico.aps`, `enfermeiro.aps`, `recepcao.aps`, `gerente.aps`, `multi.aps`, `dentista.aps` |
 | PS/Hospital | `medico.ps`, `enfermeiro.ps`, `recepcao.ps`, `gerente.ps`, `multi.ps` |
+| Farmácia | `farmacia.aps`, `farmacia.caf` |
 
 O `superusuario` abre todas as telas, só funciona no modo de teste e no município fictício, e suas ações
 ficam na auditoria. Rodar o comando de novo troca a senha dos usuários de teste.

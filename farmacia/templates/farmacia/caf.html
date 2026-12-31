@@ -1,0 +1,42 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1 class="titulo">{% include "nucleo/icone.html" with n="caf" %}CAF <small class="ajuda">{{ central.nome|default:"Central de Abastecimento Farmacêutico não cadastrada" }}</small></h1>
+<div class="paineis">
+  <div class="painel {% if pendentes %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="aps_lista" %}<strong>{{ pendentes|length }}</strong><span>Pedidos aguardando</span></div>
+  <div class="painel {% if baixos %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="alerta" %}<strong>{{ baixos|length }}</strong><span>Abaixo do mínimo na rede</span></div>
+  <div class="painel {% if vencidos %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="relogio" %}<strong>{{ validade|length }}</strong><span>Lotes vencidos ou a vencer em 90 dias</span></div>
+</div>
+{% if not central %}<p class="aviso">Cadastre um estabelecimento do tipo "Central de Abastecimento Farmacêutico" para receber e distribuir.</p>
+{% elif not distribui %}<p class="ajuda">Para distribuir, entre com o perfil de farmácia tendo a CAF como local de trabalho.</p>
+{% else %}<p><a class="botao secundario com-icone" href="{% url 'estoque' %}">{% include "nucleo/icone.html" with n="estoque" %}<span>Receber na CAF (entrada com lote e validade)</span></a></p>{% endif %}
+
+<h2>Pedidos das unidades</h2>
+<section class="cartao">
+  {% for p in pendentes %}<form method="post" action="{% url 'farm_atender_pedido' p.pk %}" class="entrega">{% csrf_token %}
+    <div><strong>{{ p.insumo.nome }}</strong><br><small>{{ p.estabelecimento.nome }} · pediu {{ p.quantidade }} · {{ p.criado_em|date:"d/m H:i" }}</small></div>
+    <div><span class="selo {% if p.na_caf >= p.quantidade %}bom{% else %}ruim{% endif %}">{{ p.na_caf }} na CAF</span></div>
+    {% if distribui %}<label>Enviar <input type="number" name="quantidade" min="1" max="{{ p.quantidade }}" value="{{ p.sugerido }}"></label>
+    <div class="acoes"><button name="acao" value="enviar" class="com-icone">{% include "nucleo/icone.html" with n="caf" %}<span>Enviar</span></button><button name="acao" value="recusar" class="secundario">Recusar</button></div>{% endif %}
+  </form>{% empty %}<p>Nenhum pedido aguardando.</p>{% endfor %}
+</section>
+
+{% if envio %}<details class="cartao"{% if envio.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="caf" %}<strong>Enviar sem pedido</strong></summary>
+  <form method="post" class="grade">{% csrf_token %}{{ envio.non_field_errors }}{% for c in envio %}<div>{{ c.label_tag }} {{ c }} {{ c.errors }}</div>{% endfor %}<div><button>Enviar</button></div></form></details>{% endif %}
+
+<h2>Validade</h2>
+<div class="rolagem"><table>
+  <thead><tr><th>Validade</th><th>Item</th><th>Lote</th><th>Unidade</th><th>Saldo estimado</th></tr></thead>
+  <tbody>{% for x in validade %}<tr><td><span class="selo {% if x.vencido %}ruim{% endif %}">{{ x.validade|date:"d/m/Y" }}</span></td><td>{{ x.insumo.nome }}</td><td>{{ x.lote }}</td><td>{{ x.unidade.nome }}</td><td>{{ x.saldo }}</td></tr>{% empty %}<tr><td colspan="5">Nada a vencer em 90 dias.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="ajuda">O saldo por lote é estimado: o sistema considera que sai primeiro o que vence primeiro. Item vencido não é dispensado nem enviado; retire com "Perda ou vencimento" no estoque.</p>
+
+<h2>Abaixo do mínimo</h2>
+<div class="rolagem"><table>
+  <thead><tr><th>Unidade</th><th>Item</th><th>Saldo</th><th>Mínimo</th></tr></thead>
+  <tbody>{% for x in baixos %}<tr><td>{{ x.unidade.nome }}</td><td>{{ x.insumo.nome }}</td><td><span class="selo ruim">{{ x.saldo }}</span></td><td>{{ x.insumo.estoque_minimo }}</td></tr>{% empty %}<tr><td colspan="4">Tudo acima do mínimo.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if atendidos %}<h2>Últimos pedidos respondidos</h2><div class="rolagem"><table>
+  <thead><tr><th>Unidade</th><th>Item</th><th>Pedido</th><th>Enviado</th><th>Situação</th></tr></thead>
+  <tbody>{% for p in atendidos %}<tr><td>{{ p.estabelecimento.nome }}</td><td>{{ p.insumo.nome }}</td><td>{{ p.quantidade }}</td><td>{{ p.enviado }}</td><td>{{ p.get_situacao_display }}</td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% endblock %}

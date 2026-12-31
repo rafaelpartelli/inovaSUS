@@ -5,7 +5,7 @@
 | 0 | Cadastros, acesso e trilha | Núcleo pronto para revisão |
 | 1 | APS: agenda, lista de atendimento, escuta inicial, prontuário (SOAP), visita e saúde bucal | Em andamento: agenda, lista, escuta inicial e prontuário prontos para revisão |
 | 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | |
-| 3 | Farmácia, estoque e BNAFAR | |
+| 3 | Farmácia, estoque e BNAFAR | Farmácia, CAF e estoque em teste; BNAFAR sem envio |
 | 4 | Regulação, especializada, SIA, APAC e SISCAN | |
 | 5 | Hospital, SIH, CIHA, urgência e SAMU | Antecipado em parte: pronto atendimento e internação em teste |
 | 6 | Gestão: SIOPS, planejamento, obras, ouvidoria, auditoria e painéis | |
@@ -34,7 +34,7 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 
 ## Pendências da Fase 0
 
-- Criar o acesso do profissional a partir do CBO na importação do CNES.
+- Criar contas em lote a partir do CNES (hoje o perfil é sugerido pelo CBO ao criar cada usuário).
 - Conferir o CadSUS e validar dígito do CNES e do INE.
 - Validar CBO contra a tabela oficial, com data de vigência.
 - Funcionamento sem internet no território.

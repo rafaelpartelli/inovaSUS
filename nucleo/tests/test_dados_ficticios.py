@@ -36,7 +36,7 @@ class UsuariosDeTesteTest(TestCase):
             self.rodar()
             usuario = models.Usuario.objects.get(username="superusuario")
             opcoes = atribuicoes_vigentes(usuario)
-            self.assertEqual({a.estabelecimento.tipo for a in opcoes}, {"ubs", "hospital"})
+            self.assertEqual({a.estabelecimento.tipo for a in opcoes}, {"ubs", "hospital", "caf"})
             for permissao in ("configuracao.editar", "urgencia.atender", "prontuario.registrar", "trilha.ver"):
                 self.assertIn(permissao, PERFIS["superusuario"].permissoes)
         with override_settings(SENHA_TESTE=False):

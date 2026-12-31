@@ -198,7 +198,9 @@ class ProcedimentoForm(forms.Form):
 
 
 class MedicamentoForm(forms.Form):
-    nome = forms.CharField(label="Medicamento", max_length=200)
+    nome = forms.CharField(
+        label="Medicamento", max_length=200, widget=forms.TextInput(attrs={"list": "medicamentos-da-rede"})
+    )
     catmat = forms.CharField(label="Código CATMAT", max_length=20, required=False)
     via = forms.CharField(label="Via", max_length=60, required=False)
     dose = forms.CharField(label="Dose", max_length=100)

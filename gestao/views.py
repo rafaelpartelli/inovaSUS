@@ -6,6 +6,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from aps.regras import unidade as local
+from farmacia.models import Pedido
 from nucleo.acesso import estabelecimentos_permitidos, pode
 from nucleo.auditoria import registrar
 from nucleo.decoradores import com_permissao, negar
@@ -109,5 +111,8 @@ def estoque(request):
             "item": item if edita else None,
             "movimento": movimento if movimenta else None,
             "ultimos": movimentos.select_related("insumo")[:20],
+            # Pedido à CAF só pela unidade em que a pessoa está trabalhando.
+            "pede": pode(request.user, "farmacia.pedir") and unidade == local(request.user) and unidade.tipo != "caf",
+            "pedidos": Pedido.objects.filter(estabelecimento=unidade).select_related("insumo")[:10],
         },
     )

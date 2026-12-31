@@ -52,6 +52,8 @@ USUARIOS_DEMO = [
     ("recepcao.ps", "Recepção do Hospital Exemplo", "recepcao", "hospital", ""),
     ("gerente.aps", "Gerente da APS Exemplo", "gerente", "aps", ""),
     ("gerente.ps", "Gerente do Hospital Exemplo", "gerente", "hospital", ""),
+    ("farmacia.aps", "Farmacêutico da APS Exemplo", "farmaceutico", "aps", ""),
+    ("farmacia.caf", "Farmacêutico da CAF Exemplo", "farmaceutico", "caf", ""),
 ]
 CLINICOS = ("medico", "enfermagem", "odontologia", "multiprofissional", "superusuario")
 
@@ -143,6 +145,27 @@ def estoque_e_capacidade(municipio):
             Movimento.objects.create(tipo="consumo", quantidade=consumo, **base)
 
 
+def central(municipio):
+    """CAF fictícia com saldo, para testar pedidos e distribuição."""
+    unidade, nova = models.Estabelecimento.objects.get_or_create(
+        municipio=municipio, cnes="0000003", defaults={"nome": "CAF Fictícia", "tipo": "caf"}
+    )
+    if not nova:
+        return
+    validade = timezone.localdate() + timedelta(days=365)
+    for insumo in Insumo.objects.filter(municipio=municipio):
+        Movimento.objects.create(
+            municipio=municipio,
+            estabelecimento=unidade,
+            insumo=insumo,
+            tipo="entrada",
+            quantidade=max(insumo.estoque_minimo * 10, 100),
+            lote="FICTICIO-CAF",
+            validade=validade,
+            usuario_login="exemplo",
+        )
+
+
 def hospital(municipio):
     """Hospital fictício com leitos."""
     unidade, _ = models.Estabelecimento.objects.get_or_create(
@@ -170,6 +193,7 @@ class Command(BaseCommand):
             with contexto_municipio(municipio.pk):
                 hospital(municipio)
                 estoque_e_capacidade(municipio)
+                central(municipio)
                 self.relatar(*usuarios_demo(municipio, senha))
             return
         with contexto_municipio(municipio.pk):
@@ -202,6 +226,7 @@ class Command(BaseCommand):
                 )
             hospital(municipio)
             estoque_e_capacidade(municipio)
+            central(municipio)
             self.relatar(*usuarios_demo(municipio, senha))
 
     def relatar(self, criados, desativados, preservados):

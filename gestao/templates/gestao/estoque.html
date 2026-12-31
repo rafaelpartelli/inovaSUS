@@ -6,6 +6,11 @@
   <div class="painel">{% include "nucleo/icone.html" with n="estoque" %}<strong>{{ linhas|length }}</strong><span>Itens</span></div>
   <div class="painel {% if baixos %}ruim{% else %}bom{% endif %}">{% include "nucleo/icone.html" with n="alerta" %}<strong>{{ baixos }}</strong><span>Abaixo do mínimo</span></div>
 </div>
+{% if pede %}<div class="cartao acoes">
+  <form method="post" action="{% url 'farm_pedir' %}">{% csrf_token %}<button class="com-icone">{% include "nucleo/icone.html" with n="caf" %}<span>Pedir à CAF o que está abaixo do mínimo</span></button></form>
+  <form method="post" action="{% url 'farm_pedir' %}" class="acoes">{% csrf_token %}<label>Outro item <select name="insumo" required><option value="">escolha</option>{% for x in linhas %}<option value="{{ x.i.pk }}">{{ x.i.nome }}</option>{% endfor %}</select></label><label>Qtd. <input type="number" name="quantidade" min="1" required></label><button class="secundario">Pedir</button></form>
+</div>{% endif %}
+{% if pedidos %}<details class="cartao"><summary class="com-icone">{% include "nucleo/icone.html" with n="aps_lista" %}<strong>Pedidos à CAF</strong></summary><div class="rolagem"><table><tbody>{% for p in pedidos %}<tr><td>{{ p.criado_em|date:"d/m" }}</td><td>{{ p.insumo.nome }}</td><td>{{ p.quantidade }}</td><td>{{ p.get_situacao_display }}{% if p.enviado %} ({{ p.enviado }}){% endif %}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
 {% if movimento %}<details class="cartao"{% if movimento.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="novo" %}<strong>Lançar entrada ou consumo</strong></summary>
   <form method="post" class="grade">{% csrf_token %}<input type="hidden" name="acao" value="movimento">{{ movimento.non_field_errors }}{% for c in movimento %}<div>{{ c.label_tag }} {{ c }} {{ c.errors }}</div>{% endfor %}<div><button>Salvar</button></div></form></details>{% endif %}
 {% if item %}<details class="cartao"{% if item.errors %} open{% endif %}><summary class="com-icone">{% include "nucleo/icone.html" with n="remedio" %}<strong>Novo item</strong></summary>

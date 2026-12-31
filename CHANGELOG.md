@@ -5,6 +5,9 @@
 - Cartão de vacina na APS, com calendário de apoio 2026 e baixa no estoque.
 - Estoque e consumo por unidade; capacidade instalada e taxa de ocupação.
 - Painéis de Gestão da APS, Hospitalar e do PS; mapa de leitos e telas com mais ícones.
+- Farmácia: prescrição ligada à APS, ao PS e à internação, dispensação por lote, pedidos e distribuição pela CAF.
+- Relatórios por área (APS, Urgência, Internação, Farmácia e Vacinação) com meta, cálculo, fonte e CSV.
+- Perfil sugerido pelo CBO ao criar usuário; perfil Farmácia.
 
 ## 0.1.0 (não publicada)
 

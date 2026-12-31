@@ -15,8 +15,8 @@ como "sem dado".
 ## Estoque e consumo
 
 Cada unidade lança entrada, consumo, perda e ajuste. Lançamento não se apaga. Não há saída maior que o saldo.
-Item abaixo do mínimo aparece em destaque. Ainda não há controle de saldo por lote, pedido entre unidades
-nem envio à BNAFAR.
+Item abaixo do mínimo aparece em destaque. Lotes, pedidos à CAF e dispensação estão em
+[Farmácia e relatórios](farmacia.md). Não há envio à BNAFAR.
 
 ## Cartão de vacina
 

@@ -251,3 +251,7 @@ tr.anulada td:last-child { text-decoration: none; }
 .leito small { color: var(--suave); }
 .leito.ocupado { background: var(--claro); border-color: var(--azul2); }
 .leito.ocupado .icone { color: var(--azul2); }
+
+/* Farmácia: uma linha por medicamento a entregar. */
+.entrega { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .6rem; align-items: end; padding: .6rem 0; border-top: 1px solid var(--linha); }
+@media (max-width: 40rem) { .entrega { grid-template-columns: 1fr; } }
