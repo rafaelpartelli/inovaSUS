@@ -15,7 +15,7 @@ from django.utils import timezone
 from nucleo.cripto import CampoCifrado
 from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
 
-from . import codigos, tabelas, vacinas
+from . import codigos, odonto, tabelas, vacinas
 
 # Formato aqui. A existência do código é conferida no formulário, contra as tabelas de aps/dados.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
@@ -311,3 +311,18 @@ class Vacinacao(DoMunicipio):
 
     class Meta:
         ordering = ["-data", "-id"]
+
+
+class RegistroDental(DoMunicipio):
+    """Situação de um dente em uma data. Só recebe inclusão; o mais novo vale."""
+
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.PROTECT, editable=False, related_name="dentes")
+    estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, editable=False)
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, editable=False)
+    dente = models.PositiveSmallIntegerField()
+    situacao = models.CharField("situação", max_length=12, choices=odonto.SITUACOES)
+    faces = models.CharField(max_length=5, blank=True)
+    observacao = CampoCifrado("observação", blank=True, max_length=500)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]

@@ -255,3 +255,13 @@ tr.anulada td:last-child { text-decoration: none; }
 /* Farmácia: uma linha por medicamento a entregar. */
 .entrega { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .6rem; align-items: end; padding: .6rem 0; border-top: 1px solid var(--linha); }
 @media (max-width: 40rem) { .entrega { grid-template-columns: 1fr; } }
+
+/* Odontograma: um botão por dente, cor pela situação. */
+.arcada { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: .4rem; margin: .5rem 0; }
+.dente { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .4rem .2rem; text-align: center; border: 2px solid var(--linha); border-radius: 10px; }
+.dente .icone { width: 1.6rem; height: 1.6rem; }
+.dente small { font-size: .65rem; line-height: 1.1; color: var(--suave); }
+.dente.higido, .dente.selante { border-color: #00875a; background: #f0faf4; }
+.dente.cariado, .dente.defeito, .dente.fratura, .dente.extracao { border-color: #c0262f; background: #fdf0f0; }
+.dente.restaurado, .dente.canal, .dente.coroa, .dente.implante { border-color: var(--azul2); background: var(--claro); }
+.dente.ausente { border-style: dashed; opacity: .6; }

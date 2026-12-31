@@ -137,6 +137,7 @@ PERFIS = {
         "domicilio.ver",
         *CLINICO,
         "farmacia.prescrever",
+        "odontologia.registrar",
         exige_segundo_fator=True,
         exige_estabelecimento=True,
     ),

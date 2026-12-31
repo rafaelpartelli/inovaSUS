@@ -98,6 +98,7 @@ def menu(request):
         "pode_prontuario": "prontuario.ver" in concedidas,
         "pode_vacina": "vacina.registrar" in concedidas,
         "pode_prescrever": "farmacia.prescrever" in concedidas,
+        "pode_odontograma": "odontologia.registrar" in concedidas,
         "pode_listar": "lista.editar" in concedidas,
         "pode_agendar": "agenda.editar" in concedidas,
         "pode_criar_cidadao": "pessoa.editar" in concedidas,

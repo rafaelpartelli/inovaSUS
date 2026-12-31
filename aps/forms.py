@@ -5,7 +5,7 @@ from django.utils.text import capfirst
 from nucleo.forms import Data, DoMunicipioForm
 from nucleo.models import Profissional
 
-from . import codigos, models, tabelas
+from . import codigos, models, odonto, tabelas
 
 
 class Codigo(forms.CharField):
@@ -271,6 +271,15 @@ LISTAS = {
 
 AdendoForm = _formulario(models.Adendo, ["texto"])
 AlergiaForm = _formulario(models.Alergia, ["substancia", "reacao"])
+
+
+class DenteForm(forms.Form):
+    dentes = forms.TypedMultipleChoiceField(
+        choices=[(n, n) for n in odonto.DENTES], coerce=int, error_messages={"required": "Marque ao menos um dente."}
+    )
+    situacao = forms.ChoiceField(label="Situação", choices=odonto.SITUACOES)
+    faces = forms.MultipleChoiceField(choices=odonto.FACES, required=False, widget=forms.CheckboxSelectMultiple)
+    observacao = forms.CharField(label="Observação", max_length=500, required=False)
 
 
 class AgendarForm(forms.Form):

@@ -22,7 +22,7 @@ from nucleo.models import Pessoa
 from nucleo.views import _buscar
 from urgencia.regras import episodios
 
-from . import codigos, forms, linhas, models, vacinas
+from . import codigos, forms, linhas, models, odonto, vacinas
 from .assistente import avisos
 from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
@@ -716,3 +716,44 @@ def anular_vacina(request, pk):
         registrar(request, "anulou_vacina", dose, justificativa=motivo[:200])
         messages.success(request, "Registro anulado. Se houve baixa de estoque, faça o ajuste.")
     return redirect("aps_vacinas", pk=dose.pessoa_id)
+
+
+@com_permissao("prontuario.ver")
+def odontograma(request, pk):
+    municipio = request.user.municipio_id
+    pessoa = get_object_or_404(models.Pessoa, pk=pk, municipio_id=municipio)
+    if not ve_prontuario(request, pessoa):
+        return negar(request, "sem atendimento aberto deste cidadão")
+    lotacao = minha_lotacao(request.user)
+    registra = bool(lotacao) and pode(request.user, "odontologia.registrar")
+    form = forms.DenteForm(request.POST or None) if registra else None
+    if request.method == "POST":
+        if not registra:
+            return negar(request, request.path)
+        if form.is_valid():
+            d = form.cleaned_data
+            for dente in d["dentes"]:
+                models.RegistroDental.objects.create(
+                    municipio_id=municipio,
+                    pessoa=pessoa,
+                    estabelecimento=unidade(request.user),
+                    profissional_id=lotacao.profissional_id,
+                    dente=dente,
+                    situacao=d["situacao"],
+                    faces="".join(d["faces"]),
+                    observacao=d["observacao"],
+                )
+            registrar(request, "registrou_odontograma", pessoa, detalhe=f"{len(d['dentes'])} dente(s)")
+            messages.success(request, "Odontograma atualizado.")
+            return redirect("aps_odontograma", pk=pk)
+    registrar(request, "leu_prontuario", pessoa, detalhe="odontograma")
+    historico = list(pessoa.dentes.select_related("profissional"))
+    fileiras, atual = odonto.arcadas(historico)
+    contexto = {
+        "p": pessoa,
+        "form": form,
+        "fileiras": fileiras,
+        "historico": historico[:30],
+        "cpo": odonto.cpo_d(atual),
+    }
+    return render(request, "aps/odontograma.html", contexto)
