@@ -37,9 +37,9 @@
   {{ formularios.centralizadores.as_p }}<button name="passo" value="centralizadores">Salvar</button>
 </form>
 <form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Assistente de IA</h2>
-  <p class="ajuda">Cole somente a chave de API da Anthropic (Claude), OpenAI ou Google (Gemini). O sistema reconhece o provedor. O uso é cobrado pelo provedor.</p>
-  <p class="aviso warning">Com a chave, as perguntas saem do município para o provedor. Nunca escreva dado de paciente.</p>
-  {% if ia_provedor %}<p class="ajuda">Chave gravada: {{ ia_provedor }}.</p>{% endif %}
+  <p class="ajuda">Qualquer modelo: nuvem paga, nuvem com camada gratuita ou modelo aberto no próprio servidor, sem enviar nada para fora. Com Anthropic, OpenAI, Google, OpenRouter ou Groq, basta escolher o serviço e colar a chave.</p>
+  <p class="aviso warning">Serviço fora do município recebe o texto das perguntas. Modelos gratuitos na nuvem podem guardar e usar esse texto. Nunca escreva dado de paciente.</p>
+  {% if ia_atual %}<p class="ajuda">Em uso: {{ ia_atual.nome }}, modelo {{ ia_atual.modelo|default:"não informado" }}{% if ia_atual.chave %}, chave gravada{% endif %}. {% if ia_atual.saida %}As perguntas saem para {{ ia_atual.saida }}.{% else %}Nada sai do servidor ou da rede interna.{% endif %}</p>{% endif %}
   {{ formularios.ia.as_p }}<button name="passo" value="ia">Salvar</button>
 </form>
 {% endblock %}

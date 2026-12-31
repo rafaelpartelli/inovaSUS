@@ -149,6 +149,35 @@ class IntegracoesTest(Base):
         definir_municipio(self.a["municipio"].pk)
         self.assertEqual(config.carregar(self.a["municipio"].pk).IA_CHAVE, "")
 
+    def salvar_ia(self, **dados):
+        return self.client.post("/configuracao/", {"passo": "ia", **{f"ia-{c}": v for c, v in dados.items()}})
+
+    def em_uso(self):
+        definir_municipio(self.a["municipio"].pk)
+        return config.carregar(self.a["municipio"].pk)
+
+    def test_qualquer_modelo_e_a_chave_nao_muda_de_destino(self):
+        self.entrar(self.a["ti"])
+        self.salvar_ia(IA_CHAVE="sk-or-segredo")
+        self.assertEqual(ia.destino(self.em_uso())[::2], ("openrouter", "openrouter/free"))
+        # Trocar de servidor sem digitar a chave não leva a chave antiga junto.
+        r = self.salvar_ia(IA_SERVICO="compativel", IA_URL="https://8.8.8.8/v1", IA_MODELO="modelo-x")
+        self.assertContains(r, "Informe a chave de API")
+        r = self.salvar_ia(IA_SERVICO="compativel", IA_URL="http://8.8.8.8/v1", IA_MODELO="m", IA_CHAVE="k")
+        self.assertContains(r, "precisa começar com https")
+        r = self.salvar_ia(IA_SERVICO="compativel", IA_URL="http://169.254.169.254/v1", IA_MODELO="m")
+        self.assertContains(r, "precisa começar com https")
+        self.salvar_ia(IA_SERVICO="compativel", IA_URL="http://127.0.0.1:1234/v1", IA_MODELO="modelo-x")
+        cfg = self.em_uso()
+        self.assertEqual((cfg.IA_CHAVE, ia.saida(cfg)), ("", ""))
+        resposta = {"choices": [{"message": {"content": "<think>x</think> ok"}}]}
+        with mock.patch("integracoes.ia.pedir_json", return_value=resposta) as chamada:
+            self.assertEqual(ia.perguntar(cfg, "oi"), "ok")
+        self.assertEqual(chamada.call_args.args[0], "http://127.0.0.1:1234/v1/chat/completions")
+        self.assertNotIn("Authorization", chamada.call_args.kwargs["cabecalhos"])
+        self.salvar_ia(remover="on")
+        self.assertFalse(ia.ligado(self.em_uso()))
+
     def test_ti_gera_chave_e_le_a_resposta_cifrada_do_govbr(self):
         self.entrar(self.a["ti"])
         dados = {"passo": "pgp", "pgp-nome": "Ti Ficticio", "pgp-email": "ti@exemplo.test"}

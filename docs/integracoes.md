@@ -107,21 +107,31 @@ Fontes: manual do e-SUS APS, "API de transmissão LEDI" e "Sistemas Externos" (2
 ## Assistente
 
 - Lembretes por regra na tela de atendimento, sem serviço externo.
-- Perguntas em texto, opcionais. O Administrador cola a chave de API em Gestão, Configuração (Anthropic, OpenAI ou
-  Google; o provedor é reconhecido pela chave). A chave é gravada cifrada e não volta para a tela.
-- Com chave, a pergunta sai do município. CPF e Cartão SUS são barrados, mas nome e outros dados não têm
-  como ser detectados: a equipe deve ser orientada e a secretaria deve avaliar o contrato e a LGPD.
-- Sem enviar nada para fora, há a opção do modelo local:
+- Perguntas em texto, opcionais, com qualquer modelo. O Administrador configura em Gestão, Configuração.
+  A chave é gravada cifrada, não volta para a tela e nunca segue para outro endereço.
+
+| Opção | Precisa de | Texto da pergunta | Custo |
+| --- | --- | --- | --- |
+| Ollama no próprio servidor | Memória livre (cerca de 4 GB ou mais) | Não sai | Só o servidor |
+| Outro servidor seu, compatível com a API da OpenAI (vLLM, LM Studio, LocalAI) | Endereço e modelo | Não sai, se for rede interna | Só o servidor |
+| OpenRouter | Chave e, se quiser, o modelo (padrão: `openrouter/free`) | Sai | Há modelos gratuitos, com limite de uso |
+| Groq | Chave e nome do modelo | Sai | Há camada gratuita, com limite de uso |
+| Anthropic, OpenAI ou Google | Chave | Sai | Cobrado pelo provedor |
+
+Fora da rede interna o sistema exige `https://` e chave. CPF e Cartão SUS são barrados, mas nome e outros
+dados não têm como ser detectados: a equipe deve ser orientada e a secretaria deve avaliar o contrato e a LGPD.
+Serviços gratuitos podem guardar as perguntas e usá-las para treinar modelos; no OpenRouter há opção na conta
+para impedir. Limites e condições mudam: confira no site do serviço antes de contratar.
+
+Modelo aberto no servidor, com [qwen3:4b](https://ollama.com/library/qwen3:4b) (licença Apache 2.0, cerca de 2,5 GB de download):
 
 ```sh
 docker compose --profile ia up -d
-docker compose --profile ia exec ia ollama pull llama3.2
-# no .env: INOVASUS_IA_URL=http://ia:11434
-docker compose up -d
+docker compose --profile ia exec ia ollama pull qwen3:4b
 ```
 
-Precisa de memória livre no servidor (cerca de 4 GB ou mais). O sistema recusa endereço fora da rede
-interna e perguntas com número de documento. Nomes de pessoas não são detectados: não os escreva.
+Depois, na tela Configuração, escolha **Modelo aberto no próprio servidor (Ollama)** e o modelo `qwen3:4b`.
+Sem placa de vídeo a resposta pode demorar; o sistema desiste após 75 segundos. O tempo não foi medido.
 
 ## Relatórios
 

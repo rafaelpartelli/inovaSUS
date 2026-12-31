@@ -12,7 +12,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## Situação
 
-**Versão 0.3.0, em teste. Não use com dados reais de pacientes.**
+**Versão 0.4.0, em teste. Não use com dados reais de pacientes.**
 
 | Ponto | Hoje |
 | --- | --- |
@@ -20,7 +20,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 | Campos da ficha de atendimento individual (LEDI APS 8.7.5) | 32 de 35 completos (91%) |
 | Campos da ficha de atendimento odontológico (LEDI APS 8.7.5) | 27 de 29 completos (93%) |
 | Arquivo LEDI para envio ao e-SUS | Ainda não é gerado |
-| gov.br, CadSUS, RNDS e assistente por chave | Preparados, sem teste contra os serviços reais |
+| gov.br, CadSUS, RNDS e assistente de IA | Preparados, sem teste contra os serviços reais |
 | Revisão humana do código, teste de invasão e relatório de impacto (LGPD) | Pendentes |
 | Piloto em unidade de saúde | Pendente |
 
@@ -53,7 +53,7 @@ Detalhes em [docs/roteiro.md](docs/roteiro.md).
 | --- | --- |
 | Montagem das imagens Docker | Fora dos testes automáticos |
 | Restauração da cópia de segurança no Docker | Sem roteiro testado |
-| gov.br, CadSUS, RNDS, centralizadores e assistente por chave | Nunca conectados ao serviço real |
+| gov.br, CadSUS, RNDS, centralizadores e assistente de IA | Nunca conectados ao serviço real |
 | Telas | Sem validação por equipe de saúde |
 | Calendário vacinal | Sem revisão de profissional de imunização |
 
@@ -75,7 +75,7 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 | Para quem | Documento |
 | --- | --- |
 | Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Documentos para imprimir](docs/documentos.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
-| Quem instala | [Instalação](docs/instalacao.md), [Atualizar para a 0.3.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
+| Quem instala | [Instalação](docs/instalacao.md), [Instalação em nuvem](docs/nuvem.md), [Atualizar para a 0.4.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
 | Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md), [Marca e design](docs/marca.md) |
 | Quem desenvolve | [Desenvolvimento](docs/desenvolvimento.md), [Como contribuir](CONTRIBUTING.md), [Código de conduta](CODE_OF_CONDUCT.md) |

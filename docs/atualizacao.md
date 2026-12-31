@@ -1,4 +1,4 @@
-# Atualização 0.3.0
+# Atualização 0.4.0
 
 ## Roteiro único do servidor
 
@@ -35,7 +35,7 @@ unset INOVASUS_SENHA_DEMO
 
 ## O que entra
 
-Marca e visual próprios, documentos para imprimir, atendimento de todas as categorias de nível superior,
+Assistente com qualquer modelo, guia de nuvem, marca e visual próprios, documentos para imprimir, atendimento de todas as categorias de nível superior,
 cartão de vacina, estoque e consumo, capacidade e ocupação, painéis de gestão, mapa de leitos, farmácia
 ligada à APS, ao PS e à internação, CAF, relatórios por área, perfil sugerido pelo CBO ao criar usuário,
 atendimento odontológico com odontograma e os campos que faltavam na ficha individual.
@@ -46,7 +46,7 @@ atendimento odontológico com odontograma e os campos que faltavam na ficha indi
 | --- | --- | --- |
 | gov.br, CadSUS e RNDS | Preparados e desligados | Credencial, acesso e certificado da secretaria; nunca testados no serviço real |
 | Envio aos centralizadores, RNDS, Siaps e BNAFAR | Não envia nada | Decisão de ligar e homologação |
-| Assistente de IA | Aceita a chave de API | Teste com uma chave real |
+| Assistente de IA | Qualquer modelo, local ou em nuvem | Teste com um serviço real |
 | Prontuário igual ao e-SUS PEC | Individual 91% e odontológica 93% dos campos | CATMAT, identificadores do problema, quem finaliza a observação e validação por equipe que usa o PEC |
 | Arquivo LEDI para o e-SUS | Não é gerado | Próxima entrega; sem ele o aceite não é testado |
 | Credenciamento no e-Gestor | Em aberto | O e-Gestor pede contra-chave que só o PEC gera; confirmar com o Ministério |
