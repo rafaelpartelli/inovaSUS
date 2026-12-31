@@ -1,5 +1,12 @@
 # Mudanças
 
+## 0.4.0 (31/12/2026)
+
+- Assistente com qualquer modelo: Ollama, servidor compatível com a API da OpenAI, OpenRouter, Groq, Anthropic, OpenAI ou Google.
+- A chave gravada não é reaproveitada ao trocar de endereço; fora da rede interna exige HTTPS.
+- Guia de instalação em nuvem.
+- Modelo local sugerido em instalações novas: `qwen3:4b`.
+
 ## 0.3.0 (31/12/2026)
 
 - Logomarca e design próprios.

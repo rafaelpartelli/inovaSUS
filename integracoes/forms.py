@@ -1,5 +1,7 @@
 """Formulários da configuração guiada. Segredo nunca volta para a tela."""
 
+from urllib.parse import urlsplit
+
 from django import forms
 
 from nucleo.validadores import so_digitos, validar_cns
@@ -97,22 +99,68 @@ class CentralizadoresForm(forms.Form):
 
 
 class IaForm(forms.Form):
+    IA_SERVICO = forms.ChoiceField(
+        label="Serviço",
+        required=False,
+        choices=[("", "Reconhecer pela chave"), *[(c, d[0]) for c, d in ia.SERVICOS.items()]],
+    )
+    IA_MODELO = forms.RegexField(
+        r"^[\w.:/@+-]+$", label="Modelo (em branco usa o padrão do serviço)", max_length=120, required=False
+    )
+    IA_URL = forms.CharField(label="Endereço (só para Ollama ou outro servidor)", max_length=300, required=False)
     IA_CHAVE = forms.CharField(
         label="Chave de API (deixe em branco para manter)",
         max_length=300,
         required=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
-    remover = forms.BooleanField(label="Remover a chave gravada", required=False)
+    remover = forms.BooleanField(label="Desligar o assistente e apagar a chave", required=False)
 
-    def clean_IA_CHAVE(self):
-        chave = self.cleaned_data["IA_CHAVE"].strip()
-        if chave and not ia.provedor(chave):
-            raise forms.ValidationError("Chave não reconhecida. Use uma chave da Anthropic, OpenAI ou Google.")
-        return chave
+    def __init__(self, *args, atual=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.atual = atual
+
+    def clean(self):
+        d = super().clean()
+        if d.get("remover") or self.errors:
+            return d
+        antes = self.atual
+        antiga = antes.IA_CHAVE if antes else ""
+        chave = d["IA_CHAVE"].strip()
+        servico = d["IA_SERVICO"] or ia.provedor(chave or antiga)
+        if not servico:
+            self.add_error("IA_SERVICO", "Chave não reconhecida. Escolha o serviço ou cole outra chave.")
+            return d
+        _, url, padrao = ia.SERVICOS[servico]
+        if servico in ("ollama", "compativel"):
+            url = d["IA_URL"].strip().rstrip("/") or (ia.OLLAMA if servico == "ollama" else "")
+            partes = urlsplit(url)
+            if partes.scheme not in ("http", "https") or not partes.hostname or partes.username:
+                self.add_error("IA_URL", "Informe o endereço, começando com http:// ou https://.")
+                return d
+        local = servico in ("ollama", "compativel") and ia.endereco_local(url)
+        if servico == "ollama" and not local:
+            self.add_error("IA_URL", "O Ollama só pode ficar neste servidor ou na rede interna.")
+        elif not local and not url.startswith("https://"):
+            self.add_error("IA_URL", "Fora da rede interna o endereço precisa começar com https://.")
+        # A chave e o modelo gravados só valem para o mesmo destino: nunca seguem para outro servidor.
+        anterior = ia.destino(antes) if antes else ("", "", "")
+        mesmo = anterior[:2] == (servico, url.rstrip("/"))
+        manter = bool(antiga and mesmo and not chave)
+        if not local and not (chave or manter):
+            self.add_error("IA_CHAVE", "Informe a chave de API deste serviço.")
+        modelo = d["IA_MODELO"] or (anterior[2] if mesmo else "") or padrao
+        if not modelo:
+            self.add_error("IA_MODELO", "Informe o nome do modelo.")
+        d.update(IA_SERVICO=servico, IA_MODELO=modelo, IA_CHAVE=chave if chave or manter else None)
+        d["IA_URL"] = url if servico in ("ollama", "compativel") else None
+        return d
 
     def valores(self):
-        return {"IA_CHAVE": None if self.cleaned_data["remover"] else self.cleaned_data["IA_CHAVE"]}
+        campos = ("IA_SERVICO", "IA_MODELO", "IA_URL", "IA_CHAVE")
+        if self.cleaned_data["remover"]:
+            return dict.fromkeys(campos)
+        return {c: self.cleaned_data[c] for c in campos}
 
 
 class CnesForm(forms.Form):

@@ -35,10 +35,11 @@ fi
 
 docker compose up -d --build
 
-if [ "$(perguntar "Instalar IA local, sem enviar nada para fora? Precisa de 4 GB livres (quem tem chave de API responde n) (s/n)" n)" = s ]; then
+if [ "$(perguntar "Instalar IA local, sem enviar nada para fora? Precisa de 4 GB livres (serviço em nuvem se configura depois, na tela) (s/n)" n)" = s ]; then
+    modelo=$(perguntar "Modelo aberto da biblioteca do Ollama" qwen3:4b)
     docker compose --profile ia up -d ia
-    docker compose --profile ia exec ia ollama pull llama3.2
-    echo "INOVASUS_IA_URL=http://ia:11434" >>.env
+    docker compose --profile ia exec ia ollama pull "$modelo"
+    printf 'INOVASUS_IA_URL=http://ia:11434\nINOVASUS_IA_MODELO=%s\n' "$modelo" >>.env
     docker compose up -d
 fi
 

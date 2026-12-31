@@ -1,5 +1,7 @@
 # Instalação e atualização
 
+Para um servidor alugado na internet, comece pelo guia de [instalação em nuvem](nuvem.md).
+
 ## Requisitos
 
 - Servidor com Docker e Docker Compose, e acesso à internet para montar as imagens.

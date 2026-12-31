@@ -113,10 +113,17 @@ def cadsus(request):
     return render(request, "integracoes/cadsus.html", contexto)
 
 
-def _provedor_ia(cfg):
-    """Nome do provedor externo em uso, ou vazio quando nada sai do servidor."""
-    nome = ia.provedor(cfg.IA_CHAVE)
-    return ia.PROVEDORES[nome][0] if nome else ""
+def _resumo_ia(cfg):
+    servico, _, modelo = ia.destino(cfg)
+    if not servico:
+        return None
+    return {"nome": ia.SERVICOS[servico][0], "modelo": modelo, "saida": ia.saida(cfg), "chave": bool(cfg.IA_CHAVE)}
+
+
+def _inicial_ia(cfg):
+    """O modelo fica em branco: trocar de serviço não pode carregar o modelo do anterior."""
+    servico, url, _ = ia.destino(cfg)
+    return {"IA_SERVICO": servico, "IA_URL": url if servico in ("ollama", "compativel") else ""}
 
 
 def _testar(request, cfg, alvo):
@@ -174,7 +181,7 @@ def configuracao(request):
             prefix="centralizadores",
             initial={c: getattr(cfg, c) for c in ("CENTRALIZADOR_NACIONAL", "CENTRALIZADOR_ESTADUAL")},
         ),
-        "ia": forms.IaForm(prefix="ia"),
+        "ia": forms.IaForm(prefix="ia", initial=_inicial_ia(cfg)),
     }
     pgp_form, credencial_form, anexo_aberto = forms.PgpForm(prefix="pgp"), forms.CredencialForm(prefix="cred"), ""
     if request.method == "GET" and request.GET.get("baixar") == "chave" and cfg.GOVBR_PGP_PUBLICA:
@@ -224,7 +231,8 @@ def configuracao(request):
             return redirect("configuracao")
         if passo in formularios:
             classe = type(formularios[passo])
-            form = classe(request.POST, request.FILES, prefix=passo)
+            extra = {"atual": cfg} if passo == "ia" else {}
+            form = classe(request.POST, request.FILES, prefix=passo, **extra)
             formularios[passo] = form
             if form.is_valid():
                 novos = form.valores()
@@ -254,7 +262,7 @@ def configuracao(request):
             "dominio_oficial": request.get_host().split(":")[0].endswith(".gov.br"),
             "sem_https": settings.SEM_HTTPS,
             "saida_govbr": saida_govbr,
-            "ia_provedor": _provedor_ia(cfg),
+            "ia_atual": _resumo_ia(cfg),
             "percentual": round(100 * feitos / len(passos)),
             "formularios": formularios,
             "retorno": retorno,
@@ -404,5 +412,5 @@ def assistente(request):
                 registrar(request, "usou_assistente")
             except Falha as falha:
                 messages.error(request, str(falha))
-    contexto = {"ligado": ia.ligado(cfg), "externo": _provedor_ia(cfg), "pergunta": pergunta, "resposta": resposta}
+    contexto = {"ligado": ia.ligado(cfg), "externo": ia.saida(cfg), "pergunta": pergunta, "resposta": resposta}
     return render(request, "integracoes/assistente.html", contexto)
