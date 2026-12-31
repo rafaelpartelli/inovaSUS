@@ -1,0 +1,24 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Início</h1>
+{% if indicadores %}
+<h2>Qualidade do cadastro</h2>
+<p class="ajuda">Metas propostas, a validar com a linha de base do município. Sem cadastro certo, a produção enviada ao Ministério é rejeitada.</p>
+<div class="rolagem"><table>
+  <thead><tr><th>Indicador</th><th>Resultado</th><th>Quantidade</th><th>Meta</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for i in indicadores %}
+    <tr>
+      <td>{{ i.nome }}</td>
+      <td>{% if i.percentual is None %}sem dados{% else %}{{ i.percentual }}%{% endif %}</td>
+      <td>{{ i.numerador }} de {{ i.denominador }}</td>
+      <td>{{ i.meta }}%</td>
+      <td>{% if i.percentual is None %}<span class="selo">A medir</span>{% elif i.atingiu %}<span class="selo bom">Atingida</span>{% else %}<span class="selo ruim">Abaixo</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>Use o menu para acessar o que o seu perfil permite.</p>
+{% endif %}
+{% endblock %}

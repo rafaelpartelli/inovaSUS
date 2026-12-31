@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 120
+extend-exclude = ["nucleo/migrations/0001_initial.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905"]

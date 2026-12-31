@@ -1,0 +1,23 @@
+# Plano de construção
+
+| Fase | Entrega | Situação |
+| --- | --- | --- |
+| 0 | Cadastros, acesso e trilha | Núcleo pronto para revisão |
+| 1 | APS: agenda, lista de atendimento, escuta inicial, prontuário (SOAP), visita e saúde bucal | Próxima |
+| 2 | Vacina (RNDS), notificação, SIM, SINASC e laboratório | |
+| 3 | Farmácia, estoque e BNAFAR | |
+| 4 | Regulação, especializada, SIA, APAC e SISCAN | |
+| 5 | Hospital, SIH, CIHA, urgência e SAMU | |
+| 6 | Gestão: SIOPS, planejamento, obras, ouvidoria, auditoria e painéis | |
+| 7 | Linhas de cuidado e populações específicas | |
+
+Transporte e almoxarifado, propostos nos requisitos como primeira entrega de logística, podem ser construídos sobre o núcleo em paralelo à Fase 1. É uma decisão de prioridade.
+
+## Pendências da Fase 0
+
+- Importar CNES (estabelecimentos, equipes e profissionais) a partir dos arquivos oficiais.
+- Conferir o CadSUS e validar dígito do CNES e do INE.
+- Validar CBO contra a tabela oficial, com data de vigência.
+- Funcionamento sem internet no território.
+- Troca de senha pelo próprio usuário, redefinição do segundo fator e recifragem após troca de chave.
+- Direitos do titular (LGPD): relatório de acessos ao cidadão.

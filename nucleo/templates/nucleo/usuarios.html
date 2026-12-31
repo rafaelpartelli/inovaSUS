@@ -1,0 +1,13 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Usuários e perfis</h1>
+{% if pode_editar %}<p><a class="botao" href="{% url 'usuario_novo' %}">Novo usuário</a></p>{% endif %}
+<div class="rolagem"><table>
+  <thead><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Estabelecimento</th><th>Válido até</th><th>Ação</th></tr></thead>
+  <tbody>{% for a, perfil in linhas %}<tr>
+    <td>{{ a.usuario.username }}</td><td>{{ a.usuario.first_name }}</td><td>{{ perfil }}</td>
+    <td>{{ a.estabelecimento.nome|default:"Município" }}</td><td>{{ a.fim|date:"d/m/Y"|default:"sem prazo" }}</td>
+    <td>{% if pode_editar and not a.fim %}<form method="post" action="{% url 'encerrar_acesso' a.pk %}">{% csrf_token %}<button class="discreto">Encerrar acesso</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

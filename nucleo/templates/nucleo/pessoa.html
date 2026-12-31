@@ -1,0 +1,23 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<section class="faixa" aria-label="Identificação do cidadão">
+  <h1>{{ p }}</h1>
+  <span>{% if p.idade is not None %}{{ p.idade }} anos · {% endif %}{{ p.get_sexo_display }} · CNS {{ p.cns|default:"não informado" }} · Mãe: {{ p.nome_mae|default:"não informado" }}</span>
+  {% if p.nome_social %}<span>Nome civil: {{ p.nome }}</span>{% endif %}
+</section>
+{% if p.regularizar_ate %}<p class="aviso">Cadastro sem CPF ({{ p.get_sem_documento_motivo_display }}). Regularizar até {{ p.regularizar_ate|date:"d/m/Y" }}.</p>{% endif %}
+<dl class="cartao">
+  <dt>CPF</dt><dd>{{ p.cpf|default:"não informado" }}</dd>
+  <dt>Cartão SUS</dt><dd>{{ p.cns|default:"não informado" }}</dd>
+  <dt>Nascimento</dt><dd>{{ p.nascimento|date:"d/m/Y"|default:"não informado" }}</dd>
+  <dt>Sexo</dt><dd>{{ p.get_sexo_display }}</dd>
+  <dt>Raça/cor</dt><dd>{{ p.get_raca_cor_display }}{% if p.etnia %} ({{ p.etnia }}){% endif %}</dd>
+  <dt>Nome da mãe</dt><dd>{{ p.nome_mae|default:"não informado" }}</dd>
+  <dt>Telefone</dt><dd>{{ p.telefone|default:"não informado" }}</dd>
+  <dt>Domicílio</dt><dd>{{ p.domicilio|default:"não vinculado" }}</dd>
+  <dt>Pessoa com deficiência</dt><dd>{{ p.pessoa_com_deficiencia|yesno:"Sim,Não" }}</dd>
+  <dt>Em situação de rua</dt><dd>{{ p.situacao_de_rua|yesno:"Sim,Não" }}</dd>
+</dl>
+<p class="ajuda">Esta consulta ficou registrada na trilha de auditoria.</p>
+{% if pode_editar %}<a class="botao" href="{% url 'pessoa_editar' p.pk %}">Atualizar cadastro</a>{% endif %}
+{% endblock %}

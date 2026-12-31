@@ -1,0 +1,13 @@
+{% extends "nucleo/base.html" %}
+{% load rotas %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+{% if pode_editar %}<p><a class="botao" href="{% rota nome 'novo' %}">Incluir</a></p>{% endif %}
+{% if linhas %}
+<div class="rolagem"><table>
+  <thead><tr>{% for c in colunas %}<th>{{ c|capfirst }}</th>{% endfor %}{% if pode_editar %}<th>Ação</th>{% endif %}</tr></thead>
+  <tbody>{% for pk, valores in linhas %}<tr>{% for v in valores %}<td>{{ v }}</td>{% endfor %}{% if pode_editar %}<td><a href="{% rota nome 'editar' pk %}">Editar</a></td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>
+{% include "nucleo/paginas.html" %}
+{% else %}<p>Nada cadastrado ainda.</p>{% endif %}
+{% endblock %}

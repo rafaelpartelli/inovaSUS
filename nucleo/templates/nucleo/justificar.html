@@ -1,0 +1,8 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<section class="cartao estreito">
+  <h1>Acesso fora da sua área</h1>
+  <p>Este cadastro não faz parte do seu trabalho habitual. Para abrir, escreva o motivo. Ele ficará registrado com o seu nome e será revisado.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Registrar e abrir</button></form>
+</section>
+{% endblock %}

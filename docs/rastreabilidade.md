@@ -1,0 +1,38 @@
+# Rastreabilidade, segurança e checagem (Fase 0)
+
+## Requisito, norma e teste
+
+| Requisito | Base | Onde está | Teste | Envio ao Ministério |
+| --- | --- | --- | --- | --- |
+| Atender sem documento, com regularização | Universalidade (Lei 8.080/1990); CPF como identificador do cidadão | `Pessoa.sem_documento_motivo` | `test_sem_documento_e_atendido_com_prazo` | CadSUS (ainda não) |
+| CPF e CNS válidos e sem duplicidade | Cadastro nacional | `validadores.py`, restrições únicas | `test_nao_duplica`, `test_cns_*` | CadSUS (ainda não) |
+| Raça/cor obrigatória e autodeclarada | Portaria GM/MS 344/2017 | `Pessoa.raca_cor` | painel | Siaps e demais (ainda não) |
+| CNPJ com letras | IN RFB 2.229/2024 | `cnpj_dv` | exemplo da Receita | não se aplica |
+| Estabelecimento, equipe, profissional, carga horária | PNAB; SCNES | `Estabelecimento`, `Equipe`, `Lotacao` | `test_listas_e_formularios_abrem` | SCNES (ainda não) |
+| Menor privilégio | LGPD (Lei 13.709/2018) | `acesso.py` | `Acesso.*` | não se aplica |
+| Cifragem de identificadores | LGPD, dado sensível | `cripto.py` | `test_documento_vai_cifrado_para_o_banco` | não se aplica |
+| Isolamento entre municípios | LGPD; descentralização | migração 0002 | `Isolamento.*` | não se aplica |
+| Trilha de leitura e escrita | LGPD | `RegistroAuditoria` | `Trilha.*` | não se aplica |
+
+## Metas do painel (propostas, sem linha de base)
+
+CPF 95%, CNS 90%, raça/cor 95%, domicílio 90%, profissionais com lotação 100%, equipes com profissional 100%, microáreas com agente 100%.
+
+## O que a proteção não cobre
+
+- Nome, nascimento, endereço e demais campos não são cifrados por campo. Cifre o disco e as cópias.
+- Quem tem o dono do banco ou o servidor pode desativar proteções. A conferência da trilha detecta alteração e remoção no meio, mas **não** detecta o corte dos últimos registros nem a reescrita da sequência inteira. Exporte o último hash periodicamente para fora do servidor.
+- A TI cria acessos e poderia dar a si mesma um perfil clínico. A criação fica na trilha e deve ser revisada por outra pessoa.
+- O Cartão SUS e o nome aparecem nos resultados da busca para quem tem permissão.
+
+## Portões de checagem
+
+| Portão | Situação |
+| --- | --- |
+| G0 norma | Parcial. Parte das fontes oficiais não abriu na conferência de 31/12/2026; analista do SUS deve revisar |
+| G1 protótipo | Pendente: teste com recepção, ACS e TI |
+| G2 código | Testes automáticos verdes; falta revisão humana |
+| G3 envio | Não se aplica ainda |
+| G4 segurança e LGPD | Pendente: DPO, relatório de impacto e teste de invasão |
+| G5 piloto | Pendente |
+| G6 produção | Pendente |

@@ -1,0 +1,35 @@
+name: testes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      INOVASUS_DEBUG: "1"
+      INOVASUS_SEGREDO: segredo-somente-de-teste
+      INOVASUS_CHAVES_CAMPO: "1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      INOVASUS_CHAVE_INDICE: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+      INOVASUS_DB_USUARIO: inovasus_dono
+      INOVASUS_DB_SENHA: teste
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - name: Criar papéis do banco
+        env: {PGPASSWORD: postgres}
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE inovasus_dono LOGIN CREATEDB PASSWORD 'teste'" \
+            -c "CREATE ROLE inovasus_app LOGIN PASSWORD 'teste'" -c "GRANT inovasus_app TO inovasus_dono" \
+            -c "CREATE DATABASE inovasus OWNER inovasus_dono"
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test nucleo --noinput

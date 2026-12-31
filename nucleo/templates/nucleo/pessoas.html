@@ -1,0 +1,29 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Cidadãos</h1>
+<form method="post" class="cartao">{% csrf_token %}{{ form.as_p }}<button>Buscar</button>
+  {% if pode_criar %}<a class="botao secundario" href="{% url 'pessoa_nova' %}">Novo cidadão</a>{% endif %}
+</form>
+{% if resultado is not None %}
+  {% if resultado %}
+  <div class="cartoes">
+  {% for p in resultado %}
+    <article class="cartao cidadao">
+      <h2><a href="{% url 'pessoa' p.pk %}">{{ p }}</a></h2>
+      <dl>
+        <dt>Nascimento</dt><dd>{{ p.nascimento|date:"d/m/Y"|default:"não informado" }}{% if p.idade is not None %} ({{ p.idade }} anos){% endif %}</dd>
+        <dt>Sexo</dt><dd>{{ p.get_sexo_display }}</dd>
+        <dt>Cartão SUS</dt><dd>{{ p.cns|default:"não informado" }}</dd>
+        <dt>Mãe</dt><dd>{{ p.nome_mae|default:"não informado" }}</dd>
+      </dl>
+    </article>
+  {% endfor %}
+  </div>
+  {% elif fora %}
+  <p class="aviso">Há um cadastro com este documento fora da sua área.
+    <a href="{% url 'pessoa' fora.0.pk %}">Abrir com justificativa</a></p>
+  {% else %}
+  <p>Nenhum cadastro encontrado.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

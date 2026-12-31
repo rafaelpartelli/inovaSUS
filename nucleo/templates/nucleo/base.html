@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}inovaSUS{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'nucleo/estilo.css' %}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header>
+    <strong>inovaSUS</strong>
+    {% if user.is_authenticated %}
+    {% if busca_rapida %}<form method="post" action="{% url 'pessoas' %}" class="busca-rapida" role="search">{% csrf_token %}<input name="q" minlength="3" required aria-label="Buscar cidadão por CPF, Cartão SUS ou nome" placeholder="Cidadão: CPF, CNS ou nome" autocomplete="off"><button class="discreto">Buscar</button></form>{% endif %}
+    <span class="quem">{{ user.first_name|default:user.username }}{% if perfis_do_usuario %} · {{ perfis_do_usuario }}{% endif %}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {{ user.municipio }}</span>
+    {% if troca_lotacao %}<a class="trocar" href="{% url 'escolher_acesso' %}">Trocar lotação</a>{% endif %}
+    <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="discreto">Sair</button></form>
+    {% endif %}
+  </header>
+  <div class="corpo">
+    {% if menu %}
+    <nav aria-label="Menu principal">
+      {% for rota, rotulo in menu %}{% url rota as endereco %}<a href="{{ endereco }}"{% if request.path == endereco %} aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    <main id="conteudo">
+      {% for m in messages %}<p class="aviso {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

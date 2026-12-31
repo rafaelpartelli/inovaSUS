@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Escolha como quer acessar</h1>
+<div class="cartoes">
+{% for a, perfil in linhas %}
+  <form method="post" class="cartao">{% csrf_token %}<input type="hidden" name="acesso" value="{{ a.pk }}">
+    <h2>{{ perfil }}</h2><p>{{ a.estabelecimento.nome|default:"Município" }}</p><button>Acessar</button>
+  </form>
+{% empty %}<p>Você não tem lotação vigente. Procure a equipe de TI e proteção de dados.</p>{% endfor %}
+</div>
+{% endblock %}
