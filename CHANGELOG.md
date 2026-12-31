@@ -1,0 +1,19 @@
+# Mudanças
+
+## 0.1.0 (não publicada)
+
+- Senha de 6 caracteres e superusuário somente no modo de teste; usuários de teste sem o prefixo "demo.".
+- Leiame, instalação, manual, segurança, contribuição e código de conduta revisados.
+- Perfis por local de trabalho (APS ou PS/Hospital), com escolha da unidade ao entrar; TI passa a Administrador e Secretário a Gestor SUS.
+- Pronto atendimento com classificação de risco, internação com leitos, evolução e alta, e pós-alta na UBS.
+- Assistente por chave de API (Anthropic, OpenAI ou Google), com aviso de que a pergunta sai do município.
+- gov.br: chave PGP gerada na tela, leitura do arquivo .gpg da credencial e saída também no gov.br.
+- Caixa de seleção de CIAP-2, CID-10 e SIGTAP; resumo do cidadão com histórico completo, linhas de cuidado, exames sugeridos e anexos cifrados.
+- Configuração guiada pelo perfil TI, instalador e importação do XML do CNES.
+- Perfis de cirurgia-dentista e eMulti.
+- Modo de teste sem HTTPS (`INOVASUS_HTTPS=desligado`) e opção de certificado próprio.
+- Entrada com gov.br, consulta ao CadSUS pela RNDS e centralizadores preparados (desligados; nada é enviado).
+- Relatórios agregados com planilha CSV e assistente com lembretes e modelo local opcional.
+- Núcleo da Fase 0: cadastros base, perfis, segundo fator, isolamento por município, cifragem de CPF e CNS, trilha de auditoria, painel de qualidade do cadastro e API.
+- APS: agenda, lista de atendimento, escuta inicial com classificação de risco, prontuário SOAP orientado a problemas com os campos da ficha de atendimento do e-SUS APS, adendo, alergias, busca de CID-10, triagem de enfermagem com fila por risco, marcadores de consumo alimentar do SISVAN, justificativa de 50 caracteres para consulta fora do atendimento e indicadores de 30 dias.
+- Visual com menu lateral por grupos, menu rápido, folha de identificação do cidadão e alteração da própria senha.

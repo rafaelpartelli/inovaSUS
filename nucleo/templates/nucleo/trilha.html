@@ -1,0 +1,14 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Trilha de auditoria</h1>
+{% if falhas %}<p class="aviso error">Alerta: {{ falhas|length }} registro(s) não conferem. Acione o plano de incidente. Primeiro id: {{ falhas.0 }}.</p>
+{% else %}<p class="aviso success">Integridade conferida: nenhum registro alterado ou faltando no meio da sequência.</p>{% endif %}
+<div class="rolagem"><table>
+  <thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhe ou justificativa</th><th>IP</th></tr></thead>
+  <tbody>{% for r in pagina %}<tr>
+    <td>{{ r.quando|date:"d/m/Y H:i:s" }}</td><td>{{ r.usuario_login }}</td><td>{{ r.acao }}</td>
+    <td>{{ r.objeto_tipo }} {{ r.objeto_id|default_if_none:"" }}</td><td>{{ r.justificativa|default:r.detalhe }}</td><td>{{ r.ip|default_if_none:"" }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "nucleo/paginas.html" %}
+{% endblock %}

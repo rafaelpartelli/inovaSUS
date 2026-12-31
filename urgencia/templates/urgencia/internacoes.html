@@ -1,0 +1,22 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Internação</h1>
+<div class="contadores">
+  <div class="contador"><strong>{{ linhas|length }}</strong><span>Internados</span></div>
+  <div class="contador"><strong>{% if ocupacao is not None %}{{ ocupacao }}%{% else %}0{% endif %}</strong><span>Ocupação de {{ leitos }} leitos</span></div>
+  <div class="contador"><strong>{{ permanencia|default:"sem altas" }}</strong><span>Permanência média, dias (30 dias)</span></div>
+</div>
+{% if busca %}
+<section class="cartao">
+  <form method="post" class="filtro">{% csrf_token %}{{ busca.q.label_tag }} {{ busca.q }} <button>Buscar para internar</button></form>
+  {% for p in encontrados %}<p><a class="botao secundario" href="{% url 'urg_internar' p.pk %}">Internar {{ p }}</a> {{ p.nascimento|date:"d/m/Y" }}</p>
+  {% empty %}{% if encontrados is not None %}<p>Nenhum cadastro encontrado. <a href="{% url 'pessoa_nova' %}">Novo cidadão</a></p>{% endif %}{% endfor %}
+</section>
+{% endif %}
+{% if linhas %}
+<div class="rolagem"><table>
+  <thead><tr><th>Leito</th><th>Cidadão</th><th>CID</th><th>Dias</th><th></th></tr></thead>
+  <tbody>{% for i in linhas %}<tr><td>{{ i.leito }}</td><td>{{ i.pessoa }}</td><td>{{ i.cid }}</td><td>{{ i.dias }}</td><td><a class="botao" href="{% url 'urg_internacao' i.pk %}">Abrir</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>Nenhum paciente internado.{% if not leitos %} O Administrador ou o gerente precisa cadastrar os leitos.{% endif %}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Configuração guiada</h1>
+<p>Siga de cima para baixo. O sistema confere sozinho o que já está pronto. Senhas e certificado são gravados cifrados e não voltam para a tela.</p>
+<div class="cartao linhas"><h2>{{ percentual }}% pronto</h2><progress max="100" value="{{ percentual }}" aria-label="Configuração pronta"></progress>
+  <ul>{% for p in passos %}<li><span class="selo {% if p.feito %}risco3{% else %}risco2{% endif %}">{% if p.feito %}pronto{% else %}falta{% endif %}</span> {{ p.nome }} {% if not p.feito and p.rota %}<a href="{% url p.rota %}">resolver</a>{% endif %}</li>{% endfor %}</ul>
+  <form method="post">{% csrf_token %}<button name="passo" value="testar" class="secundario">Testar tudo</button></form>
+</div>
+<div class="cartao"><h2>Unidades, equipes e lotações (CNES)</h2><p>Envie o XML do CNES e o sistema cadastra tudo, com conferência antes de gravar.</p><a class="botao" href="{% url 'cnes_importar' %}">Importar XML do CNES</a></div>
+<div class="cartao"><h2>HTTPS e endereço oficial</h2>
+  <p><span class="selo {% if sem_https %}risco2{% else %}risco3{% endif %}">HTTPS {% if sem_https %}desligado{% else %}ligado{% endif %}</span>
+     <span class="selo {% if dominio_oficial %}risco3{% else %}risco2{% endif %}">{% if dominio_oficial %}endereço .gov.br{% else %}endereço não é .gov.br{% endif %}</span></p>
+  <p class="ajuda">É a primeira etapa: o gov.br só libera produção com HTTPS e domínio .gov.br. O certificado é emitido e renovado sozinho quando há IP público, domínio apontado para ele, portas 80 e 443 liberadas no provedor e redirecionadas no roteador (sem acesso remoto do roteador na porta 80). Se a rede local não abrir pelo domínio, aponte o domínio para o IP interno no arquivo hosts.</p>
+  <p class="ajuda">Para ligar, no servidor: <code>INOVASUS_HTTPS=automatico</code> e <code>INOVASUS_DOMINIO=seu-dominio.gov.br</code> no arquivo .env, depois <code>docker compose up -d</code>.</p>
+</div>
+<div class="cartao"><h2>Credencial do gov.br (pedido)</h2>
+  <p class="ajuda">O pedido exige um anexo com a chave pública (.asc), e o gov.br responde com um arquivo cifrado (.gpg). O sistema faz os dois, sem instalar programa no seu computador.</p>
+  <form method="post" novalidate>{% csrf_token %}<h3>1. Gerar a chave</h3>{{ pgp_form.as_p }}<button name="passo" value="pgp">Gerar chave</button></form>
+  {% if tem_chave %}<p><a class="botao secundario" href="?baixar=chave">2. Baixar chave pública (.asc)</a></p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}<h3>3. Ler a resposta do gov.br</h3>{{ credencial_form.as_p }}<button name="passo" value="credencial">Ler e gravar</button></form>{% endif %}
+  {% if anexo_aberto %}<p class="aviso warning">O sistema não reconheceu o formato. Copie o Client ID e o segredo abaixo para o formulário seguinte. O texto não será mostrado de novo.</p><pre>{{ anexo_aberto }}</pre>{% endif %}
+</div>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Entrada com gov.br</h2>
+  <p>Ao pedir a credencial, informe este endereço de retorno (o sistema já preenche):<br><code>{{ retorno }}</code></p>
+  <p>E este endereço de saída (URL de Log Out):<br><code>{{ saida_govbr }}</code></p>
+  <p class="ajuda">Se o arquivo .gpg foi lido acima, o Client ID e o segredo já estão gravados. Escolha o ambiente e salve.</p>
+  {% if segredo_salvo %}<p class="ajuda">Segredo já gravado.</p>{% endif %}
+  {{ formularios.govbr.as_p }}<button name="passo" value="govbr">Salvar</button>
+</form>
+<form method="post" enctype="multipart/form-data" class="cartao" novalidate>{% csrf_token %}<h2>RNDS e CadSUS</h2>
+  {% if certificado %}<p><span class="selo {% if certificado.dias < 30 %}risco2{% else %}risco3{% endif %}">Certificado gravado</span> {{ certificado.titular }}, vale até {{ certificado.validade|date:"d/m/Y" }} ({{ certificado.dias }} dias).</p>{% endif %}
+  <p class="ajuda">Envie o certificado baixado do e-Gestor (com as opções CADSUS e RNDS) ou o A1 do município, com a senha. O sistema converte e usa a sigla do estado do município.</p>
+  {{ formularios.rnds.as_p }}<button name="passo" value="rnds">Salvar</button>
+</form>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Centralizadores</h2>
+  <p class="ajuda">Só para testar a conexão. O envio de dados não foi programado.</p>
+  {{ formularios.centralizadores.as_p }}<button name="passo" value="centralizadores">Salvar</button>
+</form>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>Assistente de IA</h2>
+  <p class="ajuda">Cole somente a chave de API da Anthropic (Claude), OpenAI ou Google (Gemini). O sistema reconhece o provedor. O uso é cobrado pelo provedor.</p>
+  <p class="aviso warning">Com a chave, as perguntas saem do município para o provedor. Nunca escreva dado de paciente.</p>
+  {% if ia_provedor %}<p class="ajuda">Chave gravada: {{ ia_provedor }}.</p>{% endif %}
+  {{ formularios.ia.as_p }}<button name="passo" value="ia">Salvar</button>
+</form>
+{% endblock %}

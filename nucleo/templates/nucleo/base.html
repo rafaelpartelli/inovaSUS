@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}inovaSUS{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'nucleo/estilo.css' %}">
+{% block cabecalho %}{% endblock %}
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header>
+    <a class="marca" href="{% url 'inicio' %}"><span aria-hidden="true">+</span> inovaSUS</a>
+    {% if user.is_authenticated %}
+    {% if busca_rapida %}<form method="post" action="{% url 'pessoas' %}" class="busca-rapida" role="search">{% csrf_token %}<input name="q" minlength="3" required aria-label="Buscar cidadão por CPF, Cartão SUS ou nome" placeholder="Buscar cidadão: CPF, CNS ou nome" autocomplete="off"><button>Buscar</button></form>{% endif %}
+    <details class="conta">
+      <summary>
+        <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <span><strong>{{ user.first_name|default:user.username }}</strong><small>{{ perfis_do_usuario }}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {{ user.municipio }}</small></span>
+      </summary>
+      <div>
+        {% if troca_lotacao %}<a href="{% url 'escolher_acesso' %}">Trocar lotação</a>{% endif %}
+        <a href="{% url 'alterar_senha' %}">Alterar senha</a>
+        <a href="{% url 'sobre' %}">Sobre o sistema</a>
+        <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button>Sair</button></form>
+      </div>
+    </details>
+    {% endif %}
+  </header>
+  {% if sem_https %}<p class="faixa-teste" role="note">Modo de teste sem HTTPS: use somente dados fictícios.</p>{% endif %}
+  {% if senha_teste %}<p class="faixa-teste" role="note">Fase de teste com senha curta: use somente dados fictícios.</p>{% endif %}
+  <div class="corpo">
+    {% if menu %}
+    <nav aria-label="Menu principal">
+      {% for grupo, itens in menu %}
+      <p>{{ grupo }}</p>
+      {% for item in itens %}<a href="{{ item.endereco }}"{% if item.atual %} aria-current="page"{% endif %}>{% include "nucleo/icone.html" with n=item.rota %}<span>{{ item.rotulo }}</span></a>{% endfor %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <main id="conteudo">
+      {% if secao and request.path != "/" %}<p class="trilha-pao"><a href="{% url 'inicio' %}">Início</a> › <a href="{{ secao.0 }}">{{ secao.1 }}</a></p>{% endif %}
+      {% for m in messages %}<p class="aviso {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

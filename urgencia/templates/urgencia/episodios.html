@@ -1,0 +1,3 @@
+<section class="cartao"><h2>Pronto atendimento e internação</h2>
+  {% for e in episodios %}<p>{{ e.quando|date:"d/m/Y" }} · <strong>{{ e.tipo }}</strong> em {{ e.item.estabelecimento.nome }} · {{ e.cid }} · {{ e.saida }}{% if e.item.orientacoes %}<br><small>{{ e.item.orientacoes }}</small>{% endif %}</p>{% endfor %}
+</section>

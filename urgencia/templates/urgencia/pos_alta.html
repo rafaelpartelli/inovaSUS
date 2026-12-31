@@ -1,0 +1,18 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Pós-alta</h1>
+<p>Cidadãos desta UBS que saíram do pronto atendimento ou da internação nos últimos 30 dias.
+{% if percentual is not None %}<strong>{{ percentual }}%</strong> com contato registrado; {{ atrasados }} há mais de 7 dias sem contato.{% endif %}</p>
+{% if linhas %}
+<div class="rolagem"><table>
+  <thead><tr><th>Saída</th><th>Cidadão</th><th>De onde</th><th>CID</th><th>Contato</th></tr></thead>
+  <tbody>{% for x in linhas %}<tr>
+    <td>{{ x.fim|date:"d/m/Y" }} <small>há {{ x.dias }} dias</small></td>
+    <td>{{ x.item.pessoa }}</td>
+    <td>{% if x.tipo == "internacao" %}Internação{% else %}Pronto atendimento{% endif %}<br><small>{{ x.item.estabelecimento.nome }}</small></td>
+    <td>{{ x.cid }}</td>
+    <td>{% if x.feito %}<span class="selo risco3">feito</span>{% else %}{% if x.atrasado %}<span class="selo risco1">atrasado</span> {% endif %}<a class="botao" href="{% url 'urg_contato' x.tipo x.item.pk %}">Registrar</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>Nenhuma alta nos últimos 30 dias.</p>{% endif %}
+{% endblock %}

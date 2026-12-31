@@ -1,0 +1,6 @@
+{{ lista.management_form }}
+{{ lista.non_form_errors }}
+{% for f in lista %}
+<div class="item grade">{{ f.non_field_errors }}{% for campo in f %}{% include "aps/campo.html" %}{% endfor %}</div>
+{% endfor %}
+<template data-lista="{{ lista.prefix }}">{% with f=lista.empty_form %}<div class="item grade">{% for campo in f %}{% include "aps/campo.html" %}{% endfor %}</div>{% endwith %}</template>

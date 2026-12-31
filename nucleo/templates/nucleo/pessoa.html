@@ -1,0 +1,35 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<section class="faixa" aria-label="Identificação do cidadão">
+  <h1>{{ p }}</h1>
+  <span>{% if p.idade is not None %}{{ p.idade }} anos · {% endif %}{{ p.get_sexo_display }} · CNS {{ p.cns|default:"não informado" }} · Mãe: {{ p.nome_mae|default:"não informado" }}</span>
+  {% if p.nome_social %}<span>Nome civil: {{ p.nome }}</span>{% endif %}
+</section>
+{% if p.regularizar_ate %}<p class="aviso">Cadastro sem CPF ({{ p.get_sem_documento_motivo_display }}). Regularizar até {{ p.regularizar_ate|date:"d/m/Y" }}.</p>{% endif %}
+<div class="cartoes folha">
+<section class="cartao"><h2>Identificação</h2><dl>
+  <dt>CPF</dt><dd>{{ p.cpf|default:"não informado" }}</dd>
+  <dt>Cartão SUS</dt><dd>{{ p.cns|default:"não informado" }}</dd>
+  <dt>Nascimento</dt><dd>{{ p.nascimento|date:"d/m/Y"|default:"não informado" }}</dd>
+  <dt>Sexo</dt><dd>{{ p.get_sexo_display }}</dd>
+  <dt>Raça/cor</dt><dd>{{ p.get_raca_cor_display }}{% if p.etnia %} ({{ p.etnia }}){% endif %}</dd>
+  <dt>Nome da mãe</dt><dd>{{ p.nome_mae|default:"não informado" }}</dd>
+</dl></section>
+<section class="cartao"><h2>Território e contato</h2><dl>
+  <dt>Domicílio</dt><dd>{{ p.domicilio|default:"não vinculado" }}</dd>
+  <dt>Microárea</dt><dd>{{ p.domicilio.microarea|default:"não vinculada" }}</dd>
+  <dt>Telefone</dt><dd>{{ p.telefone|default:"não informado" }}</dd>
+</dl></section>
+<section class="cartao"><h2>Condições para o cuidado</h2><dl>
+  <dt>Pessoa com deficiência</dt><dd>{{ p.pessoa_com_deficiencia|yesno:"Sim,Não" }}</dd>
+  <dt>Em situação de rua</dt><dd>{{ p.situacao_de_rua|yesno:"Sim,Não" }}</dd>
+</dl></section>
+</div>
+<p class="ajuda">Esta consulta ficou registrada na trilha de auditoria.</p>
+<div class="acoes">
+  {% if pode_listar %}<form method="post" action="{% url 'aps_adicionar' %}">{% csrf_token %}<input type="hidden" name="pessoa" value="{{ p.pk }}"><button class="com-icone">{% include "nucleo/icone.html" with n="aps_lista" %}<span>Na fila</span></button></form>{% endif %}
+  {% if pode_agendar %}<a class="botao secundario" href="{% url 'aps_agendar' p.pk %}">{% include "nucleo/icone.html" with n="aps_agenda" %}<span>Agendar</span></a>{% endif %}
+  {% if pode_prontuario %}<a class="botao secundario" href="{% url 'aps_prontuario' p.pk %}">{% include "nucleo/icone.html" with n="problema" %}<span>Prontuário</span></a>{% endif %}
+  {% if pode_editar %}<a class="botao secundario" href="{% url 'pessoa_editar' p.pk %}">{% include "nucleo/icone.html" with n="pessoas" %}<span>Cadastro</span></a>{% endif %}
+</div>
+{% endblock %}

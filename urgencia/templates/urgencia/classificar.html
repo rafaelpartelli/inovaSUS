@@ -1,0 +1,15 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2>Classificação de risco</h2>
+{% if alergias %}<p class="aviso alerta"><strong>Alergias:</strong> {% for x in alergias %}{{ x.substancia }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<form method="post" class="cartao triagem" novalidate>{% csrf_token %}
+  {% if form.errors %}<p class="aviso">Nada foi gravado. Confira os campos marcados.</p>{% endif %}
+  <div class="grade">{% for campo in form %}{% if campo.name != "classificacao" %}{% include "aps/campo.html" %}{% endif %}{% endfor %}</div>
+  <fieldset><legend>Risco</legend><div class="riscos">{{ form.classificacao }}{{ form.classificacao.errors }}</div></fieldset>
+  <p class="ajuda">Tempo-alvo de referência: vermelho imediato, laranja 10, amarelo 60, verde 120 e azul 240 minutos. Siga o protocolo do serviço.</p>
+  <div class="barra-acoes"><button>Salvar</button></div>
+</form>
+<script src="{% static 'aps/codigos.js' %}" defer></script>
+{% endblock %}

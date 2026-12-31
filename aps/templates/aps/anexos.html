@@ -1,0 +1,1 @@
+<ul>{% for x in anexos %}<li><a href="{% url 'aps_anexo' x.pk %}">{{ x.descricao }}</a> <small class="ajuda">{{ x.criado_em|date:"d/m/Y H:i" }} · {{ x.tamanho|filesizeformat }}</small></li>{% empty %}<li class="ajuda">Nenhum arquivo anexado.</li>{% endfor %}</ul>

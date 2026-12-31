@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Leitos</h1>
+<form method="post" class="cartao" novalidate>{% csrf_token %}<h2>{% if editando %}Alterar leito {{ editando.nome }}{% else %}Novo leito{% endif %}</h2>{{ form.as_p }}<button>Salvar</button></form>
+<div class="rolagem"><table>
+  <thead><tr><th>Unidade</th><th>Leito</th><th>Setor</th><th>Ativo</th><th></th></tr></thead>
+  <tbody>{% for x in linhas %}<tr><td>{{ x.estabelecimento.nome }}</td><td>{{ x.nome }}</td><td>{{ x.get_setor_display }}</td><td>{{ x.ativo|yesno:"sim,não" }}</td><td><a href="?leito={{ x.pk }}">Alterar</a></td></tr>
+  {% empty %}<tr><td colspan="5">Nenhum leito cadastrado.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

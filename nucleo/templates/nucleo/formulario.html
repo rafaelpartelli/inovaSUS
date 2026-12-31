@@ -1,0 +1,5 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="cartao formulario" novalidate>{% csrf_token %}{{ form.as_p }}<button>Salvar</button></form>
+{% endblock %}

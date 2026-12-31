@@ -1,0 +1,94 @@
+x-app: &app
+  build: .
+  environment: &ambiente
+    INOVASUS_SEGREDO: ${INOVASUS_SEGREDO:?preencha o .env}
+    INOVASUS_CHAVES_CAMPO: ${INOVASUS_CHAVES_CAMPO:?preencha o .env}
+    INOVASUS_CHAVE_INDICE: ${INOVASUS_CHAVE_INDICE:?preencha o .env}
+    INOVASUS_HOSTS: ${INOVASUS_DOMINIO:-localhost}
+    INOVASUS_FUSO: ${INOVASUS_FUSO:-America/Sao_Paulo}
+    INOVASUS_DB_HOST: db
+    INOVASUS_ATRAS_DE_PROXY: "1"
+    # O redirecionamento para HTTPS é feito pelo Caddy.
+    INOVASUS_FORCAR_HTTPS: "0"
+    INOVASUS_HTTPS: ${INOVASUS_HTTPS:-automatico}
+    INOVASUS_SENHA_TESTE: ${INOVASUS_SENHA_TESTE:-}
+    INOVASUS_GOVBR_AMBIENTE: ${INOVASUS_GOVBR_AMBIENTE:-}
+    INOVASUS_GOVBR_CLIENT_ID: ${INOVASUS_GOVBR_CLIENT_ID:-}
+    INOVASUS_GOVBR_SEGREDO: ${INOVASUS_GOVBR_SEGREDO:-}
+    INOVASUS_GOVBR_RETORNO: ${INOVASUS_GOVBR_RETORNO:-}
+    INOVASUS_GOVBR_URL: ${INOVASUS_GOVBR_URL:-}
+    INOVASUS_RNDS_AMBIENTE: ${INOVASUS_RNDS_AMBIENTE:-}
+    INOVASUS_RNDS_UF: ${INOVASUS_RNDS_UF:-}
+    INOVASUS_RNDS_CERTIFICADO: ${INOVASUS_RNDS_CERTIFICADO:-}
+    INOVASUS_RNDS_CHAVE: ${INOVASUS_RNDS_CHAVE:-}
+    INOVASUS_RNDS_CHAVE_SENHA: ${INOVASUS_RNDS_CHAVE_SENHA:-}
+    INOVASUS_RNDS_CNS: ${INOVASUS_RNDS_CNS:-}
+    INOVASUS_CENTRALIZADOR_NACIONAL: ${INOVASUS_CENTRALIZADOR_NACIONAL:-}
+    INOVASUS_CENTRALIZADOR_ESTADUAL: ${INOVASUS_CENTRALIZADOR_ESTADUAL:-}
+    INOVASUS_IA_URL: ${INOVASUS_IA_URL:-}
+    INOVASUS_IA_MODELO: ${INOVASUS_IA_MODELO:-}
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?preencha o .env}
+      INOVASUS_SENHA_DONO: ${INOVASUS_SENHA_DONO:?preencha o .env}
+      INOVASUS_SENHA_APP: ${INOVASUS_SENHA_APP:?preencha o .env}
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./infra/postgres/papeis.sql:/papeis.sql:ro
+      - ./infra/postgres/criar-papeis.sh:/docker-entrypoint-initdb.d/criar-papeis.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "inovasus"]
+      interval: 5s
+      retries: 20
+
+  # Cria e atualiza as tabelas com o dono do banco e encerra.
+  migrar:
+    <<: *app
+    command: python manage.py migrate --noinput
+    environment:
+      <<: *ambiente
+      INOVASUS_DB_USUARIO: inovasus_dono
+      INOVASUS_DB_SENHA: ${INOVASUS_SENHA_DONO}
+    depends_on:
+      db: {condition: service_healthy}
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    environment:
+      <<: *ambiente
+      INOVASUS_DB_USUARIO: inovasus_app
+      INOVASUS_DB_SENHA: ${INOVASUS_SENHA_APP}
+    volumes:
+      - ./segredos:/segredos:ro
+    depends_on:
+      migrar: {condition: service_completed_successfully}
+
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      INOVASUS_DOMINIO: ${INOVASUS_DOMINIO:-localhost}
+    volumes:
+      - ./infra/caddy/Caddyfile.${INOVASUS_HTTPS:-automatico}:/etc/caddy/Caddyfile:ro
+      - ./infra/certificados:/certificados:ro
+      - certificados:/data
+    depends_on: [app]
+
+  # Assistente de IA local, opcional: docker compose --profile ia up -d
+  ia:
+    image: ollama/ollama
+    profiles: [ia]
+    restart: unless-stopped
+    volumes:
+      - modelos:/root/.ollama
+
+volumes:
+  dados:
+  certificados:
+  modelos:

@@ -1,0 +1,12 @@
+{% if cuidado.linhas or cuidado.outras %}
+<section class="cartao linhas" aria-label="Linhas de cuidado"><h2>{% include "nucleo/icone.html" with n="coracao" %}Linhas de cuidado</h2>
+  {% for l in cuidado.linhas %}
+  <details><summary><strong>{{ l.nome }}</strong> {% if l.percentual is not None %}<span class="selo {% if l.percentual == 100 %}risco3{% else %}risco2{% endif %}">{{ l.percentual }}% em dia</span>{% endif %}</summary>
+    <ul>{% for i in l.itens %}<li><span class="selo {% if i.estado == "ok" %}risco3{% elif i.estado == "pendente" %}risco2{% endif %}">{% if i.estado == "ok" %}em dia{% elif i.estado == "pendente" %}falta{% else %}conferir{% endif %}</span> {{ i.texto }} <small class="ajuda">{{ i.nota }}</small></li>{% endfor %}</ul>
+    <a href="{{ l.fonte }}" rel="noreferrer" target="_blank">Nota oficial</a>
+  </details>
+  {% endfor %}
+  {% for nome, endereco in cuidado.outras %}<p><strong>{{ nome }}</strong>: <a href="{{ endereco }}" rel="noreferrer" target="_blank">ver a linha de cuidado do Ministério</a></p>{% endfor %}
+  <p class="ajuda">Acompanhamento de apoio, com o que está registrado aqui. Não é o indicador oficial.</p>
+</section>
+{% endif %}

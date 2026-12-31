@@ -1,0 +1,12 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<section class="cartao estreito">
+  <h1>Confirme que é você</h1>
+  {% if segredo %}
+  <p>Seu perfil exige um segundo fator. Abra um aplicativo autenticador, leia o código abaixo e digite os 6 números que aparecerem.</p>
+  <img src="{% url 'qr_code' %}" alt="Código QR para o aplicativo autenticador">
+  <p class="ajuda">Sem câmera, digite esta chave no aplicativo: <code>{{ segredo }}</code></p>
+  {% endif %}
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirmar</button></form>
+</section>
+{% endblock %}

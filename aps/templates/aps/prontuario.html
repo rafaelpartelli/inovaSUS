@@ -1,0 +1,26 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+{% include "aps/faixa.html" %}
+<h2>Resumo do cidadão</h2>
+{% include "aps/sumario.html" %}
+<div class="cartoes">
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="balanca" %}Últimas medidas</h2>
+    {% for nome, valor in medidas.items %}<p><strong>{{ nome }}:</strong> {{ valor.0 }} <small class="ajuda">{{ valor.1|date:"d/m/Y" }}</small></p>{% empty %}<p class="ajuda">Nenhuma medida registrada.</p>{% endfor %}
+  </section>
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="remedio" %}Uso contínuo</h2>
+    {% for m in em_uso %}<p><strong>{{ m.nome }}</strong> {{ m.dose }} {{ m.posologia }}</p>{% empty %}<p class="ajuda">Nenhum registrado.</p>{% endfor %}
+  </section>
+</div>
+{% include "aps/linhas.html" %}
+<div class="cartoes">
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="buscar" %}Exames</h2>
+    {% for x in cuidado.exames_feitos %}<p>{{ x.dia|date:"d/m/Y" }} · {{ x.codigo }} {% if x.solicitado %}solicitado {% endif %}{% if x.avaliado %}avaliado {% endif %}{{ x.resultado }}</p>{% empty %}<p class="ajuda">Nenhum registrado.</p>{% endfor %}
+  </section>
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="saiu" %}Encaminhamentos</h2>
+    {% for dia, e in encaminhamentos %}<p>{{ dia|date:"d/m/Y" }} · {{ e.especialidade }} <small class="ajuda">{{ e.risco }}</small></p>{% empty %}<p class="ajuda">Nenhum registrado.</p>{% endfor %}
+  </section>
+  <section class="cartao"><h2>{% include "nucleo/icone.html" with n="salvar" %}Arquivos</h2>{% include "aps/anexos.html" %}</section>
+</div>
+<h2>Todos os atendimentos ({{ historico|length }})</h2>
+{% include "aps/historico.html" %}
+{% endblock %}

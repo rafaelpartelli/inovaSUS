@@ -1,0 +1,18 @@
+{% extends "nucleo/base.html" %}
+{% block conteudo %}
+<h1>Olá, {{ user.first_name|default:user.username }}</h1>
+<p class="ajuda">{{ perfis_do_usuario }}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {% now "d/m/Y" %}</p>
+<h2>Menu rápido</h2>
+<div class="cartoes">
+  {% if pode_criar_cidadao %}<a class="atalho" href="{% url 'pessoa_nova' %}">{% include "nucleo/icone.html" with n="novo" %}<strong>Novo cidadão</strong></a>{% endif %}
+  {% for grupo, itens in menu %}{% for item in itens %}{% if item.rota != "inicio" %}<a class="atalho" href="{{ item.endereco }}">{% include "nucleo/icone.html" with n=item.rota %}<strong>{{ item.rotulo }}</strong></a>{% endif %}{% endfor %}{% endfor %}
+</div>
+{% if indicadores %}
+<h2>Qualidade do cadastro</h2>
+<p class="ajuda">Metas propostas, a validar com a linha de base do município. Sem cadastro certo, a produção enviada ao Ministério é rejeitada.</p>
+{% include "nucleo/cartoes_indicadores.html" %}
+<h2>APS nos últimos 30 dias</h2>
+<p class="ajuda">Metas propostas. Espera média até o atendimento: {% if espera is None %}sem dados{% else %}{{ espera }} min{% endif %}.</p>
+{% include "nucleo/cartoes_indicadores.html" with indicadores=fluxo %}
+{% endif %}
+{% endblock %}
