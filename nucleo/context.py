@@ -1,5 +1,7 @@
 from django.urls import reverse
 
+from gestao.regras import areas_visiveis
+
 from .acesso import PERFIS, atribuicoes, atribuicoes_vigentes
 from .acesso import rotulo as rotulo_do_acesso
 
@@ -22,6 +24,7 @@ def menu(request):
     pessoa = concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}
     local = ativas[0].estabelecimento if len(ativas) == 1 else None
     tipo = local.tipo if local else ""
+    paineis = areas_visiveis(usuario)
     grupos = [
         (
             "Atendimento",
@@ -46,6 +49,10 @@ def menu(request):
         (
             "Gestão",
             [
+                ("gestao_aps", "Gestão da APS", "aps" in paineis),
+                ("gestao_hospitalar", "Gestão Hospitalar", "hospital" in paineis),
+                ("gestao_ps", "Gestão do PS", "ps" in paineis),
+                ("estoque", "Estoque e consumo", "insumo.ver" in concedidas),
                 ("relatorios", "Relatórios", "painel.ver" in concedidas),
                 ("configuracao", "Configuração", "configuracao.editar" in concedidas),
                 ("integracoes", "Integrações", "integracao.ver" in concedidas),
@@ -69,7 +76,8 @@ def menu(request):
         for rota, rotulo, visivel in itens:
             if not visivel:
                 continue
-            endereco = reverse(rota)
+            paginas = {"gestao_aps": "aps", "gestao_hospitalar": "hospital", "gestao_ps": "ps"}
+            endereco = reverse("gestao_painel", args=[paginas[rota]]) if rota in paginas else reverse(rota)
             atual = request.path == endereco if rota == "inicio" else request.path.startswith(endereco)
             if atual:
                 secao = (endereco, rotulo)
@@ -80,6 +88,7 @@ def menu(request):
         "menu": menu,
         "secao": secao,
         "pode_prontuario": "prontuario.ver" in concedidas,
+        "pode_vacina": "vacina.registrar" in concedidas,
         "pode_listar": "lista.editar" in concedidas,
         "pode_agendar": "agenda.editar" in concedidas,
         "pode_criar_cidadao": "pessoa.editar" in concedidas,

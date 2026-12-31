@@ -31,16 +31,22 @@ VER_CADASTROS = tuple(f"{c}.ver" for c in CADASTROS)
 FLUXO = ("lista.ver", "lista.editar", "agenda.ver", "agenda.editar")
 CLINICO = (*FLUXO, "escuta.registrar", "prontuario.ver", "prontuario.registrar")
 
+# Gestão das unidades: números agregados, sem nome de cidadão.
+GESTAO = ("gestao.ver", "insumo.ver")
+
 # Pronto atendimento e internação. Só valem em unidade do tipo certo (conferido em cada tela).
 PORTA = ("urgencia.ver", "urgencia.chegada")
 LEITO_A_LEITO = ("internacao.ver", "internacao.evoluir", "posalta.ver")
 
 PERFIS = {
-    "secretario": _perfil("Gestor SUS", "painel.ver", "integracao.ver", *VER_CADASTROS, exige_segundo_fator=True),
-    "planejamento": _perfil("Planejamento", "painel.ver", *VER_CADASTROS),
+    "secretario": _perfil(
+        "Gestor SUS", "painel.ver", "integracao.ver", *GESTAO, *VER_CADASTROS, exige_segundo_fator=True
+    ),
+    "planejamento": _perfil("Planejamento", "painel.ver", *GESTAO, *VER_CADASTROS),
     "coordenacao_aps": _perfil(
         "Coordenação da APS",
         "painel.ver",
+        *GESTAO,
         *VER_CADASTROS,
         "equipe.editar",
         "microarea.editar",
@@ -58,6 +64,9 @@ PERFIS = {
         "configuracao.editar",
         "leito.editar",
         "microarea.editar",
+        *GESTAO,
+        "insumo.editar",
+        "capacidade.editar",
         exige_segundo_fator=True,
     ),
     "auditoria": _perfil(
@@ -77,6 +86,10 @@ PERFIS = {
         "domicilio.editar",
         "agenda.ver",
         "leito.editar",
+        *GESTAO,
+        "insumo.movimentar",
+        "insumo.editar",
+        "capacidade.editar",
         exige_estabelecimento=True,
     ),
     "medico": _perfil(
@@ -88,6 +101,8 @@ PERFIS = {
         *PORTA,
         "urgencia.classificar",
         "urgencia.atender",
+        "vacina.registrar",
+        "insumo.ver",
         *LEITO_A_LEITO,
         "internacao.admitir",
         exige_segundo_fator=True,
@@ -101,6 +116,9 @@ PERFIS = {
         *CLINICO,
         *PORTA,
         "urgencia.classificar",
+        "vacina.registrar",
+        "insumo.ver",
+        "insumo.movimentar",
         *LEITO_A_LEITO,
         exige_segundo_fator=True,
         exige_estabelecimento=True,

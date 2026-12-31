@@ -302,3 +302,33 @@ class AnexoForm(forms.Form):
         if not tipo:
             raise forms.ValidationError("Envie um arquivo PDF, JPG ou PNG.")
         return conteudo, tipo
+
+
+class VacinacaoForm(forms.ModelForm):
+    class Meta:
+        model = models.Vacinacao
+        fields = ["vacina", "dose", "data", "origem", "lote", "fabricante"]
+        widgets = {"data": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, pessoa, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pessoa = pessoa
+
+    def clean(self):
+        dados = super().clean()
+        dia, vacina, dose = dados.get("data"), dados.get("vacina"), dados.get("dose")
+        if dia and dia > timezone.localdate():
+            self.add_error("data", "A data não pode ser no futuro.")
+        if dia and self.pessoa.nascimento and dia < self.pessoa.nascimento:
+            self.add_error("data", "A data é anterior ao nascimento.")
+        if dados.get("origem") == "aplicada":
+            if dia and dia != timezone.localdate():
+                self.add_error("data", "Dose aplicada agora leva a data de hoje.")
+            if not dados.get("lote"):
+                self.add_error("lote", "Informe o lote.")
+        repetida = self.pessoa.vacinacoes.filter(vacina=vacina, dose=dose, anulada=False)
+        if dose not in ("A", "R") and repetida.exists():
+            self.add_error("dose", "Esta dose já está no cartão.")
+        elif dia and repetida.filter(data=dia).exists():
+            self.add_error("dose", "Esta dose já foi registrada nesta data.")
+        return dados

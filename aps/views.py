@@ -5,11 +5,13 @@ from datetime import date, datetime, time, timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from gestao.regras import baixar_vacina
 from nucleo.acesso import pessoas_visiveis, pode
 from nucleo.auditoria import registrar
 from nucleo.decoradores import com_permissao, negar
@@ -18,7 +20,7 @@ from nucleo.models import Pessoa
 from nucleo.views import _buscar
 from urgencia.regras import episodios
 
-from . import codigos, forms, linhas, models
+from . import codigos, forms, linhas, models, vacinas
 from .assistente import avisos
 from .consumo import ConsumoForm, idade_em_meses
 from .consumo import resumo as resumo_consumo
@@ -640,3 +642,72 @@ def anexo(request, pk):
     resposta["Content-Disposition"] = f'attachment; filename="anexo_{item.pk}.{extensao}"'
     resposta["X-Content-Type-Options"] = "nosniff"
     return resposta
+
+
+def _gestante(pessoa):
+    """Gravidez em aberto na lista de problemas."""
+    codigos_ciap = ("W03", "W78", "W79", "W81", "W84", "W85")
+    abertos = pessoa.problemas.filter(situacao="ativo")
+    return abertos.filter(Q(ciap__in=codigos_ciap) | Q(cid__regex=r"^(Z3[2-6]|O)")).exists()
+
+
+@com_permissao("vacina.registrar", "prontuario.ver")
+def cartao_vacina(request, pk):
+    """Só o cartão de vacina: a sala de vacina não precisa de atendimento aberto."""
+    pessoa = get_object_or_404(pessoas_visiveis(request.user), pk=pk)
+    lotacao = minha_lotacao(request.user)
+    registra = bool(lotacao) and pode(request.user, "vacina.registrar")
+    form = None
+    if registra:
+        form = forms.VacinacaoForm(request.POST or None, pessoa=pessoa)
+        if request.method == "POST" and form.is_valid():
+            dose = form.save(commit=False)
+            dose.municipio_id, dose.pessoa = request.user.municipio_id, pessoa
+            if dose.origem == "aplicada":
+                dose.estabelecimento = unidade(request.user)
+                dose.profissional_id = lotacao.profissional_id
+            dose.save()
+            registrar(request, "registrou_vacina", dose)
+            if dose.origem == "aplicada" and not baixar_vacina(
+                request.user, dose.estabelecimento, dose.vacina, dose.lote
+            ):
+                messages.warning(request, "Dose registrada. Não há estoque desta vacina lançado na unidade.")
+            else:
+                messages.success(request, "Dose registrada.")
+            return redirect("aps_vacinas", pk=pk)
+    elif request.method == "POST":
+        return negar(request, request.path)
+    registrar(request, "leu_cartao_vacina", pessoa)
+    doses = list(pessoa.vacinacoes.select_related("estabelecimento"))
+    validas = [(d.vacina, d.data) for d in doses if not d.anulada]
+    itens = vacinas.calendario(pessoa.nascimento, validas, timezone.localdate(), _gestante(pessoa))
+    contagem = {s: sum(i["situacao"] == s for i in itens) for s in ("feita", "atrasada", "pendente")}
+    devidas = sum(contagem.values())
+    return render(
+        request,
+        "aps/vacinas.html",
+        {
+            "p": pessoa,
+            "itens": itens,
+            "doses": doses,
+            "form": form,
+            "contagem": contagem,
+            "cobertura": round(100 * contagem["feita"] / devidas) if devidas else None,
+        },
+    )
+
+
+@com_permissao("vacina.registrar")
+@require_POST
+def anular_vacina(request, pk):
+    dose = get_object_or_404(models.Vacinacao, pk=pk, municipio_id=request.user.municipio_id, anulada=False)
+    get_object_or_404(pessoas_visiveis(request.user), pk=dose.pessoa_id)
+    motivo = request.POST.get("motivo", "").strip()
+    if len(motivo) < 10:
+        messages.error(request, "Explique o motivo da anulação, com pelo menos 10 letras.")
+    else:
+        dose.anulada, dose.motivo_anulacao = True, motivo[:200]
+        dose.save(update_fields=["anulada", "motivo_anulacao", "atualizado_em"])
+        registrar(request, "anulou_vacina", dose, justificativa=motivo[:200])
+        messages.success(request, "Registro anulado. Se houve baixa de estoque, faça o ajuste.")
+    return redirect("aps_vacinas", pk=dose.pessoa_id)

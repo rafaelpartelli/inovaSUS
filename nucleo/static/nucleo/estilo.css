@@ -211,3 +211,43 @@ code { overflow-wrap: anywhere; }
 .selo.nivel3 { background: #ffd43b; color: #3b2f00; }
 .selo.nivel4 { background: #087f5b; color: #fff; }
 .selo.nivel5 { background: #1c5fc4; color: #fff; }
+
+/* Painéis visuais: ícone grande, número grande, pouca escrita. */
+.titulo { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.titulo small { font-size: .85rem; font-weight: 400; color: var(--suave); }
+.titulo .botao { margin-left: auto; font-size: .85rem; }
+.paineis { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .8rem; margin: .75rem 0 1rem; }
+.painel { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .9rem .6rem; text-align: center; background: #fff; border: 1px solid var(--linha); border-top: 5px solid var(--azul2); border-radius: 12px; }
+.painel > .icone { width: 2.4rem; height: 2.4rem; color: var(--azul2); }
+.painel strong { font-size: 1.8rem; line-height: 1.2; }
+.painel span { font-size: .82rem; color: var(--suave); }
+.painel.bom { border-top-color: #00875a; }
+.painel.bom > .icone { color: #00875a; }
+.painel.ruim { border-top-color: #c0262f; }
+.painel.ruim > .icone { color: #c0262f; }
+.barra { display: block; width: 100%; height: .5rem; }
+.barra .fundo { fill: var(--linha); }
+.barra .valor { fill: var(--azul2); }
+.painel.bom .barra .valor { fill: #00875a; }
+.painel.ruim .barra .valor { fill: #c0262f; }
+.linha-barra { display: grid; grid-template-columns: 1fr auto; gap: .1rem .5rem; margin-bottom: .5rem; }
+.linha-barra .barra { grid-column: 1 / -1; }
+.abas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .6rem; align-items: end; margin-top: .75rem; }
+.vacinas { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+.vacina { display: flex; gap: .6rem; align-items: center; padding: .55rem .7rem; background: #fff; border: 1px solid var(--linha); border-left: 5px solid var(--linha); border-radius: 10px; }
+.vacina strong, .vacina small { display: block; line-height: 1.25; }
+.vacina > .icone { width: 1.7rem; height: 1.7rem; }
+.vacina.feita { border-left-color: #00875a; background: #f0faf4; }
+.vacina.feita > .icone { color: #00875a; }
+.vacina.atrasada { border-left-color: #c0262f; background: #fdf0f0; }
+.vacina.atrasada > .icone { color: #c0262f; }
+.vacina.pendente { border-left-color: #e0b100; }
+tr.anulada td { color: var(--suave); text-decoration: line-through; }
+tr.anulada td:last-child { text-decoration: none; }
+.leitos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin: .75rem 0 1rem; }
+.leito { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .7rem .4rem; text-align: center; color: var(--texto); text-decoration: none; background: #f0faf4; border: 2px solid #00875a; border-radius: 12px; }
+.leito .icone { width: 2.2rem; height: 2.2rem; color: #00875a; }
+.leito small { color: var(--suave); }
+.leito.ocupado { background: var(--claro); border-color: var(--azul2); }
+.leito.ocupado .icone { color: var(--azul2); }

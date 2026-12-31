@@ -3,6 +3,11 @@
 Sistema de saúde de código aberto para secretarias municipais (SUS), usado pelo navegador.
 Reúne, num só cadastro, a Atenção Primária (APS), o pronto atendimento e a internação.
 
+## Princípios
+
+Todo módulo preza pela simplicidade, pela qualidade da informação e pela agilidade do atendimento, para que
+quem usa o sistema e quem é atendido tenham a melhor experiência.
+
 ## Situação
 
 **Versão 0.1, em teste. Não use com dados reais de pacientes.**
@@ -22,14 +27,16 @@ Reúne, num só cadastro, a Atenção Primária (APS), o pronto atendimento e a 
 | Cadastros | Cidadão (atende mesmo sem documento), estabelecimento, equipe, profissional, lotação, microárea, domicílio e leitos; importação do XML do CNES |
 | APS | Agenda, lista de atendimento, triagem com risco, prontuário SOAP com CIAP-2, CID-10 e SIGTAP, consumo alimentar, linhas de cuidado, anexos e resumo do cidadão |
 | Pronto atendimento | Chegada, classificação em cinco cores, atendimento, observação e desfecho |
-| Internação | Admissão, evolução e alta, com contato da UBS após a saída |
+| Internação | Mapa de leitos, admissão, evolução e alta, com contato da UBS após a saída |
+| Vacina | Cartão de vacina no prontuário, com o calendário de apoio e baixa no estoque |
+| Gestão das unidades | Painéis da APS, Hospitalar e do PS, com capacidade instalada, ocupação, estoque e consumo |
 | Gestão | Qualidade do cadastro e relatórios em percentual, com metas propostas e planilha CSV |
 | Acesso e proteção | Perfis por local de trabalho, segundo fator, CPF e CNS cifrados, isolamento entre municípios no banco e trilha de auditoria |
 
 ## O que ainda não existe
 
 Receita e atestado, pedido e resultado estruturado de exame, prescrição hospitalar com checagem de
-enfermagem, vacinação, saúde bucal (odontograma), visita domiciliar, farmácia, regulação, AIH,
+enfermagem, envio de vacina à RNDS, saúde bucal (odontograma), visita domiciliar, farmácia, regulação, AIH,
 assinatura digital ICP-Brasil e uso sem internet. Detalhes em [docs/roteiro.md](docs/roteiro.md).
 
 ## Começar
@@ -49,7 +56,7 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 
 | Para quem | Documento |
 | --- | --- |
-| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Pronto atendimento e internação](docs/urgencia.md) |
+| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md) |
 | Quem instala | [Instalação](docs/instalacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
 | Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md) |

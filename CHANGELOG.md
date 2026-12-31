@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.2.0 (em revisão)
+
+- Cartão de vacina na APS, com calendário de apoio 2026 e baixa no estoque.
+- Estoque e consumo por unidade; capacidade instalada e taxa de ocupação.
+- Painéis de Gestão da APS, Hospitalar e do PS; mapa de leitos e telas com mais ícones.
+
 ## 0.1.0 (não publicada)
 
 - Senha de 6 caracteres e superusuário somente no modo de teste; usuários de teste sem o prefixo "demo.".

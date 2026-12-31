@@ -225,7 +225,9 @@ def internacoes(request, local):
     )
     for i in abertas:
         i.dias = (timezone.localdate() - timezone.localtime(i.admissao).date()).days
-    ativos = models.Leito.objects.filter(municipio_id=municipio, estabelecimento=local, ativo=True).count()
+    instalados = list(models.Leito.objects.filter(municipio_id=municipio, estabelecimento=local, ativo=True))
+    ativos = len(instalados)
+    por_leito = {i.leito_id: i for i in abertas}
     altas = models.Internacao.objects.filter(
         municipio_id=municipio, estabelecimento=local, alta_em__gte=timezone.now() - timezone.timedelta(days=30)
     )
@@ -239,6 +241,7 @@ def internacoes(request, local):
             "busca": busca,
             "encontrados": encontrados,
             "leitos": ativos,
+            "mapa": [{"leito": x, "internacao": por_leito.get(x.pk)} for x in instalados],
             "ocupacao": round(100 * len(abertas) / ativos) if ativos else None,
             "permanencia": round(sum(permanencias) / len(permanencias), 1) if permanencias else None,
         },

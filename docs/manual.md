@@ -59,6 +59,10 @@ pelo menos 50 caracteres, sem contar espaços, e grava na auditoria.
 
 Veja [urgencia.md](urgencia.md).
 
+## Gestão, estoque e vacina
+
+Veja [gestao.md](gestao.md).
+
 ## Relatórios e assistente
 
 - **Relatórios:** metas e percentuais por período, com planilha CSV. As metas são propostas, a confirmar.

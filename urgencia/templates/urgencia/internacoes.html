@@ -1,11 +1,16 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
 <h1>Internação</h1>
-<div class="contadores">
-  <div class="contador"><strong>{{ linhas|length }}</strong><span>Internados</span></div>
-  <div class="contador"><strong>{% if ocupacao is not None %}{{ ocupacao }}%{% else %}0{% endif %}</strong><span>Ocupação de {{ leitos }} leitos</span></div>
-  <div class="contador"><strong>{{ permanencia|default:"sem altas" }}</strong><span>Permanência média, dias (30 dias)</span></div>
+<div class="paineis">
+  <div class="painel">{% include "nucleo/icone.html" with n="pessoas" %}<strong>{{ linhas|length }}</strong><span>Internados</span></div>
+  <div class="painel">{% include "nucleo/icone.html" with n="urg_leitos" %}<strong>{{ leitos }}</strong><span>Leitos</span></div>
+  <div class="painel">{% include "nucleo/icone.html" with n="relatorios" %}<strong>{% if ocupacao is not None %}{{ ocupacao }}%{% else %}0%{% endif %}</strong><span>Ocupação</span></div>
+  <div class="painel">{% include "nucleo/icone.html" with n="relogio" %}<strong>{{ permanencia|default:"sem altas" }}</strong><span>Permanência, dias</span></div>
 </div>
+<div class="leitos">{% for x in mapa %}
+  {% if x.internacao %}<a class="leito ocupado" href="{% url 'urg_internacao' x.internacao.pk %}">{% include "nucleo/icone.html" with n="urg_leitos" %}<strong>{{ x.leito.nome }}</strong><small>{{ x.internacao.pessoa }}</small><small>{{ x.internacao.dias }} dia(s)</small></a>
+  {% else %}<div class="leito">{% include "nucleo/icone.html" with n="urg_leitos" %}<strong>{{ x.leito.nome }}</strong><small>livre</small><small>{{ x.leito.get_setor_display }}</small></div>{% endif %}
+{% endfor %}</div>
 {% if busca %}
 <section class="cartao">
   <form method="post" class="filtro">{% csrf_token %}{{ busca.q.label_tag }} {{ busca.q }} <button>Buscar para internar</button></form>

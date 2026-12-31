@@ -1,6 +1,6 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
-<h1>Pronto atendimento</h1>
+<h1 class="titulo">{% include "nucleo/icone.html" with n="urg_painel" %}Pronto atendimento</h1>
 <p>{% if no_prazo is not None %}<strong>{{ no_prazo }}%</strong> atendidos dentro do tempo-alvo nas últimas 24 horas ({{ total }} atendimentos).{% else %}Ainda sem atendimentos nas últimas 24 horas para medir o tempo-alvo.{% endif %}</p>
 {% if pode_chegada %}
 <section class="cartao">
@@ -24,8 +24,8 @@
     <td>{% if x.classificacao %}<span class="selo nivel{{ x.classificacao }}">{{ x.get_classificacao_display }}</span>{% else %}<span class="selo">sem classificação</span>{% endif %}</td>
     <td>{{ x.get_situacao_display }}</td>
     <td><div class="acoes">
-      {% if pode_classificar %}{% if x.situacao == "classificar" or x.situacao == "aguardando" %}<a class="botao secundario" href="{% url 'urg_classificar' x.pk %}">Classificar</a>{% endif %}{% endif %}
-      {% if pode_atender %}<a class="botao" href="{% url 'urg_atender' x.pk %}">Atender</a>{% endif %}
+      {% if pode_classificar %}{% if x.situacao == "classificar" or x.situacao == "aguardando" %}<a class="botao secundario com-icone" href="{% url 'urg_classificar' x.pk %}">{% include "nucleo/icone.html" with n="triagem" %}<span>Classificar</span></a>{% endif %}{% endif %}
+      {% if pode_atender %}<a class="botao com-icone" href="{% url 'urg_atender' x.pk %}">{% include "nucleo/icone.html" with n="atender" %}<span>Atender</span></a>{% endif %}
     </div></td>
   </tr>{% endfor %}</tbody>
 </table></div>

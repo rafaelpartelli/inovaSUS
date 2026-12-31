@@ -15,7 +15,7 @@ from django.utils import timezone
 from nucleo.cripto import CampoCifrado
 from nucleo.models import DoMunicipio, Estabelecimento, Pessoa, Profissional
 
-from . import codigos, tabelas
+from . import codigos, tabelas, vacinas
 
 # Formato aqui. A existência do código é conferida no formulário, contra as tabelas de aps/dados.
 ciap = RegexValidator(r"^[A-Z][0-9]{2}$", "CIAP-2 tem uma letra e dois números, como K86.")
@@ -288,3 +288,26 @@ class Anexo(DoMunicipio):
 
     class Meta:
         ordering = ["-criado_em"]
+
+
+class Vacinacao(DoMunicipio):
+    """Uma dose no cartão de vacina. Não muda; registro errado é anulado, com o motivo."""
+
+    class Origem(models.TextChoices):
+        APLICADA = "aplicada", "Aplicada agora nesta unidade"
+        TRANSCRITA = "transcrita", "Copiada do cartão de papel"
+
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.PROTECT, editable=False, related_name="vacinacoes")
+    vacina = models.CharField("vacina", max_length=12, choices=vacinas.VACINAS)
+    dose = models.CharField(max_length=2, choices=vacinas.DOSES)
+    data = models.DateField("data da aplicação", default=timezone.localdate)
+    origem = models.CharField("tipo de registro", max_length=10, choices=Origem, default=Origem.APLICADA)
+    lote = models.CharField(max_length=40, blank=True)
+    fabricante = models.CharField(max_length=60, blank=True)
+    estabelecimento = models.ForeignKey(Estabelecimento, on_delete=models.PROTECT, null=True, editable=False)
+    profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, null=True, editable=False)
+    anulada = models.BooleanField(default=False, editable=False)
+    motivo_anulacao = models.CharField("motivo da anulação", max_length=200, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-data", "-id"]
