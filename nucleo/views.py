@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, HttpResponse
@@ -118,8 +119,26 @@ def escolher_acesso(request):
 
 @conectado
 def inicio(request):
+    """Menu rápido do perfil e, para a gestão, a qualidade do cadastro."""
     linhas = indicadores.qualidade_do_cadastro(request.user.municipio_id) if pode(request.user, "painel.ver") else []
     return render(request, "nucleo/inicio.html", {"indicadores": linhas})
+
+
+@conectado
+def alterar_senha(request):
+    form = PasswordChangeForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        usuario = form.save()
+        update_session_auth_hash(request, usuario)
+        registrar(request, "alterou_senha")
+        messages.success(request, "Senha alterada.")
+        return redirect("inicio")
+    return render(request, "nucleo/formulario.html", {"form": form, "titulo": "Alterar senha"})
+
+
+@conectado
+def sobre(request):
+    return render(request, "nucleo/sobre.html")
 
 
 # Cidadãos

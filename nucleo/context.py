@@ -1,4 +1,15 @@
+from django.urls import reverse
+
 from .acesso import PERFIS, atribuicoes, atribuicoes_vigentes
+
+CADASTROS_NO_MENU = [
+    ("estabelecimento", "Estabelecimentos"),
+    ("equipe", "Equipes"),
+    ("profissional", "Profissionais"),
+    ("lotacao", "Lotações"),
+    ("microarea", "Microáreas"),
+    ("domicilio", "Domicílios"),
+]
 
 
 def menu(request):
@@ -7,22 +18,40 @@ def menu(request):
         return {}
     ativas = atribuicoes(usuario)
     concedidas = set().union(*(PERFIS[a.perfil].permissoes for a in ativas))
-    itens = [
-        ("inicio", "Início", True),
-        ("pessoas", "Cidadãos", concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}),
-        ("estabelecimento", "Estabelecimentos", "estabelecimento.ver" in concedidas),
-        ("equipe", "Equipes", "equipe.ver" in concedidas),
-        ("profissional", "Profissionais", "profissional.ver" in concedidas),
-        ("lotacao", "Lotações", "lotacao.ver" in concedidas),
-        ("microarea", "Microáreas", "microarea.ver" in concedidas),
-        ("domicilio", "Domicílios", "domicilio.ver" in concedidas),
-        ("usuarios", "Usuários e perfis", "usuario.ver" in concedidas),
-        ("trilha", "Auditoria", "trilha.ver" in concedidas),
+    pessoa = concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}
+    grupos = [
+        ("Atendimento", [("inicio", "Início", True), ("pessoas", "Cidadão", pessoa)]),
+        (
+            "Território e rede",
+            [(rota, rotulo, f"{rota}.ver" in concedidas) for rota, rotulo in CADASTROS_NO_MENU],
+        ),
+        (
+            "Administração",
+            [
+                ("usuarios", "Usuários e perfis", "usuario.ver" in concedidas),
+                ("trilha", "Auditoria", "trilha.ver" in concedidas),
+            ],
+        ),
     ]
+    menu, secao = [], None
+    for grupo, itens in grupos:
+        visiveis = []
+        for rota, rotulo, visivel in itens:
+            if not visivel:
+                continue
+            endereco = reverse(rota)
+            atual = request.path == endereco if rota == "inicio" else request.path.startswith(endereco)
+            if atual:
+                secao = (endereco, rotulo)
+            visiveis.append({"rota": rota, "rotulo": rotulo, "endereco": endereco, "atual": atual})
+        if visiveis:
+            menu.append((grupo, visiveis))
     return {
-        "menu": [(rota, rotulo) for rota, rotulo, visivel in itens if visivel],
+        "menu": menu,
+        "secao": secao,
+        "pode_criar_cidadao": "pessoa.editar" in concedidas,
         "perfis_do_usuario": ", ".join(sorted({PERFIS[a.perfil].nome for a in ativas})),
         "lotacao_atual": ativas[0].estabelecimento if len(ativas) == 1 else None,
         "troca_lotacao": len(atribuicoes_vigentes(usuario)) > 1,
-        "busca_rapida": bool(concedidas & {"pessoa.ver", "pessoa.ver_microarea", "pessoa.excecao"}),
+        "busca_rapida": bool(pessoa),
     }

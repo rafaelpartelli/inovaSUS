@@ -8,6 +8,8 @@
 
 Cinco erros seguidos bloqueiam a conta por 15 minutos. A sessão encerra após 15 minutos sem uso.
 
+O menu do seu nome, no alto à direita, tem a troca de lotação, a alteração de senha e a saída.
+
 ## Cidadão
 
 - Busque por CPF, Cartão SUS ou nome. Não existe lista aberta.

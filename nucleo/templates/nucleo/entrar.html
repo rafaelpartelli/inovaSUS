@@ -1,7 +1,15 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
-<section class="cartao estreito">
-  <h1>Entrar</h1>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Entrar</button></form>
-</section>
+<div class="entrada">
+  <section class="apresentacao">
+    <h1>inovaSUS</h1>
+    <p>Gestão em saúde pública de código aberto para o SUS.</p>
+    <ul><li>Cadastro único do cidadão</li><li>Acesso por perfil e lotação</li><li>Toda consulta registrada</li></ul>
+  </section>
+  <section class="cartao">
+    <h2>Acesse sua conta</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="largo">Entrar</button></form>
+    <p class="ajuda">Problema de acesso? Procure a equipe de TI e proteção de dados.</p>
+  </section>
+</div>
 {% endblock %}

@@ -19,5 +19,5 @@ Transporte e almoxarifado, propostos nos requisitos como primeira entrega de log
 - Conferir o CadSUS e validar dígito do CNES e do INE.
 - Validar CBO contra a tabela oficial, com data de vigência.
 - Funcionamento sem internet no território.
-- Troca de senha pelo próprio usuário, redefinição do segundo fator e recifragem após troca de chave.
+- Redefinição do segundo fator e recifragem após troca de chave.
 - Direitos do titular (LGPD): relatório de acessos ao cidadão.

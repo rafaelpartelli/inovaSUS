@@ -9,21 +9,34 @@
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header>
-    <strong>inovaSUS</strong>
+    <a class="marca" href="{% url 'inicio' %}"><span aria-hidden="true">+</span> inovaSUS</a>
     {% if user.is_authenticated %}
-    {% if busca_rapida %}<form method="post" action="{% url 'pessoas' %}" class="busca-rapida" role="search">{% csrf_token %}<input name="q" minlength="3" required aria-label="Buscar cidadão por CPF, Cartão SUS ou nome" placeholder="Cidadão: CPF, CNS ou nome" autocomplete="off"><button class="discreto">Buscar</button></form>{% endif %}
-    <span class="quem">{{ user.first_name|default:user.username }}{% if perfis_do_usuario %} · {{ perfis_do_usuario }}{% endif %}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {{ user.municipio }}</span>
-    {% if troca_lotacao %}<a class="trocar" href="{% url 'escolher_acesso' %}">Trocar lotação</a>{% endif %}
-    <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="discreto">Sair</button></form>
+    {% if busca_rapida %}<form method="post" action="{% url 'pessoas' %}" class="busca-rapida" role="search">{% csrf_token %}<input name="q" minlength="3" required aria-label="Buscar cidadão por CPF, Cartão SUS ou nome" placeholder="Buscar cidadão: CPF, CNS ou nome" autocomplete="off"><button>Buscar</button></form>{% endif %}
+    <details class="conta">
+      <summary>
+        <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <span><strong>{{ user.first_name|default:user.username }}</strong><small>{{ perfis_do_usuario }}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {{ user.municipio }}</small></span>
+      </summary>
+      <div>
+        {% if troca_lotacao %}<a href="{% url 'escolher_acesso' %}">Trocar lotação</a>{% endif %}
+        <a href="{% url 'alterar_senha' %}">Alterar senha</a>
+        <a href="{% url 'sobre' %}">Sobre o sistema</a>
+        <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button>Sair</button></form>
+      </div>
+    </details>
     {% endif %}
   </header>
   <div class="corpo">
     {% if menu %}
     <nav aria-label="Menu principal">
-      {% for rota, rotulo in menu %}{% url rota as endereco %}<a href="{{ endereco }}"{% if request.path == endereco %} aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
+      {% for grupo, itens in menu %}
+      <p>{{ grupo }}</p>
+      {% for item in itens %}<a href="{{ item.endereco }}"{% if item.atual %} aria-current="page"{% endif %}>{% include "nucleo/icone.html" with n=item.rota %}<span>{{ item.rotulo }}</span></a>{% endfor %}
+      {% endfor %}
     </nav>
     {% endif %}
     <main id="conteudo">
+      {% if secao and request.path != "/" %}<p class="trilha-pao"><a href="{% url 'inicio' %}">Início</a> › <a href="{{ secao.0 }}">{{ secao.1 }}</a></p>{% endif %}
       {% for m in messages %}<p class="aviso {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
       {% block conteudo %}{% endblock %}
     </main>

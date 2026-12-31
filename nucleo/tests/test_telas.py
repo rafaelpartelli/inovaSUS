@@ -173,6 +173,22 @@ class Cadastros(Base):
         self.assertEqual(r.status_code, 302)
 
 
+class Conta(Base):
+    def test_troca_a_propria_senha_e_continua_conectado(self):
+        self.entrar(self.a["recepcao"])
+        nova = "outra-senha-bem-comprida"
+        r = self.client.post("/senha/", {"old_password": SENHA, "new_password1": nova, "new_password2": nova})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+        self.assertContains(self.client.get("/sobre/"), "inovaSUS")
+        self.assertIn("alterou_senha", [x.acao for x in self.trilha(self.a["municipio"])])
+
+    def test_menu_rapido_segue_o_perfil(self):
+        self.entrar(self.a["recepcao"])
+        r = self.client.get("/")
+        self.assertContains(r, "Novo cidadão")
+        self.assertNotContains(r, "Auditoria")
+
+
 class Api(Base):
     def test_cria_e_busca(self):
         self.entrar(self.a["recepcao"])

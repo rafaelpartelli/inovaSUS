@@ -1,24 +1,25 @@
 {% extends "nucleo/base.html" %}
 {% block conteudo %}
-<h1>Início</h1>
+<h1>Olá, {{ user.first_name|default:user.username }}</h1>
+<p class="ajuda">{{ perfis_do_usuario }}{% if lotacao_atual %} · {{ lotacao_atual.nome }}{% endif %} · {% now "d/m/Y" %}</p>
+<h2>Menu rápido</h2>
+<div class="cartoes">
+  {% if pode_criar_cidadao %}<a class="atalho" href="{% url 'pessoa_nova' %}">{% include "nucleo/icone.html" with n="novo" %}<strong>Novo cidadão</strong></a>{% endif %}
+  {% for grupo, itens in menu %}{% for item in itens %}{% if item.rota != "inicio" %}<a class="atalho" href="{{ item.endereco }}">{% include "nucleo/icone.html" with n=item.rota %}<strong>{{ item.rotulo }}</strong></a>{% endif %}{% endfor %}{% endfor %}
+</div>
 {% if indicadores %}
 <h2>Qualidade do cadastro</h2>
 <p class="ajuda">Metas propostas, a validar com a linha de base do município. Sem cadastro certo, a produção enviada ao Ministério é rejeitada.</p>
-<div class="rolagem"><table>
-  <thead><tr><th>Indicador</th><th>Resultado</th><th>Quantidade</th><th>Meta</th><th>Situação</th></tr></thead>
-  <tbody>
+<div class="cartoes">
   {% for i in indicadores %}
-    <tr>
-      <td>{{ i.nome }}</td>
-      <td>{% if i.percentual is None %}sem dados{% else %}{{ i.percentual }}%{% endif %}</td>
-      <td>{{ i.numerador }} de {{ i.denominador }}</td>
-      <td>{{ i.meta }}%</td>
-      <td>{% if i.percentual is None %}<span class="selo">A medir</span>{% elif i.atingiu %}<span class="selo bom">Atingida</span>{% else %}<span class="selo ruim">Abaixo</span>{% endif %}</td>
-    </tr>
+  <article class="cartao indicador {% if i.percentual is not None %}{% if i.atingiu %}bom{% else %}ruim{% endif %}{% endif %}">
+    <h3>{{ i.nome }}</h3>
+    <p class="numero">{% if i.percentual is None %}sem dados{% else %}{{ i.percentual }}%{% endif %}</p>
+    <progress max="100" value="{{ i.percentual|default_if_none:0|stringformat:'s' }}" aria-label="{{ i.nome }}"></progress>
+    <p>{{ i.numerador }} de {{ i.denominador }} · meta {{ i.meta }}%</p>
+    {% if i.percentual is None %}<span class="selo">A medir</span>{% elif i.atingiu %}<span class="selo bom">Atingida</span>{% else %}<span class="selo ruim">Abaixo da meta</span>{% endif %}
+  </article>
   {% endfor %}
-  </tbody>
-</table></div>
-{% else %}
-<p>Use o menu para acessar o que o seu perfil permite.</p>
+</div>
 {% endif %}
 {% endblock %}
