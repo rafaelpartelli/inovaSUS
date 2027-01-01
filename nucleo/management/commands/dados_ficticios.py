@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from gestao.models import Capacidade, Insumo, Movimento
 from nucleo import models
+from nucleo.cripto import indice
 from nucleo.tenant import contexto_municipio
 from urgencia.models import Leito
 
@@ -31,6 +32,16 @@ def cns_ficticio(semente):
         if dv < 10:
             return f"{base}{dv}"
         n += 100000
+
+
+def cpf_livre(municipio, semente):
+    """A posição de um login na lista muda entre versões: o CPF dela pode já ser de outro profissional de teste."""
+    while True:
+        cpf = cpf_ficticio(semente)
+        chave = indice(cpf, municipio.pk, "cpf")
+        if not models.Profissional.objects.filter(municipio=municipio, cpf_indice=chave).exists():
+            return cpf
+        semente += 1000
 
 
 NOMES = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fábio", "Gilda", "Heitor", "Iara", "João"]
@@ -117,7 +128,7 @@ def usuarios_demo(municipio, senha):
         if perfil in CLINICOS:
             profissional = models.Profissional.objects.filter(municipio=municipio, nome=nome).first()
             profissional = profissional or models.Profissional.objects.create(
-                nome=nome, cpf=cpf_ficticio(n), municipio=municipio
+                nome=nome, cpf=cpf_livre(municipio, n), municipio=municipio
             )
         completar_conselho(municipio, nome, cbo)
         usuario = models.Usuario.objects.create_user(

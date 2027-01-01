@@ -12,7 +12,7 @@ quem usa o sistema e quem é atendido tenham a melhor experiência.
 
 ## Situação
 
-**Versão 0.4.1, em teste. Não use com dados reais de pacientes.**
+**Versão 0.4.2, em teste. Não use com dados reais de pacientes.**
 
 | Ponto | Hoje |
 | --- | --- |
@@ -75,7 +75,7 @@ Passo a passo, atualização, modo de teste e cópia de segurança: [docs/instal
 
 | Para quem | Documento |
 | --- | --- |
-| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Documentos para imprimir](docs/documentos.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md) |
+| Gestor e equipe de saúde | [Manual de uso](docs/manual.md), [Documentos para imprimir](docs/documentos.md), [Saúde bucal](docs/odontologia.md), [Pronto atendimento e internação](docs/urgencia.md), [Gestão e vacina](docs/gestao.md), [Farmácia e relatórios](docs/farmacia.md), [Módulo CAF](docs/caf.md) |
 | Quem instala | [Instalação](docs/instalacao.md), [Instalação em nuvem](docs/nuvem.md), [Atualizar para a 0.4.0](docs/atualizacao.md), [Integrações e HTTPS](docs/integracoes.md) |
 | Proteção de dados e auditoria | [Rastreabilidade e checagem](docs/rastreabilidade.md), [Segurança](SECURITY.md) |
 | Planejamento | [Roteiro](docs/roteiro.md), [Aderência ao e-SUS PEC](docs/aderencia-pec.md), [Mudanças](CHANGELOG.md), [Marca e design](docs/marca.md) |

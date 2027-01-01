@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.4.2 (01/01/2027)
+
+- A carga de dados fictícios volta a rodar em base criada por versão anterior (parava com CPF de profissional repetido).
+- Documento do módulo CAF (`docs/caf.md`).
+
 ## 0.4.1 (31/12/2026)
 
 Revisão da versão.
