@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 
 from nucleo import models
 from nucleo.acesso import ESCOLHAS_PERFIL, PERFIS, atribuicoes_vigentes
+from nucleo.tenant import definir_municipio
 
 SENHA = "senha-ficticia-bem-longa"
 
@@ -42,3 +43,14 @@ class UsuariosDeTesteTest(TestCase):
         with override_settings(SENHA_TESTE=False):
             self.assertEqual(atribuicoes_vigentes(usuario), [])
         self.assertNotIn("superusuario", dict(ESCOLHAS_PERFIL))
+
+    def test_roda_de_novo_quando_a_lista_de_usuarios_mudou(self):
+        self.rodar()
+        # Como numa base antiga: o CPF daquela posição da lista já é de outro profissional.
+        usuario = models.Usuario.objects.get(username="social.aps")
+        definir_municipio(usuario.municipio_id)
+        models.Profissional.objects.filter(pk=usuario.profissional_id_ref).update(nome="Outro Profissional Exemplo")
+        usuario.username = "antigo.exemplo"
+        usuario.save(update_fields=["username"])
+        self.rodar()
+        self.assertTrue(models.Usuario.objects.filter(username="social.aps").exists())

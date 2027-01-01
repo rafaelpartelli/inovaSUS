@@ -22,6 +22,8 @@ Para o código CATMAT sair na prescrição, preencha-o no cadastro do item. O si
 2. Crie o usuário com o perfil **Farmácia** e local de trabalho **CAF**.
 3. Cadastre os itens em **Estoque e consumo** e lance as entradas com lote e validade.
 
+Situação completa do módulo, com o que falta: [Módulo CAF](caf.md).
+
 ## Relatórios
 
 Cinco áreas: APS, Urgência, Internação, Farmácia e Vacinação. Cada indicador mostra resultado em percentual,
